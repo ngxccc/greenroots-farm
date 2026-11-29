@@ -9,6 +9,8 @@ Each workflow owns one responsibility. A check runs in one workflow and nowhere 
 | `ci.yml`       | Version consistency, shared/tooling, API, storefront, backoffice, and database gates. |
 | `security.yml` | Trivy, `bun audit`, and CodeQL.                                                       |
 | `release.yml`  | Version check, tag detection, and GitHub Release publishing.                          |
+| `api.yml`      | Database migrations and Botkeep SFTP deployment for `apps/api`.                       |
+| `frontend.yml` | Prebuilt Vercel CLI deployments for `apps/storefront` and `apps/backoffice`.          |
 | `labels.yml`   | `area:*` and `type:*` labels on pull requests.                                        |
 
 - Do not re-run commands another workflow already owns. Reuse the job or rely on the required check.
@@ -76,8 +78,8 @@ Required checks:
 ## 6. Deploy
 
 - No deploy workflow exists until a real target with secrets and an environment does. Do not ship a placeholder that only repeats the quality gate.
-- When a target lands, add `api.yml` with `push` to `main`, a `production` environment, and the deploy steps.
-- Migrations run as an explicit deploy step, never as a startup side effect.
+- `api.yml` and `frontend.yml` trigger on `release` (`published`) and `workflow_dispatch` under the `production` environment.
+- Migrations run as an explicit deploy step (`api.yml`), never as a startup side effect.
 
 ## 7. Local Checks
 
