@@ -74,3 +74,15 @@ jobs:
             exit 0
           fi
           gh release create "$TAG" --title "$TAG" --generate-notes
+
+  deploy-api:
+    name: Deploy API
+    needs: publish
+    uses: ./.github/workflows/api.yml
+    secrets: inherit
+
+  deploy-frontend:
+    name: Deploy Frontend
+    needs: publish
+    uses: ./.github/workflows/frontend.yml
+    secrets: inherit
