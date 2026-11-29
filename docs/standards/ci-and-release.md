@@ -78,7 +78,7 @@ Required checks:
 ## 6. Deploy
 
 - No deploy workflow exists until a real target with secrets and an environment does. Do not ship a placeholder that only repeats the quality gate.
-- `api.yml` and `frontend.yml` trigger on `release` (`published`) and `workflow_dispatch` under the `production` environment.
+- `api.yml` and `frontend.yml` trigger via `workflow_call` from `release.yml` (after `publish`) and `workflow_dispatch` under the `production` environment.
 - Migrations run as an explicit deploy step (`api.yml`), never as a startup side effect.
 
 ## 7. Local Checks
