@@ -15,13 +15,11 @@ describe("RedisService", () => {
 
   beforeEach(() => {
     loggerWarnSpy = spyOn(Logger.prototype, "warn").mockImplementation(
-      (msg) => {
-        void msg;
-      },
+      () => undefined,
     );
-    loggerLogSpy = spyOn(Logger.prototype, "log").mockImplementation((msg) => {
-      void msg;
-    });
+    loggerLogSpy = spyOn(Logger.prototype, "log").mockImplementation(
+      () => undefined,
+    );
     service = new RedisService();
   });
 

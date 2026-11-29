@@ -26,13 +26,15 @@ export async function truncateAllTables(
   let qualifiedTables = schemaCache?.get(schemaName);
 
   if (qualifiedTables === undefined) {
-    const result = await db.execute(
+    const result: unknown = await db.execute(
       sql`SELECT tablename FROM pg_tables WHERE schemaname = ${schemaName};`,
     );
 
-    const queryResult = Array.isArray(result) ? result[0] : result;
+    const queryResult = (Array.isArray(result) ? result[0] : result) as
+      | { rows?: { tablename: string }[] }
+      | undefined;
 
-    const tables = ((queryResult?.rows ?? []) as { tablename: string }[])
+    const tables = (queryResult?.rows ?? [])
       .map((row) => row.tablename)
       .filter((table) => table !== "__drizzle_migrations");
 
