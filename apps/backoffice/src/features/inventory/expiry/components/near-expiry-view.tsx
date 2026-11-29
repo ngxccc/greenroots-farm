@@ -22,12 +22,8 @@ import {
   TableRow,
 } from "@greenroots/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
+import { coreTableFeatures, createCoreColumnHelper } from "@/lib/table";
 import {
   AlertCircle,
   CheckCircle2,
@@ -55,14 +51,14 @@ import { FlashSaleConfigDialog } from "./flash-sale-config-dialog";
 const PAGE_LIMIT = 20;
 const EMPTY_BATCHES: NearExpiryBatchDto[] = [];
 
-const columnHelper = createColumnHelper<NearExpiryBatchDto>();
+const columnHelper = createCoreColumnHelper<NearExpiryBatchDto>();
 
 function createNearExpiryColumns(options: {
   readonly togglingBatchId: string | null;
   readonly onQuickToggle: (batch: NearExpiryBatchDto, checked: boolean) => void;
   readonly onOpenConfig: (batch: NearExpiryBatchDto) => void;
 }) {
-  return [
+  return columnHelper.columns([
     columnHelper.accessor((row) => row.product.name, {
       id: "product",
       header: "Sản phẩm / Lô hàng",
@@ -194,7 +190,7 @@ function createNearExpiryColumns(options: {
         );
       },
     }),
-  ];
+  ]);
 }
 
 /**
@@ -323,10 +319,10 @@ export function NearExpiryView() {
   );
 
   // oxlint-disable-next-line react/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: coreTableFeatures,
     data: filteredItems,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   return (
@@ -461,7 +457,7 @@ export function NearExpiryView() {
               <TableBody>
                 {table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(
                           cell.column.columnDef.cell,

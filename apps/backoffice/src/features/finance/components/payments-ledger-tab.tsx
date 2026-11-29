@@ -26,12 +26,8 @@ import {
   cn,
 } from "@greenroots/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
+import { coreTableFeatures, createCoreColumnHelper } from "@/lib/table";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -62,7 +58,7 @@ import {
 } from "../finance.utils";
 import { CodConfirmDialog } from "./cod-confirm-dialog";
 
-const columnHelper = createColumnHelper<PaymentLedgerItemDto>();
+const columnHelper = createCoreColumnHelper<PaymentLedgerItemDto>();
 const PAGE_SIZE = 20;
 
 interface CreatePaymentColumnsOptions {
@@ -80,7 +76,7 @@ function createPaymentColumns({
   userRole,
   onConfirmCod,
 }: CreatePaymentColumnsOptions) {
-  return [
+  return columnHelper.columns([
     columnHelper.accessor((row) => row.orderCode ?? row.subscriptionCode, {
       id: "document",
       header: "Chứng từ / Đơn hàng",
@@ -201,7 +197,7 @@ function createPaymentColumns({
         );
       },
     }),
-  ];
+  ]);
 }
 
 /**
@@ -262,10 +258,10 @@ export function PaymentsLedgerTab() {
   );
 
   // oxlint-disable-next-line react/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: coreTableFeatures,
     data: items,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   return (
@@ -433,7 +429,7 @@ export function PaymentsLedgerTab() {
               <TableBody>
                 {table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(
                           cell.column.columnDef.cell,

@@ -30,12 +30,8 @@ import {
 } from "@greenroots/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
+import { coreTableFeatures, createCoreColumnHelper } from "@/lib/table";
 import {
   AlertTriangle,
   ArrowRight,
@@ -82,7 +78,7 @@ export const Route = createFileRoute("/orders/")({
   component: OrdersFefoPage,
 });
 
-const columnHelper = createColumnHelper<StaffOrderDto>();
+const columnHelper = createCoreColumnHelper<StaffOrderDto>();
 
 function createOrderColumns(options: {
   readonly canManage: boolean;
@@ -92,7 +88,7 @@ function createOrderColumns(options: {
   readonly onOpenCancel: (order: StaffOrderDto) => void;
   readonly onOpenPickList: (order: StaffOrderDto) => void;
 }) {
-  return [
+  return columnHelper.columns([
     columnHelper.accessor("orderCode", {
       header: "Mã đơn & Tuyến",
       cell: (info) => {
@@ -286,7 +282,7 @@ function createOrderColumns(options: {
         );
       },
     }),
-  ];
+  ]);
 }
 
 function OrdersFefoPage() {
@@ -384,10 +380,10 @@ function OrdersFefoPage() {
   const orders = ordersQuery.data?.items ?? [];
 
   // oxlint-disable-next-line react/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: coreTableFeatures,
     data: orders,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   const activeSubscriptionLabel =
@@ -540,7 +536,7 @@ function OrdersFefoPage() {
               <TableBody>
                 {table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id} className="hover:bg-gray-50/70">
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id} className="px-4 py-3 align-top">
                         {flexRender(
                           cell.column.columnDef.cell,
