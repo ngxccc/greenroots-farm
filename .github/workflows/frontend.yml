@@ -43,7 +43,11 @@ jobs:
           vercel: "true"
 
       - name: Pull Vercel environment & project settings
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          if [ -f .vercel/.env.production.local ]; then
+            sed -i '/="\[SENSITIVE\]"$/d' .vercel/.env.production.local
+          fi
 
       - name: Build Storefront artifact
         run: vercel build --prod --token="$VERCEL_TOKEN"
@@ -72,7 +76,11 @@ jobs:
           vercel: "true"
 
       - name: Pull Vercel environment & project settings
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          if [ -f .vercel/.env.production.local ]; then
+            sed -i '/="\[SENSITIVE\]"$/d' .vercel/.env.production.local
+          fi
 
       - name: Build Backoffice artifact
         run: vercel build --prod --token="$VERCEL_TOKEN"
