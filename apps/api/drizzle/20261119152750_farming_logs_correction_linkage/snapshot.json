@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "c515e5ff-23da-4ba2-8aac-9e5a5dd89fa4",
   "prevIds": ["656d2ddb-8e1c-4814-b5ea-5ce9616a0e45"],
@@ -159,7 +159,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -183,7 +182,6 @@
         "where": "\"corrects_log_id\" IS NOT NULL",
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },

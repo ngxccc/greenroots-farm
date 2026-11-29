@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "4ce92d01-5367-4f22-982f-1b7288a6ab9b",
   "prevIds": ["b8761dbb-3f3b-4c27-84b0-30e8191e0dff"],
@@ -78,7 +78,6 @@
         "where": "\"order_status\" IN ('pending_payment', 'pending_confirmation') AND \"reservation_expires_at\" IS NOT NULL",
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     }
