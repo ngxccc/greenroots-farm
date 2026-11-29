@@ -19,14 +19,10 @@ import {
   TabsTrigger,
 } from "@greenroots/ui";
 import { useQuery } from "@tanstack/react-query";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
 import { AlertCircle, CheckCircle2, RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { coreTableFeatures, createCoreColumnHelper } from "@/lib/table";
 import {
   useAuthStore,
   type BackofficeUser,
@@ -45,13 +41,13 @@ import { WasteDetailDialog } from "./waste-detail-dialog";
 const PAGE_LIMIT = 20;
 const EMPTY_WASTE_LOGS: WasteLogDto[] = [];
 
-const columnHelper = createColumnHelper<WasteLogDto>();
+const columnHelper = createCoreColumnHelper<WasteLogDto>();
 
 function createWasteColumns(options: {
   readonly currentUser: BackofficeUser | null;
   readonly onOpenDetail: (log: WasteLogDto) => void;
 }) {
-  return [
+  return columnHelper.columns([
     columnHelper.accessor((row) => row.batch.productName, {
       id: "batch",
       header: "Lô hàng / Sản phẩm",
@@ -150,7 +146,7 @@ function createWasteColumns(options: {
         );
       },
     }),
-  ];
+  ]);
 }
 
 /**
@@ -197,10 +193,10 @@ export function WasteApprovalView() {
   );
 
   // oxlint-disable-next-line react/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: coreTableFeatures,
     data: items,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   function handleTabChange(value: unknown) {
@@ -317,7 +313,7 @@ export function WasteApprovalView() {
               <TableBody>
                 {table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(
                           cell.column.columnDef.cell,

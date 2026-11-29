@@ -21,12 +21,8 @@ import {
 } from "@greenroots/ui";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
+import { coreTableFeatures, createCoreColumnHelper } from "@/lib/table";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -62,12 +58,12 @@ export const Route = createFileRoute("/orders/complaints")({
   component: ComplaintsPage,
 });
 
-const columnHelper = createColumnHelper<StaffComplaintDto>();
+const columnHelper = createCoreColumnHelper<StaffComplaintDto>();
 
 function createComplaintColumns(options: {
   readonly onInspect: (complaint: StaffComplaintDto) => void;
 }) {
-  return [
+  return columnHelper.columns([
     columnHelper.accessor("orderCode", {
       header: "Mã đơn & Thời gian",
       cell: (info) => {
@@ -170,7 +166,7 @@ function createComplaintColumns(options: {
         );
       },
     }),
-  ];
+  ]);
 }
 
 function ComplaintsPage() {
@@ -217,10 +213,10 @@ function ComplaintsPage() {
   const complaints = complaintsQuery.data?.items ?? [];
 
   // oxlint-disable-next-line react/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: coreTableFeatures,
     data: complaints,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   return (
@@ -350,7 +346,7 @@ function ComplaintsPage() {
                   <TableBody>
                     {table.getRowModel().rows.map((row) => (
                       <TableRow key={row.id} className="hover:bg-gray-50/70">
-                        {row.getVisibleCells().map((cell) => (
+                        {row.getAllCells().map((cell) => (
                           <TableCell
                             key={cell.id}
                             className="px-4 py-3 align-top"

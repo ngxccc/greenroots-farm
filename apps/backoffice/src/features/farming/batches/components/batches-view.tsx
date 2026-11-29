@@ -28,15 +28,11 @@ import {
   cn,
 } from "@greenroots/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
 import { AlertCircle, Plus, QrCode, Search, Trash2 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
+import { coreTableFeatures, createCoreColumnHelper } from "@/lib/table";
 import {
   createBatch,
   createWasteLog,
@@ -59,7 +55,7 @@ import { WasteProposalTab } from "./waste-proposal-tab";
 
 type BatchFilterStatus = "all" | BatchStatus;
 
-const columnHelper = createColumnHelper<BatchDto>();
+const columnHelper = createCoreColumnHelper<BatchDto>();
 
 function buildBatchColumns({
   onPrintQr,
@@ -68,7 +64,7 @@ function buildBatchColumns({
   readonly onPrintQr: (batch: BatchDto) => void;
   readonly onProposeWaste: (batchId: string) => void;
 }) {
-  return [
+  return columnHelper.columns([
     columnHelper.accessor("batchCode", {
       header: "Mã lô",
       cell: (info) => (
@@ -187,7 +183,7 @@ function buildBatchColumns({
         );
       },
     }),
-  ];
+  ]);
 }
 
 const BATCH_FILTER_OPTIONS: readonly {
@@ -315,10 +311,10 @@ export function BatchesView() {
   );
 
   // oxlint-disable-next-line react/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: coreTableFeatures,
     data: filteredBatches,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   return (
@@ -495,7 +491,7 @@ export function BatchesView() {
                   <TableBody>
                     {table.getRowModel().rows.map((row) => (
                       <TableRow key={row.id}>
-                        {row.getVisibleCells().map((cell) => (
+                        {row.getAllCells().map((cell) => (
                           <TableCell key={cell.id}>
                             {flexRender(
                               cell.column.columnDef.cell,

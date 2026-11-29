@@ -12,12 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from "@greenroots/ui";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
+import { coreTableFeatures, createCoreColumnHelper } from "@/lib/table";
 import {
   formatInteger,
   formatVnd,
@@ -26,9 +22,9 @@ import {
 
 type TopProductRow = OperationsAnalyticsDto["topProducts"][number];
 
-const columnHelper = createColumnHelper<TopProductRow>();
+const columnHelper = createCoreColumnHelper<TopProductRow>();
 
-const TOP_PRODUCT_COLUMNS = [
+const TOP_PRODUCT_COLUMNS = columnHelper.columns([
   columnHelper.display({
     id: "rank",
     header: () => <div className="w-12 text-center">Hạng</div>,
@@ -64,7 +60,7 @@ const TOP_PRODUCT_COLUMNS = [
       </div>
     ),
   }),
-];
+]);
 
 interface TopProductsTableProps {
   readonly products: OperationsAnalyticsDto["topProducts"];
@@ -80,10 +76,10 @@ export function TopProductsTable({
   isLoading,
 }: TopProductsTableProps) {
   // oxlint-disable-next-line react/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: coreTableFeatures,
     data: products,
     columns: TOP_PRODUCT_COLUMNS,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   return (
@@ -129,7 +125,7 @@ export function TopProductsTable({
               <TableBody>
                 {table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(
                           cell.column.columnDef.cell,

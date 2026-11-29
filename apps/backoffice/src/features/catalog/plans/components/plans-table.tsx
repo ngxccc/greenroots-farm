@@ -11,18 +11,14 @@ import {
   TableHeader,
   TableRow,
 } from "@greenroots/ui";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
 import { Pencil, Power } from "lucide-react";
 import { useMemo } from "react";
 import { formatVnd } from "@/features/catalog/catalog-utils";
+import { coreTableFeatures, createCoreColumnHelper } from "@/lib/table";
 import { formatWeightKg, type SubscriptionPlanDto } from "../plans-utils";
 
-const columnHelper = createColumnHelper<SubscriptionPlanDto>();
+const columnHelper = createCoreColumnHelper<SubscriptionPlanDto>();
 
 interface PlansTableProps {
   readonly plans: readonly SubscriptionPlanDto[];
@@ -37,7 +33,7 @@ function createPlanColumns(options: {
   readonly onEdit: (plan: SubscriptionPlanDto) => void;
   readonly onToggleStatus: (plan: SubscriptionPlanDto) => void;
 }) {
-  return [
+  return columnHelper.columns([
     columnHelper.accessor("name", {
       header: "Gói định kỳ",
       cell: (info) => {
@@ -142,7 +138,7 @@ function createPlanColumns(options: {
         );
       },
     }),
-  ];
+  ]);
 }
 
 /**
@@ -163,10 +159,10 @@ export function PlansTable({
   const data = useMemo(() => [...plans], [plans]);
 
   // oxlint-disable-next-line react/incompatible-library
-  const table = useReactTable({
+  const table = useTable({
+    features: coreTableFeatures,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   if (isLoading) {
@@ -215,7 +211,7 @@ export function PlansTable({
             ) : (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
+                  {row.getAllCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(
                         cell.column.columnDef.cell,
