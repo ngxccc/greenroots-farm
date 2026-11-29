@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "4d098181-508c-4017-afdd-d86ad15f7892",
   "prevIds": ["9753f99d-2552-478f-91d8-1501ad64d0a8"],
@@ -180,7 +180,6 @@
         "where": "\"deleted_at\" IS NULL AND \"is_active\" = true",
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -204,7 +203,6 @@
         "where": "\"deleted_at\" IS NULL AND \"is_active\" = true",
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },

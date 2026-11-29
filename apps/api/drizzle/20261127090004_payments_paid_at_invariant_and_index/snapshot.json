@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "c625e0e9-3b7d-4d9b-b5f0-310cb3b4a37e",
   "prevIds": ["4ae62056-b85f-4df4-8126-031aed3dd119"],
@@ -63,7 +63,6 @@
         "where": "\"status\" IN ('paid', 'refunded') AND \"paid_at\" IS NOT NULL",
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },

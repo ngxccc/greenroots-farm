@@ -39,7 +39,7 @@
     "@scalar/nestjs-api-reference": "^1.2.43",
     "bullmq": "^6.7.10",
     "cookie-parser": "^1.4.7",
-    "drizzle-orm": "^1.0.0-rc.5-ab785fc",
+    "drizzle-orm": "1.0.0-rc.6",
     "ioredis": "^6.1.0",
     "nestjs-zod": "^5.5.0",
     "pg": "^8.23.0",
@@ -60,7 +60,7 @@
     "@types/pg": "^8.23.1",
     "@types/sanitize-html": "^2.16.2",
     "@types/supertest": "^7.2.1",
-    "drizzle-kit": "^1.0.0-rc.5-ab785fc",
+    "drizzle-kit": "1.0.0-rc.6",
     "openapi-typescript": "^7.13.0",
     "supertest": "^7.3.2",
     "typescript": "catalog:"
