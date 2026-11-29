@@ -18,6 +18,10 @@ inputs:
     description: "Install workspace dependencies after setup"
     required: false
     default: "false"
+  vercel:
+    description: "Install the Vercel CLI"
+    required: false
+    default: "false"
   doppler:
     description: "Install the Doppler CLI and authenticate with doppler-token"
     required: false
@@ -55,6 +59,11 @@ runs:
         key: ${{ runner.os }}-bun-${{ hashFiles(inputs.lockfile) }}
         restore-keys: |
           ${{ runner.os }}-bun-
+
+    - name: Install Vercel CLI
+      if: inputs.vercel == 'true'
+      shell: bash
+      run: bun add -g vercel
 
     - name: Install Doppler CLI
       if: inputs.doppler == 'true'
