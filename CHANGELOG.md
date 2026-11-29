@@ -3,6 +3,26 @@
 Generated at release time from merged pull requests, by `bun run release`.
 Do not edit by hand; the sections come from the same generator as the GitHub release.
 
+## 0.2.1 - 2026-11-29
+
+<!-- Release notes generated using configuration in .github/release.yml at 81bb7afebcca0220257491a4fa138d59582cd373 -->
+
+## What's Changed
+### Bug Fixes
+* fix(infra): read botkeep queueState and finishedAt when polling operations by @ngxccc in https://github.com/ngxccc/greenroots-farm/pull/312
+### Performance
+* perf(infra): upload compressed api archive and boot extractor to botkeep by @ngxccc in https://github.com/ngxccc/greenroots-farm/pull/309
+### Maintenance
+* ci(infra): add standalone api packaging and botkeep deploy workflow by @ngxccc in https://github.com/ngxccc/greenroots-farm/pull/308
+* ci(infra): deploy and restart api via botkeep developer api by @ngxccc in https://github.com/ngxccc/greenroots-farm/pull/310
+* chore(api): switch scalar docs theme to deepSpace by @ngxccc in https://github.com/ngxccc/greenroots-farm/pull/313
+* ci(infra): add vercel frontend deploy workflow and cli setup by @ngxccc in https://github.com/ngxccc/greenroots-farm/pull/314
+* chore(infra): update dependencies and migrate backoffice to tanstack table v9 by @ngxccc in https://github.com/ngxccc/greenroots-farm/pull/315
+### Other Changes
+* fix(infra): extend botkeep operation poll timeout to 180s by @ngxccc in https://github.com/ngxccc/greenroots-farm/pull/311
+
+
+**Full Changelog**: https://github.com/ngxccc/greenroots-farm/compare/v0.2.0...v0.2.1
 ## 0.2.0 - 2026-11-28
 
 <!-- Release notes generated using configuration in .github/release.yml at e1d24d025642de1187a44839d4c09ff2420b1497 -->
