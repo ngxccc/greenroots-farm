@@ -1,4 +1,8 @@
 import { ComplaintCategory, FarmingActionType } from "@greenroots/shared";
+import type {
+  HcmcAddressTemplate,
+  RichProductTemplate,
+} from "../types/seed.type";
 
 export const RICH_CUSTOMER_LAST_NAMES = [
   "Nguyễn",
@@ -50,16 +54,6 @@ export const RICH_CUSTOMER_FIRST_NAMES = [
   "Tuấn",
   "Vy",
 ] as const;
-
-/** HCMC address template used for deterministic QA customer addresses. */
-export interface HcmcAddressTemplate {
-  street: string;
-  ward: string;
-  district: string;
-  placeId: string;
-  latitude: string;
-  longitude: string;
-}
 
 export const RICH_HCMC_ADDRESSES: readonly HcmcAddressTemplate[] = [
   {
@@ -143,22 +137,6 @@ export const RICH_HCMC_ADDRESSES: readonly HcmcAddressTemplate[] = [
     longitude: "106.63780000",
   },
 ] as const;
-
-/** Catalog product template used by the rich QA seed profile. */
-export interface RichProductTemplate {
-  slug: string;
-  name: string;
-  categoryKey: string;
-  basePrice: number;
-  salePrice: number | null;
-  unit: string;
-  description: string;
-  storageInstructions: string;
-  isVietGap: boolean;
-  isUsda: boolean;
-  isSubscriptionEligible: boolean;
-  isActive: boolean;
-}
 
 export const RICH_EXTRA_CATEGORIES = [
   {
