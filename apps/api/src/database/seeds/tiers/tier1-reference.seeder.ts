@@ -13,9 +13,16 @@ interface Tier1Result {
 
 /**
  * Tier 1 - reference data: the singleton farm and the six RBAC accounts.
+ *
+ * @param db Drizzle database or transaction client.
+ * @param precomputedPasswordHash Optional pre-hashed password to avoid hashing inside a transaction.
  */
-export async function seedTier1Reference(db: DrizzleDB): Promise<Tier1Result> {
-  const passwordHash = await hashPassword(SEED_ACCOUNT_PASSWORD);
+export async function seedTier1Reference(
+  db: DrizzleDB,
+  precomputedPasswordHash?: string,
+): Promise<Tier1Result> {
+  const passwordHash =
+    precomputedPasswordHash ?? (await hashPassword(SEED_ACCOUNT_PASSWORD));
   const cloudName = env.CLOUDINARY_CLOUD_NAME;
 
   await db

@@ -1,4 +1,11 @@
+/** Supported seed dataset profiles. */
+export type SeedProfile = "baseline" | "rich";
+
+/** Summary counts and metadata returned after a seed run completes. */
 export interface SeedSummary {
+  profile: SeedProfile;
+  scale: number;
+  seed: number;
   farms: number;
   users: number;
   plots: number;
@@ -19,6 +26,10 @@ export interface SeedSummary {
   durationMs: number;
 }
 
+/** Options controlling how `seedDatabase` executes. */
 export interface SeedOptions {
   clean?: boolean;
+  profile?: SeedProfile;
+  scale?: number;
+  seed?: number;
 }
