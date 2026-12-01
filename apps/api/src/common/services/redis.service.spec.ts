@@ -236,35 +236,6 @@ describe("RedisService", () => {
     });
   });
 
-  describe("deprecated aliases", () => {
-    it("forwards isAccessTokenRevoked to isRevoked", async () => {
-      const isRevokedSpy = spyOn(service, "isRevoked").mockResolvedValue(true);
-
-      interface LegacyService {
-        isAccessTokenRevoked(id: string): Promise<boolean>;
-        revokeAccessToken(id: string, ttl: number): Promise<void>;
-      }
-      const legacyService = service as unknown as LegacyService;
-      const result = await legacyService.isAccessTokenRevoked("user-1");
-
-      expect(result).toBe(true);
-      expect(isRevokedSpy).toHaveBeenCalledWith("user-1");
-    });
-
-    it("forwards revokeAccessToken to revokeUser", async () => {
-      const revokeUserSpy = spyOn(service, "revokeUser").mockResolvedValue();
-
-      interface LegacyService {
-        isAccessTokenRevoked(id: string): Promise<boolean>;
-        revokeAccessToken(id: string, ttl: number): Promise<void>;
-      }
-      const legacyService = service as unknown as LegacyService;
-      await legacyService.revokeAccessToken("user-1", 600);
-
-      expect(revokeUserSpy).toHaveBeenCalledWith("user-1", 600);
-    });
-  });
-
   describe("onModuleDestroy", () => {
     it("quits the Redis client gracefully", async () => {
       const client = service.getClient();
