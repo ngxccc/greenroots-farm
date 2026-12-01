@@ -4,7 +4,7 @@ date: 2026-11-13
 deciders: ngxccc
 ---
 
-# 5. Database-Enforced Business Invariants
+# 5. Database-enforced business invariants
 
 ## Context
 
@@ -21,18 +21,18 @@ Inventory quantities, prices, and payment ownership are correctness-critical. Se
 - Require `payments.order_id IS NOT NULL OR payments.subscription_id IS NOT NULL` so a payment cannot be orphaned.
 - Keep order status transitions in the domain service; they are not expressible as a row-level check.
 
-## Positive Consequences
+## Positive consequences
 
 - Invalid rows are rejected regardless of which process writes them.
 - The Drizzle snapshot records every invariant, so CI can detect drift.
-- Error mapping is centralized: PostgreSQL `23514` becomes HTTP `422`.
+- Error mapping is centralized, so PostgreSQL `23514` becomes HTTP `422`.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
-- A violated check surfaces as an HTTP `422` rather than a descriptive domain error unless mapped explicitly.
+- A violated check returns HTTP `422` rather than a descriptive domain error unless mapped explicitly.
 - Adding an invariant to a populated table requires a validated backfill first.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **Schema checks over service-only validation**: stronger guarantees at the cost of migration work when rules change.
 - **Service-level FSM over database trigger**: status transitions need actor context and side effects, which a check cannot express.

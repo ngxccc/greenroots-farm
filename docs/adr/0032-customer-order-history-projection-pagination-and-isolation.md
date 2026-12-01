@@ -4,7 +4,7 @@ date: 2026-11-21
 deciders: ngxccc
 ---
 
-# 32. Customer Order History Projection, Pagination, and Isolation Boundary
+# 32. Customer order history projection, pagination, and isolation boundary
 
 ## Context
 
@@ -26,7 +26,7 @@ Issue `#85` (split from `#26`, parent epic `#10`, storefront consumer `#50`) add
   - Reuse `OrderDto` (`orderSchema`) for both `GET /api/v1/orders/me` (`PaginatedApiResponseDto<OrderDto>`) and `GET /api/v1/orders/:id` (`ApiResponseDto<OrderDto>`), keeping one authoritative closed projection across `#84`, `#85`, and `#50` that excludes `customerId`, `subscriptionId`, `batchAllocations`, cost fields, and all `payments` gateway/verification columns (never joining the `payments` table on read).
   - Extend `OrderItemDto` (`orderItemSchema`) with `productImageUrl: z.string().nullable()` (`products.imageUrls?.[0] ?? null`) across both `#84` checkout and `#85` order reads so `#50` renders thumbnails without extra catalog requests.
   - Include subscription-generated orders (`orders.subscriptionId IS NOT NULL`) in customer order history (`customer_id = sub`) without exposing `subscriptionId` on `OrderDto`; customers distinguish them via `paymentMethod === PaymentMethod.SUBSCRIPTION`.
-  - Hydrate `GET /api/v1/orders/me` in two bounded queries (paginated `orders` query + single `order_items` `INNER JOIN products` query using `inArray(orderItems.orderId, pageOrderIds)`) instead of N+1 per-order queries or lateral subqueries, reconstructing each item's `lineTotalVnd` with the exact integer-cent math from `OrdersService.computeLineTotalVnd`.
+  - Hydrate `GET /api/v1/orders/me` in two bounded queries (paginated `orders` query and single `order_items` `INNER JOIN products` query using `inArray(orderItems.orderId, pageOrderIds)`) instead of N+1 per-order queries or lateral subqueries, reconstructing each item's `lineTotalVnd` with the exact integer-cent math from `OrdersService.computeLineTotalVnd`.
 - **Bounded `page`/`limit` pagination backed by customer-scoped composite indexes**:
   - Implement `GET /api/v1/orders/me` with `page` (1-based), `limit` (default `20`, max `100`), single `status` (`OrderStatus` enum), and whitelisted `sort` (`ORDER_SORT_OPTIONS`: `createdAt:desc`, `createdAt:asc`, `totalAmount:desc`, `totalAmount:asc`, each with deterministic `desc(orders.id)` tie-breaker), returning `PaginationMetaDto` via `buildPaginationMeta`.
   - Add two additive composite B-tree indexes to `orders` via a forward-only migration: `orders_customer_created_at_idx` (`(customer_id, created_at, id)`) and `orders_customer_status_created_at_idx` (`(customer_id, order_status, created_at, id)`).
@@ -37,14 +37,14 @@ Issue `#85` (split from `#26`, parent epic `#10`, storefront consumer `#50`) add
   - Add `API_ERROR_CODES.ORDER_NOT_FOUND` (with Vietnamese dictionary entry in `packages/shared/src/error-dictionary.ts`) and `MESSAGES.ORDERS.NOT_FOUND`.
   - Gate both read routes with `loadActiveCustomer(this.db, sub, false)` (`401` if user deleted/missing, `403 AUTH_ACCOUNT_SUSPENDED` if suspended) and scope `GET /api/v1/orders/:id` in SQL with `and(eq(orders.id, orderId), eq(orders.customerId, sub))`, throwing `404 ORDER_NOT_FOUND` for both non-existent UUIDv7s and orders owned by another customer.
 
-## Positive Consequences
+## Positive consequences
 
 - Eliminates contract drift between `POST /api/v1/orders/checkout`, `GET /api/v1/orders/me`, `GET /api/v1/orders/:id`, and `#50` storefront components by sharing `OrderDto`.
 - Guarantees zero N+1 queries on paginated order history while avoiding full-table or unindexed per-customer sorts via `(customer_id, ...)` composite indexes.
 - Preserves historical order integrity when catalog items are later deactivated or soft-deleted without requiring an immediate `order_items` snapshot migration.
 - Prevents order UUID enumeration (`404` on foreign orders) and route shadowing (`me` vs `:id`), while aligning error localization with `@greenroots/shared`.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
 - Returning full `items[]` on `GET /api/v1/orders/me` yields larger response payloads than a header-only summary when a customer has up to `50` line items per order across `limit <= 100` rows.
 - Retaining `page`/`limit` offset pagination means deep pages (`OFFSET`) degrade linearly with a customer's personal order count, though single-customer cardinality makes this acceptable for retail history.
@@ -52,7 +52,7 @@ Issue `#85` (split from `#26`, parent epic `#10`, storefront consumer `#50`) add
 - Because `order_items` still reads `name`, `slug`, `unit`, and `imageUrls` from `products` at query time, updating a live product changes historical display metadata unless a future ADR adds snapshot columns to `order_items`.
 - Extending `OrderItemDto` with `productImageUrl` requires updating `#84` checkout projection tests and regenerating OpenAPI/client contracts via `bun run types:sync`.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **Reusing `OrderDto` on `GET /orders/me` over introducing `OrderSummaryDto`**: trades slightly larger list JSON payloads for a single OpenAPI contract shared across checkout, list, and detail, avoiding breaking `#50` if list cards display line-item details.
 - **Adding `productImageUrl` (`imageUrls?.[0] ?? null`) to `OrderItemDto` over omitting thumbnails**: avoids N+1 storefront product fetches at zero extra SQL join cost, at the cost of a minor additive update to `#84` checkout tests.

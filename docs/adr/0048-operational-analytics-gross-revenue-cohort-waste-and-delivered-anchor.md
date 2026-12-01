@@ -4,7 +4,7 @@ date: 2026-11-27
 deciders: ngxccc
 ---
 
-# 48. Operational Analytics Gross Item Revenue, Cohort Waste Ratio, and Delivered-At Anchor
+# 48. Operational analytics gross item revenue, cohort waste ratio, and delivered-at anchor
 
 ## Context
 
@@ -12,8 +12,8 @@ Issue #250 (parent epic #14; split from #35; sibling financial analytics issue #
 
 Reconciling #250 against the codebase (`apps/api/src/database/schemas/order.schema.ts`, `apps/api/src/database/schemas/catalog.schema.ts`, `apps/api/src/database/schemas/payment.schema.ts`, `apps/api/src/modules/orders/orders.service.ts`, and `docs/design/waste-logs-two-step-formal-spec.md`) surfaced four design tensions:
 
-1. **Operational revenue vs. order-level loyalty discounts and shipping fees**: In `orders.service.ts`, `orders.subtotal` equals `SUM(order_items.quantity * order_items.unit_price)`, `orders.discount_amount` equals `loyaltyPointsUsed`, and `orders.total_amount = subtotal - discountAmount + shippingFee`. Including `shippingFee` distorts produce sales volume; subtracting `orders.discount_amount` at the summary level causes `summary` revenue to diverge from `topProducts` (because `discount_amount` is order-level and cannot be split across `order_items` without integer-VND rounding drift per `ADR-0004`); and joining `payments` risks leaking PayOS/COD cashflow reserved for `SUPER_ADMIN` (`#251`).
-2. **Delivered-at anchor vs. missing DB enforcement and index**: Revenue belongs operationally to when orders are delivered (`delivered` or `completed`), not when placed (`created_at`), which would retroactively shift historical daily buckets. Currently `orders.service.ts` sets `deliveredAt` on transition to `DELIVERED`, but `orders` lacks both a partial index on `delivered_at` and a `CHECK` constraint enforcing `delivered_at IS NOT NULL` for `delivered` and `completed` orders.
+1. **Operational revenue versus order-level loyalty discounts and shipping fees**: In `orders.service.ts`, `orders.subtotal` equals `SUM(order_items.quantity * order_items.unit_price)`, `orders.discount_amount` equals `loyaltyPointsUsed`, and `orders.total_amount = subtotal - discountAmount + shippingFee`. Including `shippingFee` distorts produce sales volume. Subtracting `orders.discount_amount` at the summary level causes `summary` revenue to diverge from `topProducts` because `discount_amount` is order-level and cannot be split across `order_items` without integer-VND rounding drift per `ADR-0004`. Joining `payments` risks leaking PayOS or COD cashflow reserved for `SUPER_ADMIN` (`#251`).
+2. **Delivered-at anchor versus missing DB enforcement and index**: Revenue belongs operationally to when orders are delivered (`delivered` or `completed`), not when placed (`created_at`), which would retroactively shift historical daily buckets. Currently `orders.service.ts` sets `deliveredAt` on transition to `DELIVERED`, but `orders` lacks both a partial index on `delivered_at` and a `CHECK` constraint enforcing `delivered_at IS NOT NULL` for `delivered` and `completed` orders.
 3. **Time-windowed waste ratio > 100% anomaly**: `docs/design/waste-logs-two-step-formal-spec.md` defines waste ratio as approved `waste_logs` against `batches.initial_quantity`. Filtering `waste_logs` by `reviewed_at` and `batches` by `harvest_date` independently within `[from, to]` can produce `wasteRatio > 1.0` or `0 / 0` when waste is approved in a period with few or no new harvests.
 4. **Top products ranking across heterogeneous units**: `products.unit` varies (`kg`, `bó`, `gói`, etc.), so ranking by `SUM(order_items.quantity)` distorts top products across units.
 
@@ -24,7 +24,7 @@ Reconciling #250 against the codebase (`apps/api/src/database/schemas/order.sche
 
 ## Decision
 
-- **Enforce strict cashflow isolation (`ADMIN` vs. `SUPER_ADMIN`)**:
+- **Enforce cashflow isolation (`ADMIN` versus `SUPER_ADMIN`)**:
   - Gate `GET /api/v1/analytics/operations` with `@ApiAuth(UserRole.ADMIN, UserRole.SUPER_ADMIN)` (`ADR-0019`).
   - Prohibit `AnalyticsService.getOperationsAnalytics` from joining `payments` or projecting `paymentMethod`, `paidAmount`, `refundedAmount`, `netCashflowVnd`, `shippingFeeVnd`, or `discountAmountVnd` (reserved for `#251`).
 - **Use Gross Item Revenue (`grossItemRevenueVnd`) anchored on `orders.delivered_at`**:
@@ -42,22 +42,22 @@ Reconciling #250 against the codebase (`apps/api/src/database/schemas/order.sche
   - Zero-fill empty buckets in `revenueSeries` and `wasteSeries` for direct consumption by Recharts (`BO-08`, `#62`).
   - Query PostgreSQL directly without Redis caching in `#250`.
 
-## Positive Consequences
+## Positive consequences
 
 - `summary.grossItemRevenueVnd`, `revenueSeries`, and `topProducts[].grossItemRevenueVnd` use one consistent integer-VND formula with zero loyalty pro-rata drift.
-- `ADMIN` cannot infer PayOS/COD cashflow or net profit from operational analytics (`#251` boundary preserved).
+- `ADMIN` cannot infer PayOS or COD cashflow or net profit from operational analytics (`#251` boundary preserved).
 - `orders_delivered_at_required` and `orders_delivered_at_idx` eliminate null-timestamp edge cases and full-table scans on `orders`.
-- Cohort-based `wasteRatio` guarantees `0 <= wasteRatio <= 1` and handles zero-harvest periods cleanly.
+- Cohort-based `wasteRatio` guarantees `0 <= wasteRatio <= 1` and handles zero-harvest periods.
 
-## Negative Consequences / Risks
+## Negative consequences and risks
 
 - `grossItemRevenueVnd` reflects gross merchandise value before `loyaltyPointsUsed` (`discount_amount`); net merchandise cashflow remains exclusively in `#251`.
 - Late-approved `waste_logs` for a batch harvested in an earlier period update that earlier harvest cohort's `wasteRatio` rather than appearing in the approval week's bucket.
-- Direct PostgreSQL aggregations without Redis caching may need short-TTL caching later if order/batch volume grows significantly.
+- Direct PostgreSQL aggregations without Redis caching may need short-TTL caching later if order and batch volume grows.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
-- **Gross Item Revenue (`SUM(quantity * unit_price)`) over `subtotal - discount_amount`**: trades loyalty-discount deduction for 100% reconciliation with `topProducts`, zero integer rounding error, and clean separation from financial deductions (`#251`).
-- **`orders.delivered_at` + forward-only migration over `orders.created_at`**: trades adding one `CHECK` constraint and partial index for accurate delivery-day revenue recognition without retroactive shifts on in-flight orders.
-- **Harvest-cohort Waste Ratio over independent period sums**: trades showing late write-offs on the harvest cohort bucket for guaranteeing `0 <= wasteRatio <= 1`.
-- **Direct PostgreSQL queries over premature Redis caching**: trades ~10–50ms query latency for zero cache-invalidation complexity across `orders`, `batches`, and `waste_logs`.
+- **Gross item revenue (`SUM(quantity * unit_price)`) over `subtotal - discount_amount`.** This trades loyalty-discount deduction for 100% reconciliation with `topProducts`, zero integer rounding error, and separation from financial deductions (`#251`).
+- **`orders.delivered_at` and forward-only migration over `orders.created_at`.** This trades adding one `CHECK` constraint and partial index for accurate delivery-day revenue recognition without retroactive shifts on in-flight orders.
+- **Harvest-cohort waste ratio over independent period sums.** This trades showing late write-offs on the harvest cohort bucket for guaranteeing `0 <= wasteRatio <= 1`.
+- **Direct PostgreSQL queries over Redis caching.** This trades 10 to 50 ms query latency for zero cache-invalidation complexity across `orders`, `batches`, and `waste_logs`.

@@ -4,7 +4,7 @@ date: 2026-11-27
 deciders: ngxccc
 ---
 
-# 45. Complaint Triage State, Audit Columns, and Staff Projection
+# 45. Complaint triage state, audit columns, and staff projection
 
 ## Context
 
@@ -33,19 +33,19 @@ Issue `#246` (split from `#33` alongside `#247`) introduces staff complaint list
   - Guard both `GET /api/v1/complaints` and `PATCH /api/v1/complaints/:id/triage` with `@ApiAuth(UserRole.SALES, UserRole.ADMIN, UserRole.SUPER_ADMIN)` so `super_admin` is never locked out under exact-match `RolesGuard`.
   - Keep customer `ComplaintDto` unchanged and introduce `StaffComplaintDto` hydrated via `orders` and `users` joins (`orderCode`, `orderTotalVnd`, `orderPaymentMethod`, `orderDeliveredAt`, `customerName`, `customerPhone`, `triagedBy`, `triagedAt`, `triageNote`, `resolvedBy`).
 
-## Positive Consequences
+## Positive consequences
 
-- Cleanly separates Sales triage (`pending -> triaged | rejected`) from Admin financial/replacement resolution (`triaged -> approved | rejected` in `#247`), preventing state ambiguity and post-resolution overwrites.
+- Separates Sales triage (`pending -> triaged | rejected`) from Admin financial and replacement resolution (`triaged -> approved | rejected` in `#247`), preventing state ambiguity and post-resolution overwrites.
 - Guarantees full auditability of who triaged a complaint, when, and why it was rejected.
-- Enables single-query Backoffice `BO-05` list rendering and `orderCode`/`phone` search without exposing internal staff attribution to customer DTOs.
+- Enables single-query Backoffice `BO-05` list rendering and `orderCode` or `phone` search without exposing internal staff attribution to customer DTOs.
 
-## Negative Consequences / Risks
+## Negative consequences and risks
 
 - Requires a PostgreSQL `ALTER TYPE complaint_status ADD VALUE 'triaged'` migration (`ADR-0002`) alongside adding three nullable columns to `complaints`.
 - One-shot `pending -> triaged | rejected` triage means a mistaken `rejected` decision cannot be reverted via `/triage` without an explicit Admin override policy in `#247` or a future endpoint.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
-- **Dedicated `ComplaintStatus.TRIAGED` enum value over overloading `approved`**: Accepts a forward-only enum migration in exchange for unambiguous FSM boundaries between `#246` and `#247`.
-- **Columns on `complaints` over a separate `complaint_audit_logs` table**: Matches `waste_logs` (`ADR-0029`) for single-review workflows while avoiding premature audit-table proliferation.
-- **Dedicated `StaffComplaintDto` over extending `ComplaintDto`**: Preserves strict customer/staff boundary (`ADR-0033`) and prevents leaking internal `triagedBy`/`resolvedBy`/`triageNote` fields into customer-facing endpoints.
+- **Dedicated `ComplaintStatus.TRIAGED` enum value over overloading `approved`.** This accepts a forward-only enum migration in exchange for unambiguous FSM boundaries between `#246` and `#247`.
+- **Columns on `complaints` over a separate `complaint_audit_logs` table.** This matches `waste_logs` (`ADR-0029`) for single-review workflows while avoiding audit-table proliferation.
+- **Dedicated `StaffComplaintDto` over extending `ComplaintDto`.** This preserves the customer and staff boundary (`ADR-0033`) and prevents leaking internal `triagedBy`, `resolvedBy`, and `triageNote` fields into customer-facing endpoints.

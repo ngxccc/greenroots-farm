@@ -4,7 +4,7 @@ date: 2026-11-16
 deciders: ngxccc
 ---
 
-# 17. Password and Token Cryptography
+# 17. Password and token cryptography
 
 ## Context
 
@@ -22,19 +22,19 @@ Credential storage must resist offline cracking and timing attacks while staying
 - Generate verification and reset tokens as 32-byte hex strings and store only their SHA-256 digest, with an explicit expiry column.
 - Never log or return a raw password or a raw single-use token.
 
-## Positive Consequences
+## Positive consequences
 
 - Password verification is constant-time and resists offline cracking at the configured cost.
 - A database leak does not yield usable refresh, reset, or verification tokens.
 - The version prefix allows a future algorithm change without ambiguity.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
 - Scrypt cost is per-login CPU; raising parameters later requires rehashing on next login.
 - SHA-256 digests are unsalted, which is acceptable only because the inputs are high-entropy random values.
-- No pepper or HSM is involved; the entire defence rests on database isolation.
+- No pepper or HSM is involved; the entire defence depends on database isolation.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **`node:crypto` scrypt over an external KDF library**: zero dependencies win over convenience helpers.
 - **Opaque tokens over signed JWTs for single-use flows**: revocability and digest-only storage win over stateless validation.

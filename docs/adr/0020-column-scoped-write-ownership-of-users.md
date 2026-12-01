@@ -4,7 +4,7 @@ date: 2026-11-19
 deciders: ngxccc
 ---
 
-# 20. Column-Scoped Write Ownership of the Users Table
+# 20. Column-scoped write ownership of the users table
 
 ## Context
 
@@ -41,21 +41,21 @@ Rules that follow from the split:
 - A new column requires the owning module to be named in this table before the first write. Extending a group is an amendment to this ADR, not an implicit right.
 - Within a group, the owner enforces its own invariants inside one transaction.
 
-## Positive Consequences
+## Positive consequences
 
 - Each feature stays atomic: #75 touches only profile columns, #77 coordinates across identity, profile, and role/status without duplicating password hashing or token-digest logic.
 - Credential and token columns cannot leak through profile or staff projections, because every projection is a closed list rather than a filtered entity.
 - Reviewers can check a mutation against a short column list instead of re-reading the whole module.
 - Authentication keeps sole ownership of password cryptography and token lifecycles while supporting atomic staff provisioning.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
 - Two modules can still write the same row concurrently on separate endpoints (for example self-service profile edit vs admin edit); updates converge per column, with no cross-group optimistic locking.
 - The rule is a convention enforced by review, not by the type system or the database. A new contributor can violate it without a failing build.
 - `UsersModule` imports `AuthModule` to call tx-scoped credential helpers, creating a directed dependency edge (`AuthModule` must never import `UsersModule`).
 - Unassigned group (`deletedAt`) remains a known gap until account deletion lands (`rewardPoints` claimed by `OrdersService` in `ADR-0031`).
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **Tx-scoped collaborators over direct cross-group SQL**: preserving single-transaction atomicity (`INV-STAFF-4`) without duplicating `AuthService` cryptography or `ProfileService` column ownership wins over forbidding all cross-group transactions.
 - **Explicit projections over a shared row mapper**: leak prevention at the query wins over the convenience of one mapper reused everywhere.

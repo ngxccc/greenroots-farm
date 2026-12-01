@@ -4,7 +4,7 @@ date: 2026-11-16
 deciders: ngxccc
 ---
 
-# 16. Two-Level Session Revocation in Redis
+# 16. Two-level session revocation in Redis
 
 ## Context
 
@@ -22,19 +22,19 @@ Password resets and admin suspensions must invalidate every session immediately,
 - Redis failures fail open with a warning and a 30-second degraded-mode circuit; a successful call closes the circuit and logs recovery.
 - The database deletion is authoritative. Redis is a best-effort accelerator for the 15-minute access-token window.
 
-## Positive Consequences
+## Positive consequences
 
 - A single logout leaves other devices untouched.
 - Account-wide events take effect within one guard check.
 - One Redis round trip keeps guard latency low.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
 - If Redis is unavailable, a revoked access token can remain valid for up to 15 minutes.
 - `revokeUser` is fail-open and swallows errors, so callers must not treat it as a guarantee.
 - Redis keys are ephemeral; losing Redis loses the deny list early.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **Two-level keys over one user key**: multi-device isolation wins over guard simplicity.
 - **Fail-open over fail-closed**: availability for read paths wins, while stock, payment, and idempotency paths stay fail-closed.

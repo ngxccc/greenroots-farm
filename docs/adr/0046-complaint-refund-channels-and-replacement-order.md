@@ -4,7 +4,7 @@ date: 2026-11-27
 deciders: ngxccc
 ---
 
-# 46. Complaint Refund Channels and Zero-VND Replacement Order Resolution
+# 46. Complaint refund channels and zero-VND replacement order resolution
 
 ## Context
 
@@ -39,19 +39,19 @@ Issue `#247` (split from `#33` alongside `#246`) implements `POST /api/v1/compla
 - **Persist resolution audit columns on `complaints`**:
   - Add `resolvedAt` (`timestamptz`), `resolutionNote` (`text`), `refundChannel` (`complaint_refund_channel` enum), `refundAmountVnd` (`integer`), and `replacementOrderId` (`uuid`, FK `orders.id` `ON DELETE SET NULL`) to `complaints` alongside `resolvedBy` and `resolution`.
 
-## Positive Consequences
+## Positive consequences
 
-- Accurately models manual bank-transfer refunds on the Payment Ledger (`ADR-0043`) without inventing a non-existent PayOS refund API.
-- Supports partial/full monetary refunds, instant loyalty-point compensation, and partial/full `0đ` FEFO replacement orders under strict transactional invariants.
+- Models manual bank-transfer refunds on the Payment Ledger (`ADR-0043`) without inventing a non-existent PayOS refund API.
+- Supports partial or full monetary refunds, instant loyalty-point compensation, and partial or full `0đ` FEFO replacement orders under transactional invariants.
 - Eliminates deadlock risk via deterministic `complaints -> orders -> batches -> users` lock ordering.
 
-## Negative Consequences / Risks
+## Negative consequences and risks
 
 - `bank_transfer` refunds rely on Admin executing the bank transfer outside the system before recording it via `POST /resolve`.
 - Adds 5 nullable resolution columns and 1 enum type (`complaint_refund_channel`) to `complaints`.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
-- **Separate `ComplaintRefundChannel` enum over a third `ComplaintResolution` value**: Keeps `ComplaintResolution` (`refund | replacement`) clean while modeling `bank_transfer` vs `loyalty_points` explicitly.
-- **Resolution columns on `complaints` over `staff_audit_logs`**: Avoids relaxing `staff_audit_logs.targetUserId` (`ADR-0019`) while preserving full resolution and `replacementOrderId` traceability.
-- **Strict `orders.paymentStatus === PAID` gate for refunds over allowing unpaid COD refunds**: Prevents crediting money or points for orders whose cash collection was never confirmed.
+- **Separate `ComplaintRefundChannel` enum over a third `ComplaintResolution` value.** This keeps `ComplaintResolution` (`refund | replacement`) clean while modeling `bank_transfer` versus `loyalty_points`.
+- **Resolution columns on `complaints` over `staff_audit_logs`.** This avoids relaxing `staff_audit_logs.targetUserId` (`ADR-0019`) while preserving full resolution and `replacementOrderId` traceability.
+- **Strict `orders.paymentStatus === PAID` gate for refunds over allowing unpaid COD refunds.** This prevents crediting money or points for orders whose cash collection was never confirmed.

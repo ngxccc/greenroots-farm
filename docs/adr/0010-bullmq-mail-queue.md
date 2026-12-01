@@ -4,7 +4,7 @@ date: 2026-11-15
 deciders: ngxccc
 ---
 
-# 10. BullMQ Asynchronous Mail Queue
+# 10. BullMQ asynchronous mail queue
 
 ## Context
 
@@ -21,19 +21,19 @@ Verification, password-reset, and invitation emails call an external provider. S
 - Implement `IMailDriver` with two drivers: `ResendMailDriver` for real delivery and `MockMailDriver` for local development and test assertions.
 - Consume jobs asynchronously in `MailProcessor` so HTTP requests never wait on the provider.
 
-## Positive Consequences
+## Positive consequences
 
 - Registration and password recovery stay fast when the provider is slow.
 - Retries absorb transient provider failures.
 - Tests assert captured mail without external side effects.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
-- Delivery is eventual; a job can fail permanently after three attempts and needs operational visibility.
+- Delivery is eventual; a job can fail permanently after three attempts and requires monitoring of failed jobs.
 - Queue payloads contain recipient addresses, so Redis holds PII.
 - Without Redis, mail-producing flows fail unless the driver falls back.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **Queue over inline send**: resilience and latency win over immediate delivery confirmation.
 - **Driver interface over direct SDK calls**: testability and provider swapping win over one less abstraction.

@@ -4,7 +4,7 @@ date: 2026-11-26
 deciders: ngxccc
 ---
 
-# 43. Staff Payment Ledger and Atomic COD Confirmation
+# 43. Staff payment ledger and atomic COD confirmation
 
 ## Context
 
@@ -30,7 +30,7 @@ Issue `#245` (parent epic `#11`, split from `#29`) adds the staff-facing payment
   - Update `payments` (`status = PAID`, `verifiedBy = actorUserId`, `paidAt = now`, `updatedAt = now`) and `orders` (`paymentStatus = PAID`, `updatedAt = now`) in the same transaction without mutating `orders.orderStatus`.
 - **Enforce COD eligibility and `delivered -> completed` paid-order gate**:
   - `confirm-cod` requires `paymentMethod === COD`, `transactionType === PAYMENT`, and `orders.orderStatus` in `{OrderStatus.SHIPPING, OrderStatus.DELIVERED}` (rejecting `CANCELLED`, `PENDING_CONFIRMATION`, `CONFIRMED`, `PACKING`, or `COMPLETED` with `422 PAYMENT_COD_NOT_ELIGIBLE`).
-  - `OrdersService.updateOrderStatus` rejects `OrderStatus.DELIVERED -> OrderStatus.COMPLETED` when `orderRow.paymentStatus !== PaymentStatus.PAID` with `422 ORDER_PAYMENT_REQUIRED`, ensuring COD collections are confirmed before an order becomes terminal `completed`.
+  - `OrdersService.updateOrderStatus` rejects `OrderStatus.DELIVERED -> OrderStatus.COMPLETED` when `orderRow.paymentStatus !== PaymentStatus.PAID` with `422 ORDER_PAYMENT_REQUIRED`. That requires COD collections to be confirmed before an order becomes terminal `completed`.
 - **Natural DB-level idempotency on `confirm-cod`**:
   - Under the `orders -> payments` lock, if `payments.status === PaymentStatus.PAID` and `paymentMethod === PaymentMethod.COD` and `transactionType === PaymentTransactionType.PAYMENT`, return `200 OK` with the existing payment projection, preserving the original `verifiedBy` and `paidAt` (consistent with `POST /api/v1/orders/:id/confirm` in `ADR-0033`).
   - Reject `CANCELLED`, `FAILED`, or `REFUNDED` payments with `422 PAYMENT_INVALID_STATUS_TRANSITION`.
@@ -39,20 +39,20 @@ Issue `#245` (parent epic `#11`, split from `#29`) adds the staff-facing payment
   - Hydrate `orderCode` (from `orders`), `subscriptionCode` (from `subscriptions`), and `verifiedByName` (from `users.fullName`) in a single query.
   - Support `page`, `limit`, exact filters (`status`, `paymentMethod`, `transactionType`, `orderId`, `subscriptionId`, `from`, `to` on `createdAt`), and case-insensitive `search` (`ILIKE %term%`) across `orders.orderCode`, `subscriptions.subscriptionCode`, and `payments.referenceCode`, ordered deterministically by `createdAt DESC, id DESC`.
 
-## Positive Consequences
+## Positive consequences
 
-- Eliminates `payments.status` vs `orders.paymentStatus` split-brain and prevents `orders <-> payments` lock-order deadlocks with `OrdersService` and `PaymentsWebhookService`.
+- Eliminates `payments.status` versus `orders.paymentStatus` split-brain and prevents `orders` and `payments` lock-order deadlocks with `OrdersService` and `PaymentsWebhookService`.
 - Guarantees no COD order reaches terminal `completed` while still `paymentStatus = PENDING`.
 - Keeps `rawPayload` gateway metadata out of staff list responses while giving Backoffice `BO-09` hydrated references and search in one query.
 - Makes `confirm-cod` safe against double-clicks and network retries without losing original `verifiedBy` attribution.
 
-## Negative Consequences / Risks
+## Negative consequences and risks
 
-- Existing `OrdersService` unit/integration tests that transition `delivered -> completed` with default `paymentStatus = PENDING` must set `paymentStatus = PAID` in their fixtures.
-- `search` using `ILIKE %term%` across joined `orderCode`, `subscriptionCode`, and `referenceCode` cannot use B-tree prefix indexes; acceptable at farm scale and upgradeable to trigram (`pg_trgm`) indexes later if needed.
+- Existing `OrdersService` unit and integration tests that transition `delivered -> completed` with default `paymentStatus = PENDING` must set `paymentStatus = PAID` in their fixtures.
+- `search` using `ILIKE %term%` across joined `orderCode`, `subscriptionCode`, and `referenceCode` cannot use B-tree prefix indexes; this is acceptable at farm scale and upgradeable to trigram (`pg_trgm`) indexes later if needed.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
-- **Gate `delivered -> completed` on `paymentStatus === PAID` over leaving `OrdersService` untouched**: Prevents unpaid COD orders from closing as `completed` at the cost of updating `OrdersService` and its test fixtures.
-- **Natural DB-level idempotency over `409 Conflict` / mandatory `Idempotency-Key`**: Avoids client key-persistence friction across UI sessions while preserving original `verifiedBy`/`paidAt`.
-- **Decouple `confirm-cod` from `orders.orderStatus` transitions over auto-advancing `shipping -> delivered`**: Keeps financial settlement and physical delivery as separate state transitions.
+- **Gate `delivered -> completed` on `paymentStatus === PAID` over leaving `OrdersService` untouched.** This prevents unpaid COD orders from closing as `completed` at the cost of updating `OrdersService` and its test fixtures.
+- **Natural DB-level idempotency over `409 Conflict` or mandatory `Idempotency-Key`.** This avoids client key-persistence friction across UI sessions while preserving original `verifiedBy` and `paidAt`.
+- **Decouple `confirm-cod` from `orders.orderStatus` transitions over auto-advancing `shipping -> delivered`.** This keeps financial settlement and physical delivery as separate state transitions.
