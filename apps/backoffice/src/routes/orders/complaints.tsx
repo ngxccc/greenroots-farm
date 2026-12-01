@@ -212,7 +212,6 @@ function ComplaintsPage() {
 
   const complaints = complaintsQuery.data?.items ?? [];
 
-  // oxlint-disable-next-line react/incompatible-library
   const table = useTable({
     features: coreTableFeatures,
     data: complaints,
