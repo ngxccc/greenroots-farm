@@ -103,14 +103,12 @@ export function CheckoutView() {
     [addresses, selectedAddressId],
   );
 
-  // Redirect unauthenticated guests to login preserving `/checkout` return path.
   useEffect(() => {
     if (isAuthHydrated && !user && !confirmedOrder) {
       router.replace("/login?redirect=/checkout");
     }
   }, [confirmedOrder, isAuthHydrated, router, user]);
 
-  // Hydrate saved addresses once per authenticated customer session.
   useEffect(() => {
     if (!isCustomer || isAddressesHydrated) {
       return;
@@ -356,7 +354,6 @@ export function CheckoutView() {
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-7">
-          {/* Delivery Address Section */}
           <section className="space-y-3 border-b border-border-subtle pb-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-base font-bold text-gray-900">
@@ -453,7 +450,6 @@ export function CheckoutView() {
             ) : null}
           </section>
 
-          {/* Loyalty Points Section */}
           <section className="space-y-3 border-b border-border-subtle pb-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-gray-900">
@@ -551,7 +547,6 @@ export function CheckoutView() {
             )}
           </section>
 
-          {/* Payment Method */}
           <section className="space-y-3">
             <h2 className="text-base font-bold text-gray-900">
               Phương thức thanh toán
@@ -632,7 +627,6 @@ export function CheckoutView() {
           </section>
         </div>
 
-        {/* Right Column: Order Summary */}
         <aside className="flex flex-col gap-4 border-t border-border-subtle pt-6 lg:sticky lg:top-20 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
           <h2 className="text-lg font-bold text-gray-900">Tóm tắt đơn hàng</h2>
 

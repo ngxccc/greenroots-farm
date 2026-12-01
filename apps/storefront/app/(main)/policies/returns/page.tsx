@@ -45,7 +45,6 @@ export default function ReturnsPolicyPage() {
               </p>
             </div>
 
-            {/* Eligible Conditions (Flat tinted container, no border) */}
             <div className="flex flex-col gap-3 rounded-lg bg-surface-warm">
               <h2 className="text-sm font-bold text-gray-900 sm:text-base">
                 Các trường hợp được áp dụng đổi trả ngay
@@ -84,7 +83,6 @@ export default function ReturnsPolicyPage() {
               </ul>
             </div>
 
-            {/* 3-Step Process (Flat hairline columns) */}
             <div className="flex flex-col gap-3">
               <h2 className="text-base font-bold text-gray-900 sm:text-lg">
                 Quy trình tiếp nhận & xử lý 3 bước

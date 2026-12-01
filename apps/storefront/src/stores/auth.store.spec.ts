@@ -95,9 +95,7 @@ describe("useAuthStore", () => {
             "storage listener should not attach when BroadcastChannel works",
           );
         },
-        removeEventListener: () => {
-          // No-op cleanup in test stub.
-        },
+        removeEventListener: () => undefined,
       };
 
       const received: string[] = [];
