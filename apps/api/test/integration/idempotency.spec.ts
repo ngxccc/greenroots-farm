@@ -113,6 +113,16 @@ class TestIdempotentController {
       processedAt: new Date().toISOString(),
     });
   }
+
+  @Public()
+  @Post("test/non-idempotent-mutation")
+  testNonIdempotentMutation(@Body() body: Record<string, unknown>) {
+    recordExecution(body["trackingId"]);
+    return apiSuccess({
+      status: "non-idempotent-processed",
+      executionId: randomUUID(),
+    });
+  }
 }
 
 describe("Idempotency Integration", () => {
@@ -512,6 +522,36 @@ describe("Idempotency Integration", () => {
       const body = res.body as Rfc9457ProblemDetails;
       expect(body.type).toBe("/errors/service-unavailable");
       expect(body.code).toBe(API_ERROR_CODES.SERVICE_UNAVAILABLE);
+    });
+  });
+
+  describe("Decorator Opt-In", () => {
+    it("bypasses idempotency and executes handler on every request when route lacks Idempotent decorator", async () => {
+      const key = randomUUID();
+      const trackingId = `non-idempotent-${randomUUID()}`;
+
+      const res1 = await request(app.getHttpServer())
+        .post("/api/v1/test/non-idempotent-mutation")
+        .set("Idempotency-Key", key)
+        .send({ trackingId })
+        .expect(201);
+
+      const res2 = await request(app.getHttpServer())
+        .post("/api/v1/test/non-idempotent-mutation")
+        .set("Idempotency-Key", key)
+        .send({ trackingId })
+        .expect(201);
+
+      const data1 = (res1.body as { data: { executionId: string } }).data;
+      const data2 = (res2.body as { data: { executionId: string } }).data;
+
+      expect(data1.executionId).not.toBe(data2.executionId);
+      expect(executionCounts.get(trackingId)).toBe(2);
+
+      const redisService = app.get(RedisService);
+      const scopedRedisKey = `${IDEMPOTENCY_KEY_PREFIX}anonymous:POST:/api/v1/test/non-idempotent-mutation:${key}`;
+      const stored = await redisService.getClient().get(scopedRedisKey);
+      expect(stored).toBeNull();
     });
   });
 });
