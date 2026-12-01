@@ -11,7 +11,7 @@ import {
   createAuthenticatedAdmin,
   createAuthenticatedUser,
 } from "../helpers/auth.helper";
-import { API_ERROR_CODES } from "@greenroots/shared";
+import { API_ERROR_CODES, UserRole } from "@greenroots/shared";
 import { MESSAGES } from "@/common/constants/messages.constant";
 import type {
   InvalidParam,
@@ -154,7 +154,7 @@ describe("Media Integration", () => {
       const farmStaffSession = await createAuthenticatedAdmin(
         setup.db,
         jwtService,
-        "farm_staff" as never,
+        UserRole.FARM_STAFF,
       );
 
       const plotsRes = await request(app.getHttpServer())
