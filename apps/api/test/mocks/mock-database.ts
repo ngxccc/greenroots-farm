@@ -132,6 +132,5 @@ export function createMockDb(): DrizzleDB {
     },
   };
 
-  // oxlint-disable-next-line typescript/no-unnecessary-type-assertion
   return mockDb as unknown as DrizzleDB;
 }

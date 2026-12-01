@@ -122,9 +122,6 @@ describe("AuthService", () => {
     expect(service).toBeDefined();
   });
 
-  // =========================================================================
-  // 1. register
-  // =========================================================================
   describe("register", () => {
     const registerDto: RegisterDto = {
       email: "Customer@GreenRoots.Farm",
@@ -191,9 +188,6 @@ describe("AuthService", () => {
     });
   });
 
-  // =========================================================================
-  // 2. verifyEmail
-  // =========================================================================
   describe("verifyEmail", () => {
     it("activates account and clears verification tokens", async () => {
       mockDb.setSelectResult([
@@ -246,9 +240,6 @@ describe("AuthService", () => {
     });
   });
 
-  // =========================================================================
-  // 3. resendVerificationEmail
-  // =========================================================================
   describe("resendVerificationEmail", () => {
     const dto: ResendVerificationDto = { email: "customer@greenroots.farm" };
 
@@ -355,9 +346,6 @@ describe("AuthService", () => {
     });
   });
 
-  // =========================================================================
-  // 4. login
-  // =========================================================================
   describe("login", () => {
     const loginDto: LoginDto = {
       email: "customer@greenroots.farm",
@@ -555,9 +543,6 @@ describe("AuthService", () => {
     });
   });
 
-  // =========================================================================
-  // 5. refreshToken
-  // =========================================================================
   describe("refreshToken", () => {
     const refreshDto: RefreshTokenDto = {
       refreshToken: "a".repeat(64),
@@ -704,9 +689,6 @@ describe("AuthService", () => {
     });
   });
 
-  // =========================================================================
-  // 6. logout
-  // =========================================================================
   describe("logout", () => {
     it("deletes refresh token from DB and blacklists active Bearer token in Redis", async () => {
       await service.logout("refresh_token_to_purge", "bearer_access_token");
@@ -738,9 +720,6 @@ describe("AuthService", () => {
     });
   });
 
-  // =========================================================================
-  // 7. logoutAll
-  // =========================================================================
   describe("logoutAll", () => {
     it("purges all DB refresh tokens for user and blacklists user in Redis for 15m", async () => {
       await service.logoutAll("019315bc-user-id");
@@ -757,9 +736,6 @@ describe("AuthService", () => {
     });
   });
 
-  // =========================================================================
-  // 8. forgotPassword
-  // =========================================================================
   describe("forgotPassword", () => {
     const dto: ForgotPasswordDto = { email: "customer@greenroots.farm" };
 
@@ -838,9 +814,6 @@ describe("AuthService", () => {
     });
   });
 
-  // =========================================================================
-  // 9. resetPassword
-  // =========================================================================
   describe("resetPassword", () => {
     const resetDto: ResetPasswordDto = {
       token: "valid_reset_token",

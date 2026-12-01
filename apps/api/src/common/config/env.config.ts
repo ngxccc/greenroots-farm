@@ -115,32 +115,26 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32).optional(),
   JWT_REFRESH_EXPIRES_IN: z.string().default("7d"),
 
-  // Mail (Resend / Mock) configuration
   MAIL_DRIVER: z.enum(MAIL_DRIVERS).default("mock"),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("GreenRoots Farm <no-reply@greenroots.farm>"),
 
-  // Payment (PayOS / Mock) configuration
   PAYMENT_DRIVER: z.enum(PAYMENT_DRIVERS).default("mock"),
   PAYOS_CLIENT_ID: z.string().optional(),
   PAYOS_API_KEY: z.string().optional(),
   PAYOS_CHECKSUM_KEY: z.string().optional(),
 
-  // Shipping calculation driver configuration
   SHIPPING_DRIVER: z.enum(SHIPPING_DRIVERS).default("haversine"),
 
-  // Geocoding (Goong / Vietmap / Mock) configuration
   GEOCODING_DRIVER: z.enum(GEOCODING_DRIVERS).default("mock"),
   GOONG_API_KEY: z.string().optional(),
   VIETMAP_API_KEY: z.string().optional(),
 
-  // Cloudinary media storage configuration
   MEDIA_DRIVER: z.enum(MEDIA_DRIVERS).default("mock"),
   CLOUDINARY_CLOUD_NAME: z.string().min(1).default("greenroots-dev"),
   CLOUDINARY_API_KEY: z.string().min(1).default("mock-api-key"),
   CLOUDINARY_API_SECRET: z.string().optional(),
 
-  // Scheduled tasks / Cron
   CRON_SECRET: z.string().optional(),
 
   // Shared-secret trust boundary for Storefront BFF forwarded client IP
@@ -149,7 +143,6 @@ const envSchema = z.object({
     z.string().trim().min(16).optional(),
   ),
 
-  // Public URLs and CORS
   CORS_ORIGINS: z
     .string()
     .default("http://localhost:3001,http://localhost:3002"),
