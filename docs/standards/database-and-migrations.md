@@ -45,9 +45,9 @@ const rows = await db
 
 ## 5. Migrations (expand & contract)
 
-1. **Expand** — add nullable columns or new tables; deploy code that writes both shapes.
-2. **Backfill** — populate existing rows in batched background work.
-3. **Contract** — deploy code that reads only the new shape, then drop the old column in a later release.
+1. **Expand.** Add nullable columns or new tables, and deploy code that writes both shapes.
+2. **Backfill.** Populate existing rows in batched background work.
+3. **Contract.** Deploy code that reads only the new shape, then drop the old column in a later release.
 
 Renaming `products.price` to `products.base_price`: release A adds `base_price` and writes both while backfilling; release B reads `base_price` and stops writing `price`; release C drops `price`.
 

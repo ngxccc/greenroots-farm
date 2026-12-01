@@ -53,16 +53,16 @@ Each parallel worker owns a dynamically provisioned schema (`test_<timestamp>_<u
 - Import response types from `test/generated/api-schema.d.ts` (`components["schemas"][...]`). Local inline response interfaces drift from the real contract.
 - Run `bun run types:sync` after a route or DTO change; the pipeline is defined in ADR-0007.
 
-## 5. Harness
+## 5. Test Helpers and Setup
 
-The harness in `apps/api/test/` is part of the standard:
+The test helpers in `apps/api/test/` are part of the standard:
 
 - `helpers/database.helper.ts` provisions the per-worker schema from `test_template`, owns isolated pools, and falls back to `createMockDb()` for unit suites.
 - `helpers/app.helper.ts` exposes `createTestApp()` / `teardownTestApp()`, prefixes Redis keys with the worker schema, and registers `ZodValidationPipe` plus `GlobalExceptionFilter`.
 - `helpers/auth.helper.ts` exposes `createAuthenticatedUser()` and `createAuthenticatedAdmin()`. The admin helper takes an explicit role so the RBAC matrix stays testable.
 - `factories/` holds the factories and mothers from §2.
 
-Use the harness instead of ad-hoc scripts or manual endpoint probing.
+Use these helpers instead of ad-hoc scripts or manual endpoint probing.
 
 ## 6. Commands
 
@@ -76,7 +76,7 @@ Use the harness instead of ad-hoc scripts or manual endpoint probing.
 - Unit-test pure domain logic and calculations.
 - Integration-test database constraints, transactions, HTTP contracts, and payment or idempotency flows.
 - Every bug fix ships with a regression test that fails before the fix.
-- Verify fixes against the real runtime artifact or executed path — never treat "compiles" or proxy mocks alone as proof.
+- Verify fixes against the real runtime artifact or executed path. Never treat "compiles" or proxy mocks alone as proof.
 
 ## 7. Benchmarks
 
