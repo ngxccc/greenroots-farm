@@ -87,18 +87,10 @@ describe("Analytics Integration", () => {
       createAuthenticatedUser(setup.db, jwtService, {
         role: UserRole.GUEST,
       }),
-      createAuthenticatedAdmin(setup.db, jwtService, {
-        role: UserRole.FARM_STAFF,
-      }),
-      createAuthenticatedAdmin(setup.db, jwtService, {
-        role: UserRole.SALES,
-      }),
-      createAuthenticatedAdmin(setup.db, jwtService, {
-        role: UserRole.ADMIN,
-      }),
-      createAuthenticatedAdmin(setup.db, jwtService, {
-        role: UserRole.SUPER_ADMIN,
-      }),
+      createAuthenticatedAdmin(setup.db, jwtService, UserRole.FARM_STAFF),
+      createAuthenticatedAdmin(setup.db, jwtService, UserRole.SALES),
+      createAuthenticatedAdmin(setup.db, jwtService, UserRole.ADMIN),
+      createAuthenticatedAdmin(setup.db, jwtService, UserRole.SUPER_ADMIN),
     ]);
 
     customerId = customerSession.user.id;

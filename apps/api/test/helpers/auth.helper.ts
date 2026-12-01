@@ -65,40 +65,22 @@ export async function createAuthenticatedUser(
 
 /**
  * Creates an authenticated staff/admin test session with an explicit role (defaults to `super_admin`).
- * Supports both `(db, jwtService, role, overrides)` and backward-compatible `(db, jwtService, overrides)`.
  *
  * @param db Drizzle client.
  * @param jwtService NestJS JWT service.
- * @param role Explicit `UserRole` for RBAC matrix coverage, or column overrides when omitted.
+ * @param role Explicit `UserRole` for RBAC matrix coverage (defaults to `UserRole.SUPER_ADMIN`).
  * @param overrides Optional user column overrides.
  * @returns Authenticated user, signed JWT, and bearer authorization header.
  */
 export async function createAuthenticatedAdmin(
   db: DrizzleDB,
   jwtService: JwtService,
-  role?: UserRole,
-  overrides?: Partial<NewUser>,
-): Promise<AuthenticatedSession>;
-export async function createAuthenticatedAdmin(
-  db: DrizzleDB,
-  jwtService: JwtService,
-  overrides: Partial<NewUser>,
-): Promise<AuthenticatedSession>;
-export async function createAuthenticatedAdmin(
-  db: DrizzleDB,
-  jwtService: JwtService,
-  roleOrOverrides: UserRole | Partial<NewUser> = UserRole.SUPER_ADMIN,
+  role: UserRole = UserRole.SUPER_ADMIN,
   overrides: Partial<NewUser> = {},
 ): Promise<AuthenticatedSession> {
-  if (typeof roleOrOverrides === "string") {
-    return createAuthenticatedUser(db, jwtService, {
-      role: roleOrOverrides,
-      ...overrides,
-    });
-  }
   return createAuthenticatedUser(db, jwtService, {
-    role: UserRole.SUPER_ADMIN,
-    ...roleOrOverrides,
+    role,
+    ...overrides,
   });
 }
 
