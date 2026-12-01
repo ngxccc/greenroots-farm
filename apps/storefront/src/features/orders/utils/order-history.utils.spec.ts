@@ -186,13 +186,18 @@ describe("Order History Utils", () => {
 
   describe("summarizeOrderItems", () => {
     it("summarizes up to two items and appends overflow count", () => {
+      const [firstItem] = sampleOrder.items;
+      if (!firstItem) {
+        throw new Error("Expected sampleOrder to have at least one item");
+      }
+
       expect(summarizeOrderItems(sampleOrder.items)).toBe(
         "Cải xoăn Kale hữu cơ (250g) × 1, Cà rốt hữu cơ Đà Lạt (500g) × 2",
       );
       expect(
         summarizeOrderItems([
           ...sampleOrder.items,
-          { ...sampleOrder.items[0], id: "3", productName: "Xà lách" },
+          { ...firstItem, id: "3", productName: "Xà lách" },
         ]),
       ).toContain("và 1 sản phẩm khác");
     });
