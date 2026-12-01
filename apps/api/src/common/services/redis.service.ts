@@ -119,25 +119,6 @@ export class RedisService implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Backward-compatible alias for user-level token revocation check.
-   * @deprecated Use `isRevoked(userId, jti)` instead.
-   */
-  async isAccessTokenRevoked(userId: string): Promise<boolean> {
-    return this.isRevoked(userId);
-  }
-
-  /**
-   * Backward-compatible alias for user-level token revocation.
-   * @deprecated Use `revokeUser(userId, ttlSeconds)` instead.
-   */
-  async revokeAccessToken(
-    userId: string,
-    ttlSeconds = AUTH_REVOCATION_TTL_SECONDS,
-  ): Promise<void> {
-    return this.revokeUser(userId, ttlSeconds);
-  }
-
   async onModuleDestroy(): Promise<void> {
     try {
       await this.client.quit();
