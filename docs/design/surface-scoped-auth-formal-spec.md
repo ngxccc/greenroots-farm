@@ -7,25 +7,25 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Surface-Scoped Authentication & Refresh Token Binding Formal Specification
+# Surface-scoped authentication & refresh token binding formal specification
 
-## Overview & Context
+## Overview & context
 
 This specification defines the surface-scoped authentication and refresh token binding architecture for `#145` (Epic `#7`, follow-up to `#122` and `#17`, unblocking `#120`), governed by `ADR-0039` (superseding the transitional role policy in `ADR-0036`).
 
-Currently, `POST /api/v1/auth/login` (`AuthController.login` → `AuthService.login`) and `POST /api/v1/auth/refresh` (`AuthController.refresh` → `AuthService.refreshToken`) validate credentials, `emailVerified`, and `status` without checking `UserRole` or binding refresh sessions to a client surface. Consequently, internal `STAFF_ROLES` (`farm_staff`, `sales`, `admin`, `super_admin`) can establish a Storefront session, and `UserRole.CUSTOMER` accounts could authenticate against Backoffice once `#120` is wired.
+Currently, `POST /api/v1/auth/login` (`AuthController.login` to `AuthService.login`) and `POST /api/v1/auth/refresh` (`AuthController.refresh` to `AuthService.refreshToken`) validate credentials, `emailVerified`, and `status` without checking `UserRole` or binding refresh sessions to a client surface. Consequently, internal `STAFF_ROLES` (`farm_staff`, `sales`, `admin`, `super_admin`) can establish a Storefront session, and `UserRole.CUSTOMER` accounts could authenticate against Backoffice once `#120` is wired.
 
 ### Goals
 
 - Separate authentication and refresh entrypoints by surface:
-  - `POST /api/v1/auth/customer/login` and `POST /api/v1/auth/customer/refresh` (Customer / Storefront — `UserRole.CUSTOMER` only).
-  - `POST /api/v1/auth/staff/login` and `POST /api/v1/auth/staff/refresh` (Staff / Backoffice — `STAFF_ROLES` only).
+  - `POST /api/v1/auth/customer/login` and `POST /api/v1/auth/customer/refresh` (Customer / Storefront, `UserRole.CUSTOMER` only).
+  - `POST /api/v1/auth/staff/login` and `POST /api/v1/auth/staff/refresh` (Staff / Backoffice, `STAFF_ROLES` only).
 - Remove the unfiltered `POST /api/v1/auth/login` and `POST /api/v1/auth/refresh` endpoints.
 - Bind persisted `refresh_tokens` rows to a PostgreSQL native `auth_surface` enum (`customer` | `staff`), enforcing fail-closed atomic `DELETE ... RETURNING` revocation and dual surface+live-role verification on refresh.
 - Introduce `API_ERROR_CODES.AUTH_SURFACE_FORBIDDEN` (`403` RFC 9457) in `@greenroots/shared` and evaluate surface role immediately after password verification to prevent status/verification leakage across surfaces.
 - Wire Storefront (`apps/storefront`) to `/api/v1/auth/customer/login` and `/api/v1/auth/customer/refresh`, adding BFF defense-in-depth (`user.role === UserRole.CUSTOMER`) in `resolveServerSession()` and `executeLoginAction()`.
 
-### Non-Goals
+### Non-goals
 
 - Wiring Backoffice SPA login, password recovery, or 401/403 interceptors (`#120` owns Backoffice wiring using the regenerated OpenAPI types).
 - Splitting `logout`, `logout-all`, `forgot-password`, `reset-password`, `register`, `verify-email`, or `resend-verification` by surface.
@@ -50,7 +50,7 @@ graph TD
     AS -->|"Atomic DELETE ... RETURNING + INSERT surface"| DB
 ```
 
-### Symbols & Ownership Boundaries
+### Symbols & ownership boundaries
 
 - **`packages/shared/src/domain.enums.ts`**:
   - Add `AuthSurface = { CUSTOMER: "customer", STAFF: "staff" } as const` and `export type AuthSurface`.
@@ -72,9 +72,9 @@ graph TD
   - `services/single-flight-refresh.ts` (`defaultRefreshFetcher`): call `POST /api/v1/auth/customer/refresh`.
   - `services/session.server.ts` (`resolveServerSession`): verify `data.data.role === UserRole.CUSTOMER`; return `null` on mismatch (defense-in-depth against pre-`#145` cookies).
 
-## Operational Flow
+## Operational flow
 
-### 1. Surface-Scoped Login (`POST /api/v1/auth/{customer|staff}/login`)
+### 1. Surface-scoped login (`POST /api/v1/auth/{customer|staff}/login`)
 
 ```mermaid
 sequenceDiagram
@@ -101,7 +101,7 @@ sequenceDiagram
     end
 ```
 
-### 2. Surface-Bound Refresh Rotation (`POST /api/v1/auth/{customer|staff}/refresh`)
+### 2. Surface-bound refresh rotation (`POST /api/v1/auth/{customer|staff}/refresh`)
 
 ```mermaid
 sequenceDiagram
@@ -132,9 +132,9 @@ sequenceDiagram
     end
 ```
 
-## Security & Reliability
+## Security & reliability
 
-### Invariants & Edge Cases
+### Invariants & edge cases
 
 1. **`INV-AUTH-SURFACE-1` (Strict Role Partition):**
    - `AuthSurface.CUSTOMER` permits **only** `UserRole.CUSTOMER`.
@@ -152,7 +152,7 @@ sequenceDiagram
 5. **Migration & Pre-Launch Backfill:**
    - Because `refresh_tokens.surface` is `NOT NULL` without a default, the Drizzle migration adds `auth_surface` enum and either truncates/deletes existing pre-launch `refresh_tokens` rows (cleanest, forces re-login on new surface endpoints) or backfills from `users.role` before applying `SET NOT NULL`. Deleting pre-launch `refresh_tokens` rows is preferred to avoid carrying un-scoped sessions across the deploy boundary.
 
-## Verification & Test Plan
+## Verification & test plan
 
 1. **Shared & Schema Sync:**
    - `bun run types:sync` regenerates `apps/storefront/src/types/api-schema.d.ts` and `apps/backoffice/src/types/api-schema.d.ts` with `/api/v1/auth/customer/*` and `/api/v1/auth/staff/*` and removes `/api/v1/auth/login` and `/api/v1/auth/refresh`.
@@ -168,4 +168,4 @@ sequenceDiagram
    - `refreshSingleFlight` calls `/api/v1/auth/customer/refresh` and treats `403` as `"invalid"`.
    - `resolveServerSession` returns `null` when `/users/me` returns a `STAFF_ROLES` user.
 4. **Full Workspace Gates:**
-   - `bun run check`, `bun run test`, and `bun run test:e2e` pass cleanly.
+   - `bun run check`, `bun run test`, and `bun run test:e2e` pass.

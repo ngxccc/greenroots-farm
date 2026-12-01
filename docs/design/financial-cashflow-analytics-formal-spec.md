@@ -7,26 +7,26 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# SuperAdmin Financial Cashflow Analytics Endpoint Formal Specification
+# SuperAdmin financial cashflow analytics endpoint formal specification
 
-## Overview & Context
+## Overview and context
 
-This specification defines `GET /api/v1/analytics/finance`, its `SUPER_ADMIN`-only RBAC boundary, cash-basis PayOS vs. COD aggregation semantics, live `pendingCodReceivableVnd` snapshot, query/response OpenAPI contracts, and the `payments.paid_at` schema invariant migration for #251 (parent epic #14; split from #35; sibling operational analytics issue #250; Backoffice `BO-09` consumer #62) in `apps/api/src/modules/analytics`.
+This specification defines `GET /api/v1/analytics/finance`, its `SUPER_ADMIN`-only RBAC boundary, cash-basis PayOS versus COD aggregation semantics, live `pendingCodReceivableVnd` snapshot, query/response OpenAPI contracts, and the `payments.paid_at` schema invariant migration for #251 (parent epic #14, split from #35, sibling operational analytics issue #250, Backoffice `BO-09` consumer #62) in `apps/api/src/modules/analytics`.
 
-Architectural commitments are recorded in `ADR-0049`; staff RBAC follows `ADR-0019`; integer VND storage follows `ADR-0004`; database invariants follow `ADR-0005`; DTO co-location, envelopes, OpenAPI sync, and RFC 9457 contracts follow `ADR-0007`, `ADR-0011`, `ADR-0012`, and `ADR-0013`; subscription PayOS purchases follow `ADR-0041`; PayOS order checkout/webhooks follow `ADR-0042`; COD confirmation follows `ADR-0043`; complaint `bank_transfer` refunds follow `ADR-0046`; and shared analytics module structure/timezone/window helpers follow `ADR-0048`.
+Architectural commitments are recorded in `ADR-0049`. Staff RBAC follows `ADR-0019`, integer VND storage follows `ADR-0004`, and database invariants follow `ADR-0005`. DTO co-location, envelopes, OpenAPI sync, and RFC 9457 contracts follow `ADR-0007`, `ADR-0011`, `ADR-0012`, and `ADR-0013`. Subscription PayOS purchases follow `ADR-0041`, PayOS order checkout and webhooks follow `ADR-0042`, COD confirmation follows `ADR-0043`, complaint `bank_transfer` refunds follow `ADR-0046`, and shared analytics module structure, timezone, and window helpers follow `ADR-0048`.
 
-`apps/api/src/modules/analytics/` currently implements only `GET /api/v1/analytics/operations` (`ADMIN` + `SUPER_ADMIN`), and `payments` in `apps/api/src/database/schemas/payment.schema.ts` has `paidAt` without a `CHECK` constraint or index for `paid`/`refunded` range queries.
+`apps/api/src/modules/analytics/` currently implements only `GET /api/v1/analytics/operations` (`ADMIN` and `SUPER_ADMIN`), and `payments` in `apps/api/src/database/schemas/payment.schema.ts` has `paidAt` without a `CHECK` constraint or index for `paid` or `refunded` range queries.
 
 ### Goals
 
 - Extend `AnalyticsModule` (`ANALYTICS_ROUTES`, `AnalyticsController`, `AnalyticsService`, `analytics.constant.ts`, `analytics.interface.ts`, and `dto/`) with `GET /api/v1/analytics/finance`.
 - Enforce `@ApiAuth(UserRole.SUPER_ADMIN)` (`403` for `ADMIN` and all lower roles).
-- Aggregate cash-basis PayOS (orders + subscriptions) and COD inflows, `bank_transfer` refund outflows (`PaymentTransactionType.REFUND`), and signed net cashflow anchored on `payments.paid_at` in `Asia/Ho_Chi_Minh`.
-- Return a window-independent `pendingCodReceivableVnd` live snapshot for `shipping`/`delivered` COD orders with `payments.status = 'pending'`.
-- Evolve `payments` in `apps/api/src/database/schemas/payment.schema.ts` via one forward-only Drizzle migration: backfill null `paid_at` on `paid`/`refunded` rows, add `CHECK` `payments_paid_at_required`, and add partial index `payments_paid_at_idx`.
+- Aggregate cash-basis PayOS (orders and subscriptions) and COD inflows, `bank_transfer` refund outflows (`PaymentTransactionType.REFUND`), and signed net cashflow anchored on `payments.paid_at` in `Asia/Ho_Chi_Minh`.
+- Return a window-independent `pendingCodReceivableVnd` live snapshot for `shipping` and `delivered` COD orders with `payments.status = 'pending'`.
+- Evolve `payments` in `apps/api/src/database/schemas/payment.schema.ts` via one forward-only Drizzle migration: backfill null `paid_at` on `paid` and `refunded` rows, add `CHECK` `payments_paid_at_required`, and add partial index `payments_paid_at_idx`.
 - Verify via integration tests (`apps/api/test/integration/analytics.spec.ts`) and regenerate OpenAPI contracts via `bun run types:sync`.
 
-### Non-Goals
+### Non-goals
 
 - Modifying `GET /api/v1/analytics/operations` (`#250`, `ADR-0048`).
 - Backoffice `BO-09` Recharts UI wiring (`#62`).
@@ -61,7 +61,7 @@ Symbols and module layout:
 - `apps/api/src/modules/analytics/dto/finance-analytics.dto.ts` & `finance-analytics-query.dto.ts` (co-located Zod schemas + NestJS DTO classes per `ADR-0011`, reusing `analyticsPeriodSchema` / window validation helpers from `analytics.util.ts`).
 - `apps/api/src/database/schemas/payment.schema.ts`: adds `payments_paid_at_required` `check()` and `payments_paid_at_idx` partial `index()`.
 
-## Operational Flow
+## Operational flow
 
 ```mermaid
 sequenceDiagram
@@ -94,9 +94,9 @@ sequenceDiagram
     end
 ```
 
-## Contracts & Data Model
+## Contracts and data model
 
-### Query Contract (`FinanceAnalyticsQueryDto`)
+### Query contract (`FinanceAnalyticsQueryDto`)
 
 | Parameter     | Type                         | Default                                                        | Constraints                                                           |
 | :------------ | :--------------------------- | :------------------------------------------------------------- | :-------------------------------------------------------------------- |
@@ -104,27 +104,27 @@ sequenceDiagram
 | `to`          | `string` (`YYYY-MM-DD`)      | Today in `Asia/Ho_Chi_Minh`                                    | Valid ISO calendar date; inclusive span `(to - from) + 1 <= 365` days |
 | `granularity` | `"day" \| "week" \| "month"` | `"day"`                                                        | Strict enum                                                           |
 
-Note on window bounds: `[from, to]` is interpreted in `Asia/Ho_Chi_Minh` (`UTC+07:00`) as `[from 00:00:00+07:00, (to + 1 day) 00:00:00+07:00)` (half-open UTC instant interval).
+The window `[from, to]` is interpreted in `Asia/Ho_Chi_Minh` (`UTC+07:00`) as the half-open UTC instant interval `[from 00:00:00+07:00, (to + 1 day) 00:00:00+07:00)`.
 
-### Response Contract (`FinanceAnalyticsDto`)
+### Response contract (`FinanceAnalyticsDto`)
 
 - `period`: `{ from: string, to: string, granularity: "day" | "week" | "month", timezone: "Asia/Ho_Chi_Minh" }`
 - `summary`:
-  - `payosInflowVnd`: `number` (integer >= 0) — `SUM(payments.amount)` where `payment_method = 'payos'`, `transaction_type = 'payment'`, `status = 'paid'`, `paid_at` in window (orders + subscriptions).
-  - `payosOrderInflowVnd`: `number` (integer >= 0) — subset of `payosInflowVnd` where `order_id IS NOT NULL`.
-  - `payosSubscriptionInflowVnd`: `number` (integer >= 0) — subset of `payosInflowVnd` where `subscription_id IS NOT NULL`.
-  - `payosOutflowVnd`: `number` (integer >= 0) — `SUM(payments.amount)` where `payment_method = 'payos'`, `transaction_type = 'refund'`, `status = 'refunded'`, `paid_at` in window.
-  - `payosNetVnd`: `number` (signed integer) — `payosInflowVnd - payosOutflowVnd`.
-  - `codInflowVnd`: `number` (integer >= 0) — `SUM(payments.amount)` where `payment_method = 'cod'`, `transaction_type = 'payment'`, `status = 'paid'`, `paid_at` in window.
-  - `codOutflowVnd`: `number` (integer >= 0) — `SUM(payments.amount)` where `payment_method = 'cod'`, `transaction_type = 'refund'`, `status = 'refunded'`, `paid_at` in window.
-  - `codNetVnd`: `number` (signed integer) — `codInflowVnd - codOutflowVnd`.
-  - `totalInflowVnd`: `number` (integer >= 0) — `payosInflowVnd + codInflowVnd`.
-  - `totalOutflowVnd`: `number` (integer >= 0) — `payosOutflowVnd + codOutflowVnd`.
-  - `netCashflowVnd`: `number` (signed integer) — `payosNetVnd + codNetVnd`.
-  - `pendingCodReceivableVnd`: `number` (integer >= 0) — live window-independent `SUM(payments.amount)` where `payments.payment_method = 'cod'`, `payments.status = 'pending'`, `payments.transaction_type = 'payment'`, and `orders.order_status IN ('shipping', 'delivered')`.
-- `cashflowSeries`: `Array<{ bucket: string, payosInflowVnd: number, payosOutflowVnd: number, payosNetVnd: number, codInflowVnd: number, codOutflowVnd: number, codNetVnd: number, netCashflowVnd: number }>` (ordered ascending by `bucket`, zero-filled; `bucket` formatted as `YYYY-MM-DD` for `day`/`week` Monday-start ISO week, `YYYY-MM` for `month`).
+  - `payosInflowVnd`: `number` (integer >= 0). `SUM(payments.amount)` where `payment_method = 'payos'`, `transaction_type = 'payment'`, `status = 'paid'`, and `paid_at` is in the window (orders and subscriptions).
+  - `payosOrderInflowVnd`: `number` (integer >= 0). Subset of `payosInflowVnd` where `order_id IS NOT NULL`.
+  - `payosSubscriptionInflowVnd`: `number` (integer >= 0). Subset of `payosInflowVnd` where `subscription_id IS NOT NULL`.
+  - `payosOutflowVnd`: `number` (integer >= 0). `SUM(payments.amount)` where `payment_method = 'payos'`, `transaction_type = 'refund'`, `status = 'refunded'`, and `paid_at` is in the window.
+  - `payosNetVnd`: `number` (signed integer). `payosInflowVnd - payosOutflowVnd`.
+  - `codInflowVnd`: `number` (integer >= 0). `SUM(payments.amount)` where `payment_method = 'cod'`, `transaction_type = 'payment'`, `status = 'paid'`, and `paid_at` is in the window.
+  - `codOutflowVnd`: `number` (integer >= 0). `SUM(payments.amount)` where `payment_method = 'cod'`, `transaction_type = 'refund'`, `status = 'refunded'`, and `paid_at` is in the window.
+  - `codNetVnd`: `number` (signed integer). `codInflowVnd - codOutflowVnd`.
+  - `totalInflowVnd`: `number` (integer >= 0). `payosInflowVnd + codInflowVnd`.
+  - `totalOutflowVnd`: `number` (integer >= 0). `payosOutflowVnd + codOutflowVnd`.
+  - `netCashflowVnd`: `number` (signed integer). `payosNetVnd + codNetVnd`.
+  - `pendingCodReceivableVnd`: `number` (integer >= 0). Live window-independent `SUM(payments.amount)` where `payments.payment_method = 'cod'`, `payments.status = 'pending'`, `payments.transaction_type = 'payment'`, and `orders.order_status IN ('shipping', 'delivered')`.
+- `cashflowSeries`: `Array<{ bucket: string, payosInflowVnd: number, payosOutflowVnd: number, payosNetVnd: number, codInflowVnd: number, codOutflowVnd: number, codNetVnd: number, netCashflowVnd: number }>` (ordered ascending by `bucket`, zero-filled; `bucket` formatted as `YYYY-MM-DD` for `day` or Monday-start ISO `week`, and `YYYY-MM` for `month`).
 
-### Schema Migration (`apps/api/src/database/schemas/payment.schema.ts`)
+### Schema migration (`apps/api/src/database/schemas/payment.schema.ts`)
 
 1. Pre-constraint backfill in migration SQL:
    `UPDATE payments SET paid_at = COALESCE(paid_at, updated_at) WHERE status IN ('paid', 'refunded') AND paid_at IS NULL;`
@@ -133,13 +133,13 @@ Note on window bounds: `[from, to]` is interpreted in `Asia/Ho_Chi_Minh` (`UTC+0
 3. Partial index `payments_paid_at_idx`:
    `index("payments_paid_at_idx").on(table.paidAt).where(sql`${table.status} IN ('paid', 'refunded') AND ${table.paidAt} IS NOT NULL`)`
 
-## Security & Reliability
+## Security and reliability
 
-- **RBAC Boundary**: `JwtAuthGuard` + `RolesGuard` enforce `UserRole.SUPER_ADMIN` exclusively. `UserRole.ADMIN` and all non-SuperAdmin roles receive `403`.
-- **Input & Resource Bounds**: `ZodValidationPipe` (`.strict()`) rejects unknown query parameters, `from > to`, and spans exceeding `365` days with `400 VALIDATION_ERROR` before hitting PostgreSQL.
-- **Query Determinism & Resilience**: Read-only queries run without transactions or locks; `payments_paid_at_required` and `payments_paid_at_idx` guarantee index-backed `paid_at` lookups; `pendingCodReceivableVnd` uses `payments_status_idx` (`status = 'pending'`).
+- **RBAC boundary.** `JwtAuthGuard` and `RolesGuard` enforce `UserRole.SUPER_ADMIN` exclusively. `UserRole.ADMIN` and all non-SuperAdmin roles receive `403`.
+- **Input and resource bounds.** `ZodValidationPipe` (`.strict()`) rejects unknown query parameters, `from > to`, and spans exceeding `365` days with `400 VALIDATION_ERROR` before hitting PostgreSQL.
+- **Query determinism and resilience.** Read-only queries run without transactions or locks. `payments_paid_at_required` and `payments_paid_at_idx` guarantee index-backed `paid_at` lookups; `pendingCodReceivableVnd` uses `payments_status_idx` (`status = 'pending'`).
 
-## Invariants (`AnalyticsDomainInvariants` — Finance Extension)
+## Invariants (`AnalyticsDomainInvariants` finance extension)
 
 - **INV-6 (SuperAdmin-Only Financial RBAC)**: Only `UserRole.SUPER_ADMIN` may invoke `GET /api/v1/analytics/finance`. `UserRole.ADMIN`, `SALES`, `FARM_STAFF`, `CUSTOMER`, and `GUEST` MUST receive `403 Forbidden`.
 - **INV-7 (Cash-Basis & Channel Accounting Identity)**: Across `summary` and every `cashflowSeries` bucket, `payosNetVnd === payosInflowVnd - payosOutflowVnd`, `codNetVnd === codInflowVnd - codOutflowVnd`, `netCashflowVnd === payosNetVnd + codNetVnd`, and `payosInflowVnd === payosOrderInflowVnd + payosSubscriptionInflowVnd`. `PaymentMethod.SUBSCRIPTION` (`0đ`) and `loyalty_points` refunds MUST NEVER contribute to inflows or outflows.
@@ -147,7 +147,7 @@ Note on window bounds: `[from, to]` is interpreted in `Asia/Ho_Chi_Minh` (`UTC+0
 - **INV-9 (Pending COD Receivable Isolation)**: `pendingCodReceivableVnd` MUST aggregate only `payments` with `payment_method = 'cod'`, `status = 'pending'`, `transaction_type = 'payment'` belonging to `orders` in `shipping` or `delivered` status (excluding `pending_confirmation`, `confirmed`, `packing`, `completed`, `cancelled`), independent of `[from, to]`, and MUST NEVER be added to `netCashflowVnd`.
 - **INV-10 (Bounded Window & Zero-Filled Cashflow Series)**: Query span MUST NOT exceed `365` days (`400 VALIDATION_ERROR` otherwise), and `cashflowSeries` MUST contain one contiguous entry per bucket across `[from, to]` in `Asia/Ho_Chi_Minh`.
 
-## Edge Cases & Adversarial Matrix
+## Edge cases and adversarial matrix
 
 | ID          | Class          | Scenario                                                                                              | Expected Behavior                                                                                         |
 | :---------- | :------------- | :---------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
@@ -156,12 +156,12 @@ Note on window bounds: `[from, to]` is interpreted in `Asia/Ho_Chi_Minh` (`UTC+0
 | **EDGE-9**  | Boundary       | PayOS payment paid at `2026-11-01T22:00:00Z` (`2026-11-02 05:00+07:00`), order delivered `2026-11-04` | Appears in `2026-11-02` bucket (anchored on `payments.paid_at` in `Asia/Ho_Chi_Minh`, not `delivered_at`) |
 | **EDGE-10** | Data Lifecycle | Prepaid PayOS subscription purchase (`orderId = null`, `subscriptionId != null`)                      | Included in `payosInflowVnd` and `payosSubscriptionInflowVnd`                                             |
 | **EDGE-11** | Data Lifecycle | Subscription redemption order (`PaymentMethod.SUBSCRIPTION`) or `loyalty_points` complaint refund     | Excluded from `payos*`, `cod*`, and `netCashflowVnd`                                                      |
-| **EDGE-12** | Data Lifecycle | COD order in `pending_confirmation` vs. `shipping`/`delivered` vs. `cancelled`                        | Only `shipping` and `delivered` pending COD payments count toward `pendingCodReceivableVnd`               |
+| **EDGE-12** | Data Lifecycle | COD order in `pending_confirmation` versus `shipping`/`delivered` versus `cancelled`                  | Only `shipping` and `delivered` pending COD payments count toward `pendingCodReceivableVnd`               |
 | **ADV-3**   | Adversarial    | `UserRole.ADMIN` calls `GET /api/v1/analytics/finance`                                                | `403 Forbidden`                                                                                           |
 | **ADV-4**   | Adversarial    | Unauthenticated caller or revoked token calls `GET /api/v1/analytics/finance`                         | `401 Unauthorized`                                                                                        |
 
-## Verification Plan
+## Verification plan
 
-1. **Migration & Schema**: Generate Drizzle migration for `payments_paid_at_required` and `payments_paid_at_idx`, apply cleanly, and verify existing integration tests inserting `PAID`/`REFUNDED` payments pass (backfilling `paidAt` in any test fixtures missing it).
-2. **Integration Tests**: Extend `apps/api/test/integration/analytics.spec.ts` covering `INV-6` through `INV-10` and `EDGE-7` through `ADV-4` against real PostgreSQL with `// Invariant: INV-N` comments per `docs/standards/testing-and-fixtures.md`.
-3. **Contracts & Checks**: Run `bun run types:sync` and `bun run check` (`typecheck`, `lint`, OpenAPI sync).
+1. **Migration and schema**: Generate Drizzle migration for `payments_paid_at_required` and `payments_paid_at_idx`, apply it, and verify existing integration tests inserting `PAID`/`REFUNDED` payments pass (backfilling `paidAt` in any test fixtures missing it).
+2. **Integration tests**: Extend `apps/api/test/integration/analytics.spec.ts` covering `INV-6` through `INV-10` and `EDGE-7` through `ADV-4` against real PostgreSQL with `// Invariant: INV-N` comments per `docs/standards/testing-and-fixtures.md`.
+3. **Contracts and checks**: Run `bun run types:sync` and `bun run check` (`typecheck`, `lint`, OpenAPI sync).

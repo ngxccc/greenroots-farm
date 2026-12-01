@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Self-Service Profile Formal Specification
+# Self-service profile formal specification
 
-## Overview & Context
+## Overview & context
 
 This document specifies the self-service profile surface introduced by #75 (split from #18) and the write-ownership rule recorded in ADR-0020.
 
@@ -25,7 +25,7 @@ The contract also carries a naming defect. `registerSchema` accepts `phoneNumber
 - Rename the register input `phoneNumber` to `phone` so every surface uses the schema term.
 - Keep the profile shape in one place instead of adding a third ad-hoc user type.
 
-### Non-Goals
+### Non-goals
 
 - Email change, re-verification, password change, or account deletion.
 - Avatar or profile media upload.
@@ -69,7 +69,7 @@ Symbols and their locations:
 
 Write ownership follows ADR-0020: authentication keeps `email`, `password`, and the verification and reset columns; `ProfileService` writes only `fullName` and `phone`; `StaffService` will write only `role` and `status`.
 
-## Operational Flow
+## Operational flow
 
 ### 1. Read the profile
 
@@ -124,9 +124,9 @@ The update is one statement with `RETURNING`. There is no read-modify-write cycl
 
 ### 3. Registered contact field
 
-`POST /api/v1/auth/register` accepts `phone` instead of `phoneNumber`. `AuthService.register` already writes the value into the `phone` column, so only the DTO, its tests, and the generated contracts change. `fullName` keeps its existing 1–100 validation; the `varchar(255)` column is headroom, not a product limit.
+`POST /api/v1/auth/register` accepts `phone` instead of `phoneNumber`. `AuthService.register` already writes the value into the `phone` column, so only the DTO, its tests, and the generated contracts change. `fullName` keeps its existing 1 to 100 character validation; the `varchar(255)` column is headroom, not a product limit.
 
-## API Contract
+## API contract
 
 `UserProfileDto` projection, in this order:
 
@@ -134,7 +134,7 @@ The update is one statement with `RETURNING`. There is no read-modify-write cycl
 | :-------------- | :--------------- | :-------------------- | :------- |
 | `id`            | UUIDv7 string    | `users.id`            | No       |
 | `email`         | string           | `users.email`         | No       |
-| `fullName`      | string, 1–100    | `users.fullName`      | Yes      |
+| `fullName`      | string, 1 to 100 | `users.fullName`      | Yes      |
 | `phone`         | string or `null` | `users.phone`         | Yes      |
 | `role`          | `UserRole`       | `users.role`          | No       |
 | `status`        | `UserStatus`     | `users.status`        | No       |
@@ -145,7 +145,7 @@ The update is one statement with `RETURNING`. There is no read-modify-write cycl
 
 `UpdateProfileDto` accepts exactly two optional keys and rejects everything else:
 
-- `fullName`: sanitized, trimmed, whitespace collapsed, 1–100 characters.
+- `fullName`: sanitized, trimmed, whitespace collapsed, 1 to 100 characters.
 - `phone`: a 10-digit Vietnamese mobile number matching `0[35789]\d{8}`, or `null` to clear it.
 - An empty object is rejected. An empty string for `phone` is rejected; only `null` clears the field.
 
@@ -161,7 +161,7 @@ Responses:
 
 No new entries are added to `API_ERROR_CODES`: the profile surface reuses `VALIDATION_FAILED`, the per-field validation codes, and the existing 401 code.
 
-## Security & Reliability
+## Security & reliability
 
 - **Authorization**: any authenticated role may call the surface, and it always acts on the JWT `sub`. There is no `:id` parameter, no query parameter, and no body field that selects a user. A request that carries `id`, `email`, `role`, `status`, `rewardPoints`, or `emailVerified` is rejected with `400 UNRECOGNIZED_KEYS`.
 - **Projection closure**: `PROFILE_COLUMNS` is a closed list. The service never returns a row or spreads an entity, so `password`, `verificationToken`, `verificationExpiresAt`, `resetPasswordToken`, `resetPasswordExpiresAt`, and `deletedAt` cannot reach the response.
@@ -174,7 +174,7 @@ No new entries are added to `API_ERROR_CODES`: the profile surface reuses `VALID
 - **Failure behaviour**: a database error surfaces through the global exception filter as `500 INTERNAL_SERVER_ERROR`; the service adds no retry and no cache, so a failed update leaves the previous state intact.
 - **Contract propagation**: `bun run types:sync` regenerates `apps/api/openapi.json`, the storefront and backoffice schema types, and the API test fixture. Both new routes and the register field rename appear in that diff.
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | Invariant       | Name                 | Formal statement                                                                                              | Enforcement seam                                        | Verification test                                                           |
 | :-------------- | :------------------- | :------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------ | :-------------------------------------------------------------------------- |
@@ -184,7 +184,7 @@ No new entries are added to `API_ERROR_CODES`: the profile surface reuses `VALID
 | `INV-PROFILE-4` | Writable set         | Every persisted mutation is a subset of `{fullName, phone}`                                                   | `UpdateProfileDto` plus the service's patch builder     | Database row differs only in the supplied fields                            |
 | `INV-PROFILE-5` | Non-empty command    | A PATCH with no writable field is rejected, never treated as a no-op                                          | Schema refinement requiring at least one key            | Empty body returns `400 VALIDATION_FAILED`                                  |
 | `INV-PROFILE-6` | Phone disambiguation | Absent keeps the value, `null` clears it, and an empty string is invalid                                      | `zPhoneNumber().nullable()` plus partial object         | Three cases produce unchanged, `null`, and `400` respectively               |
-| `INV-PROFILE-7` | Normalized name      | The stored `fullName` is sanitized, trimmed, whitespace-collapsed, and 1–100 characters                       | `zSanitizedString({ min: 1, max: 100 })`                | HTML input is stripped; 101 characters return `400 CUSTOM_VALIDATION_ERROR` |
+| `INV-PROFILE-7` | Normalized name      | The stored `fullName` is sanitized, trimmed, whitespace-collapsed, and 1 to 100 characters                    | `zSanitizedString({ min: 1, max: 100 })`                | HTML input is stripped; 101 characters return `400 CUSTOM_VALIDATION_ERROR` |
 | `INV-PROFILE-8` | Live subject         | Every read and write filters `deletedAt IS NULL`, and a missing subject yields `401`                          | `and(eq(users.id, sub), isNull(users.deletedAt))`       | Soft-deleted user with a valid token receives `401`                         |
 | `INV-PROFILE-9` | Last-write-wins      | Concurrent PATCHes converge per column to the later commit; no unset column is overwritten                    | Single `UPDATE` built from the parsed patch             | Two concurrent PATCHes leave both supplied columns at their final values    |
 
@@ -207,7 +207,7 @@ No new entries are added to `API_ERROR_CODES`: the profile surface reuses `VALID
 | Valid token for a soft-deleted user | `401 AUTH_TOKEN_INVALID_OR_EXPIRED`                                       |
 | Valid token for a suspended user    | `200`; the session is revoked at the next refresh or by #77               |
 
-## Test Matrix
+## Test matrix
 
 Integration tests in `apps/api/test/integration/users.spec.ts`, using the existing `createAuthenticatedUser()` helper:
 
@@ -223,7 +223,7 @@ Integration tests in `apps/api/test/integration/users.spec.ts`, using the existi
 - Register accepts `phone` and rejects `phoneNumber` with `UNRECOGNIZED_KEYS`; the auth integration suite is updated accordingly.
 - `bun run types:sync` is run and the generated contract diff contains only the two new routes and the register field rename.
 
-## Risks & Rollback
+## Risks & rollback
 
 - **Register rename**: this is a breaking contract change, but `phoneNumber` appears only in the register DTO, the API tests, and generated type files. No storefront or backoffice client calls the endpoint. Updating the three generated files in the same PR keeps the contract consistent.
 - **Two shapes**: `UserProfileDto` and `UserInfoDto` overlap on five fields by design. `UserInfoDto` is an authentication summary; extending it with `phone`, `rewardPoints`, or timestamps would blur the boundary and is out of scope.

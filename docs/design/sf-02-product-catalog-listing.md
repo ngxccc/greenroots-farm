@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# SF-02 Product Catalog Listing, Filtering & ProductCard Design
+# SF-02 product catalog listing, filtering, and ProductCard design
 
-## Overview & Context
+## Overview & context
 
 This document specifies the architecture, URL contract, live API integration, and UI component design for Storefront **SF-02** (`#134`, split from `#46`, parent epic `#9`).
 
@@ -18,17 +18,17 @@ The existing route at `apps/storefront/app/(main)/products/page.tsx` currently r
 1. **Route location**: `#134` references `apps/storefront/app/products/page.tsx`, whereas the active route inside `StorefrontShell` (`UI-2`) is `apps/storefront/app/(main)/products/page.tsx`.
 2. **Unsupported sort keys**: The Stitch prototype exposes `featured` and `discount` sort options, which do not exist in `PRODUCT_SORT_OPTIONS` (`createdAt:desc`, `createdAt:asc`, `price:asc`, `price:desc`, `name:asc`, `name:desc`). `ListProductsQueryDto` uses `.strict()`, so sending unsupported keys triggers `400 VALIDATION_FAILED`.
 3. **Absent category product counts**: `CategoryDto` does not include a `productCount` field. Displaying per-category counts from the prototype would require N+1 count queries or out-of-scope backend changes.
-4. **ProductCard data & feedback alignment**: `ProductDto` provides `basePriceVnd`, `salePriceVnd`, `availableQuantity`, `unit`, `isVietGap`, `isUsda`, and `imageUrls`, without `origin` or `hoursRemaining` (Rescue Flash Sale `#61` is an explicit non-goal). Additionally, `UI-2` forbids triggering a redundant `toast` when the `MUA NGAY` button already transitions inline to a quantity stepper and updates the header cart badge.
+4. **ProductCard data & feedback alignment**: `ProductDto` provides `basePriceVnd`, `salePriceVnd`, `availableQuantity`, `unit`, `isVietGap`, `isUsda`, and `imageUrls`, without `origin` or `hoursRemaining` (Rescue Flash Sale `#61` is an explicit non-goal). `UI-2` also forbids triggering a redundant `toast` when the `MUA NGAY` button already transitions inline to a quantity stepper and updates the header cart badge.
 5. **Missing pagination & mobile filter drawer**: `GET /api/v1/products` is paginated (`meta.total`, `meta.page`, `meta.limit`, `meta.totalPages`), whereas the prototype renders a static 8-item grid and stacks the filter sidebar above products on mobile.
 
 ### Goals
 
 - Replace `getShowcaseCatalog()` on `/products` with live server-side reads against `GET /api/v1/categories` and `GET /api/v1/products` using generated OpenAPI types (`ADR-0007`) and server-only `api` client (`ADR-0036`).
-- Support URL-driven search (`q`), 2-level category filtering (`category` -> `categorySlug`), certification filters (`vietgap`, `usda`), price-range presets (`price`), sorting (`sort`), and pagination (`page`, `limit=12`).
+- Support URL-driven search (`q`), 2-level category filtering (`category` mapped to `categorySlug`), certification filters (`vietgap`, `usda`), price-range presets (`price`), sorting (`sort`), and pagination (`page`, `limit=12`).
 - Display a **4-column product grid on desktop** (`lg:grid-cols-4`, 2-column on mobile) alongside a `lg:col-span-3` filter sidebar on desktop and a `@greenroots/ui` `Sheet` filter drawer on mobile (`< lg`).
 - Refactor the shared `ProductCard` (`apps/storefront/src/features/home/components/product-card.tsx`) to use a crisper, bordered card layout (`rounded-md`, clean white image container without green background tint, inline price + unit, discount percentage badge, live stock indicator) while preserving the existing primary `bg-brand-forest` CTA button color and Rescue Deal support for `SF-01`.
 
-### Non-Goals
+### Non-goals
 
 - Product detail view (`/products/[slug]`, sibling child from `#46`).
 - Rescue Flash Sale countdown reservation (`#61`).
@@ -37,7 +37,7 @@ The existing route at `apps/storefront/app/(main)/products/page.tsx` currently r
 
 ---
 
-## Architecture & Data Flow
+## Architecture & data flow
 
 ```mermaid
 graph TD
@@ -67,7 +67,7 @@ graph TD
     Pager -->|"Link ?page=N"| Browser
 ```
 
-### Module & File Ownership
+### Module & file ownership
 
 | File                                                                         | Responsibility                                                                                                                                                                                                            |
 | :--------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -80,22 +80,22 @@ graph TD
 
 ---
 
-## URL SearchParams & API Mapping Contract
+## URL SearchParams & API mapping contract
 
 Every filter, sort, and page control is reflected in URL `searchParams` so views are bookmarkable and SSR-compatible.
 
-| URL Param  | Allowed Values                                                        | API Query Param (`GET /api/v1/products`) | Sanitization / Default                                                                                                                                |
-| :--------- | :-------------------------------------------------------------------- | :--------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`        | Non-empty string (max 100 chars)                                      | `q`                                      | Trimmed; omitted if blank; truncated to 100 chars.                                                                                                    |
-| `category` | Kebab-case slug (`^[a-z0-9]+(?:-[a-z0-9]+)*$`)                        | `categorySlug`                           | Omitted if invalid slug format (prevents `400` from `.strict()` DTO). Never sends `categoryId` alongside `categorySlug` (`ADR-0025`).                 |
-| `vietgap`  | `"true"`                                                              | `isVietGap: true`                        | Any other value is omitted.                                                                                                                           |
-| `usda`     | `"true"`                                                              | `isUsda: true`                           | Any other value is omitted.                                                                                                                           |
-| `price`    | `"under-25"` \| `"25-40"` \| `"over-40"`                              | `minPriceVnd` / `maxPriceVnd`            | `"under-25"` -> `maxPriceVnd: 24999`; `"25-40"` -> `minPriceVnd: 25000, maxPriceVnd: 40000`; `"over-40"` -> `minPriceVnd: 40001`; invalid -> omitted. |
-| `sort`     | `"createdAt:desc"` \| `"price:asc"` \| `"price:desc"` \| `"name:asc"` | `sort`                                   | Invalid/unknown values fall back to `"createdAt:desc"`.                                                                                               |
-| `page`     | Positive integer `>= 1`                                               | `page`                                   | Non-integer or `< 1` falls back to `1`.                                                                                                               |
-| _(fixed)_  | `12`                                                                  | `limit: 12`                              | Divisible by 2 (mobile), 3 (tablet), and 4 (desktop) with bounded `ADR-0027` subquery cost.                                                           |
+| URL Param  | Allowed Values                                                        | API Query Param (`GET /api/v1/products`) | Sanitization / Default                                                                                                                                              |
+| :--------- | :-------------------------------------------------------------------- | :--------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `q`        | Non-empty string (max 100 chars)                                      | `q`                                      | Trimmed; omitted if blank; truncated to 100 chars.                                                                                                                  |
+| `category` | Kebab-case slug (`^[a-z0-9]+(?:-[a-z0-9]+)*$`)                        | `categorySlug`                           | Omitted if invalid slug format (prevents `400` from `.strict()` DTO). Never sends `categoryId` alongside `categorySlug` (`ADR-0025`).                               |
+| `vietgap`  | `"true"`                                                              | `isVietGap: true`                        | Any other value is omitted.                                                                                                                                         |
+| `usda`     | `"true"`                                                              | `isUsda: true`                           | Any other value is omitted.                                                                                                                                         |
+| `price`    | `"under-25"` \| `"25-40"` \| `"over-40"`                              | `minPriceVnd` / `maxPriceVnd`            | `"under-25"` sets `maxPriceVnd: 24999`; `"25-40"` sets `minPriceVnd: 25000, maxPriceVnd: 40000`; `"over-40"` sets `minPriceVnd: 40001`; invalid values are omitted. |
+| `sort`     | `"createdAt:desc"` \| `"price:asc"` \| `"price:desc"` \| `"name:asc"` | `sort`                                   | Invalid/unknown values fall back to `"createdAt:desc"`.                                                                                                             |
+| `page`     | Positive integer `>= 1`                                               | `page`                                   | Non-integer or `< 1` falls back to `1`.                                                                                                                             |
+| _(fixed)_  | `12`                                                                  | `limit: 12`                              | Divisible by 2 (mobile), 3 (tablet), and 4 (desktop) with bounded `ADR-0027` subquery cost.                                                                         |
 
-### Category Tree Construction
+### Category tree construction
 
 `GET /api/v1/categories` returns a flat paginated list (`ADR-0025`). `fetchCatalogListing` requests `limit: 100, sort: "sortOrder:asc"`, filters `isActive === true`, and `buildCategoryTree` groups rows into two levels:
 
@@ -103,7 +103,7 @@ Every filter, sort, and page control is reflected in URL `searchParams` so views
 - **Children**: `parentId !== null`, attached to their matching root's `children[]` array (also ordered by `sortOrder`).
 - Per-category counts are omitted because `CategoryDto` does not expose `productCount`.
 
-### Filter Interaction Rules
+### Filter interaction rules
 
 - Changing `category`, `vietgap`, `usda`, `price`, or `sort` updates the URL via `router.push` and **resets `page` to `1`** (omitting `page=1` from the URL for cleanliness).
 - Global `StorefrontHeader` search (`buildProductSearchHref`) navigates to `/products?q=...` as a fresh global search.
@@ -111,11 +111,11 @@ Every filter, sort, and page control is reflected in URL `searchParams` so views
 
 ---
 
-## Shared `ProductCard` Redesign (`SF-01` & `SF-02`)
+## Shared `ProductCard` redesign (`SF-01` & `SF-02`)
 
 Updating `apps/storefront/src/features/home/components/product-card.tsx` applies consistently across both `HomeView` (`SF-01`) and `CatalogView` (`SF-02`):
 
-1. **Card Container**: `rounded-md border border-border-subtle bg-surface-card p-2.5 shadow-none transition-colors hover:border-brand-forest` (replacing heavy `rounded-xl` and `p-4` so 4 columns fit comfortably inside `lg:col-span-9` of `max-w-6xl`).
+1. **Card Container**: `rounded-md border border-border-subtle bg-surface-card p-2.5 shadow-none transition-colors hover:border-brand-forest` (replacing heavy `rounded-xl` and `p-4` so 4 columns fit inside `lg:col-span-9` of `max-w-6xl`).
 2. **Image Slot**: Clean white container (`bg-white`, `h-36`, `rounded-sm`, no `bg-green-50` tint). When `product.imageUrl` is present (already filtered against `remotePatterns` by `filterApprovedProductImages`), render Next.js `<Image>` with `fill` and `object-contain` (or `object-cover`). When absent, render the `Leaf` icon centered on `bg-surface-warm/40 border border-border-subtle/60`. Out-of-stock cards dim the image (`opacity-50`).
 3. **Badges & Metadata**:
    - Top-left overlay on image (only when `product.isRescueDeal && product.hoursRemaining`): existing `HSD còn Xh` badge.
@@ -131,7 +131,7 @@ Updating `apps/storefront/src/features/home/components/product-card.tsx` applies
 
 ---
 
-## Error Handling, Resilience & `cacheComponents: true`
+## Error handling, resilience, and `cacheComponents: true`
 
 - **Next.js 16 `cacheComponents: true` (`UI-3`)**: `apps/storefront/app/(main)/products/page.tsx` wraps `<CatalogLoader searchParams={searchParams} />` in `<Suspense fallback={...}>`. Inside `CatalogLoader`, `await connection()` is called **first and outside any `try/catch`** before `searchParams` parsing and `fetchCatalogListing()`.
 - **Partial Degradation**:
@@ -151,7 +151,7 @@ Updating `apps/storefront/src/features/home/components/product-card.tsx` applies
 
 ---
 
-## Verification Plan
+## Verification plan
 
 1. **Unit specs (`*.spec.ts`)** following `docs/standards/testing-and-fixtures.md` (`// Invariant: INV-N` above each `it()`):
    - `apps/storefront/src/services/catalog-query.spec.ts` covering `INV-1` through `INV-4` and `fetchCatalogListing` degradation paths.

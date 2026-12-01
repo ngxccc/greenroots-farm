@@ -7,11 +7,11 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Near-Expiry Inventory Query, Batch Flash-Sale Toggle & FEFO Checkout Pricing Formal Specification
+# Near-expiry inventory query, batch flash-sale toggle, and FEFO checkout pricing formal specification
 
-## Overview & Context
+## Overview and context
 
-This specification defines the database schema extension, API contracts, concurrency/locking boundaries, and FEFO checkout pricing rules for `#249` (parent epic `#14`; split from `#34`) across `apps/api/src/modules/inventory`, `apps/api/src/modules/orders`, `apps/api/src/database/schemas/catalog.schema.ts`, and `packages/shared`. Architectural commitments are recorded in `ADR-0050` (extending `ADR-0025`, `ADR-0026`, `ADR-0031`, `ADR-0033`, `ADR-0038`, and `ADR-0048`).
+This specification defines the database schema extension, API contracts, concurrency and locking boundaries, and FEFO checkout pricing rules for `#249` (parent epic `#14`, split from `#34`) across `apps/api/src/modules/inventory`, `apps/api/src/modules/orders`, `apps/api/src/database/schemas/catalog.schema.ts`, and `packages/shared`. Architectural commitments are recorded in `ADR-0050` (extending `ADR-0025`, `ADR-0026`, `ADR-0031`, `ADR-0033`, `ADR-0038`, and `ADR-0048`).
 
 Currently, `BatchesExpiryService` transitions `in_stock` batches within `farms.flash_sale_config.hoursThreshold` (`48h` default) to `BatchStatus.NEAR_EXPIRY` every 5 minutes, but `batches` has no Flash Sale opt-in or discount persistence, `InventoryModule` lacks `GET /api/v1/inventory/near-expiry` and `PATCH /api/v1/batches/:id/flash-sale`, and `OrdersService` prices every item at SKU catalog price (`COALESCE(sale_price, base_price)`) without batch-level Flash Sale awareness.
 
@@ -20,11 +20,11 @@ Currently, `BatchesExpiryService` transitions `in_stock` batches within `farms.f
 - Add `isFlashSale` (`boolean`, default `false`) and `flashSaleDiscountPercent` (`integer`, nullable) to `batches` with DB `CHECK` constraint `batches_flash_sale_state_consistent` (`ADR-0005`) via one forward-only Drizzle migration, and expose them on `BatchDto`.
 - Implement `GET /api/v1/inventory/near-expiry` (`FARM_STAFF`, `SALES`, `ADMIN`, `SUPER_ADMIN`) returning paginated near-expiry batches (`expirationDate > now AND expirationDate < now + hoursThreshold`, `availableQuantity > 0`, `status IN ('in_stock', 'near_expiry')`) in FEFO order with computed `rescuePriceVnd` and `hoursRemaining`.
 - Implement `PATCH /api/v1/batches/:id/flash-sale` (`SALES`, `ADMIN`, `SUPER_ADMIN`) with `SELECT ... FOR UPDATE` locking, eligibility validation, optional custom `discountPercent` (`1..99`, defaulting to `farms.flash_sale_config.discountPercent`), and atomic `IN_STOCK -> NEAR_EXPIRY` promotion when inside `hoursThreshold`.
-- Auto-clear `isFlashSale = false` and `flashSaleDiscountPercent = null` on all `EXPIRED` (`BatchesExpiryService`) and `SOLD_OUT` (`OrdersService`, `WasteLogsService`) transitions.
+- Clear `isFlashSale = false` and `flashSaleDiscountPercent = null` on all `EXPIRED` (`BatchesExpiryService`) and `SOLD_OUT` (`OrdersService`, `WasteLogsService`) transitions.
 - Upgrade `OrdersService.validateCart` and `OrdersService.checkout` (`COD` and `PayOS`) to price FEFO batch slices using batch Flash Sale pricing anchored on `products.base_price` and split `order_items` by `(productId, unitPriceVnd)`.
 - Regenerate OpenAPI contracts via `bun run types:sync` and verify with unit and integration tests.
 
-### Non-Goals
+### Non-goals
 
 - Implementing a `@Public()` Storefront Rescue Deals showcase endpoint (`SF-01` `#61`).
 - Building Backoffice `BO-07` (`#60`) or Storefront `SF-01` (`#61`) UI components.
@@ -57,7 +57,7 @@ graph TD
     OrdSvc -->|"FEFO slices -> split order_items by (productId, unitPriceVnd)"| DB
 ```
 
-### Module & File Touchpoints
+### Module and file touchpoints
 
 - `packages/shared/src/error-codes.ts` (or error code dictionary): Add `BATCH_FLASH_SALE_NOT_ELIGIBLE` (`422`).
 - `apps/api/src/database/schemas/catalog.schema.ts`: Add `isFlashSale` and `flashSaleDiscountPercent` columns and `batches_flash_sale_state_consistent` check constraint on `batches`.
@@ -75,7 +75,7 @@ graph TD
 - `apps/api/src/modules/inventory/waste-logs.service.ts`: Clear `isFlashSale = false, flashSaleDiscountPercent = null` when `availableQuantity` reaches `0` (`SOLD_OUT`).
 - `apps/api/src/modules/orders/orders.service.ts` & `apps/api/src/modules/orders/fefo-allocation.util.ts`: Clear Flash Sale flags on `SOLD_OUT`; compute batch-level unit prices during FEFO planning (`validateCart` and `checkout`) and split `order_items` by `(productId, unitPriceVnd)`.
 
-## Operational Flow
+## Operational flow
 
 ### 1. `PATCH /api/v1/batches/:id/flash-sale`
 
@@ -112,7 +112,7 @@ sequenceDiagram
     Svc-->>Staff: 200 ApiResponse<BatchProjection>
 ```
 
-### 2. FEFO Checkout & Cart Validation Price Splitting
+### 2. FEFO checkout and cart validation price splitting
 
 1. **Price resolution per batch**:
    - If `batch.isFlashSale === true` and `batch.flashSaleDiscountPercent !== null`:
@@ -126,16 +126,16 @@ sequenceDiagram
 3. **Cart validation (`POST /api/v1/orders/validate-cart`)**:
    - Runs the same FEFO slice grouping in read-only mode (no `FOR UPDATE` lock) so `ValidateCartResponseDto.items` and `subtotalVnd` match checkout pricing accurately.
 
-## Security & Reliability
+## Security and reliability
 
-### RBAC & Input Validation
+### RBAC and input validation
 
 - `GET /api/v1/inventory/near-expiry`: `@ApiAuth(UserRole.FARM_STAFF, UserRole.SALES, UserRole.ADMIN, UserRole.SUPER_ADMIN)`. Query DTO uses `.strict()`.
 - `PATCH /api/v1/batches/:id/flash-sale`: `@ApiAuth(UserRole.SALES, UserRole.ADMIN, UserRole.SUPER_ADMIN)`. Path `:id` validated with `zUuidV7()`. Body DTO uses `.strict()`:
   - `enabled: z.boolean()`
-  - `discountPercent: z.number().int().min(1).max(99).optional()` (rejected if provided when `enabled === false`, or ignored? Strict validation: reject `discountPercent` when `enabled === false` with `400 VALIDATION_FAILED` to prevent operator confusion).
+  - `discountPercent: z.number().int().min(1).max(99).optional()`. If `discountPercent` is provided when `enabled === false`, reject with `400 VALIDATION_FAILED`.
 
-### Core Invariants (`INV-1..N`)
+### Core invariants (`INV-1..N`)
 
 - **INV-1 (Schema Consistency)**: `is_flash_sale = true` implies `flash_sale_discount_percent BETWEEN 1 AND 99`, `status IN ('in_stock', 'near_expiry')`, and `available_quantity > 0`. `is_flash_sale = false` implies `flash_sale_discount_percent IS NULL`.
 - **INV-2 (Catalog Price Isolation, `ADR-0025`)**: `PATCH /api/v1/batches/:id/flash-sale` NEVER mutates `products.sale_price` or `products.base_price`.
@@ -143,23 +143,23 @@ sequenceDiagram
 - **INV-4 (Exact Line-Total Accounting)**: Every `order_items` row satisfies `lineTotalVnd = Math.round((quantityCents * unitPriceVnd) / 100)`, and `orders.subtotal` equals the sum of all `order_items` line totals.
 - **INV-5 (Atomic Transition Cleanup)**: Transitioning any batch to `EXPIRED` or `SOLD_OUT` MUST clear `is_flash_sale = false` and `flash_sale_discount_percent = null` in the same SQL `UPDATE`.
 
-## Edge Cases & Failure Modes
+## Edge cases and failure modes
 
-| ID       | Scenario                                                                                                                                    | Expected Behaviour                                                                                                                                               |
-| :------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EDGE-1` | Batch is `< hoursThreshold` from expiry, `availableQuantity > 0`, but `BatchesExpiryService` 5-min sweep hasn't run (`status = 'in_stock'`) | `GET /inventory/near-expiry` includes it; `PATCH /batches/:id/flash-sale` (`enabled: true`) succeeds and promotes `status` to `near_expiry` inside `FOR UPDATE`. |
-| `EDGE-2` | Operator calls `PATCH /batches/:id/flash-sale` (`enabled: true`) on `EXPIRED`, `SOLD_OUT`, or `>= hoursThreshold` batch                     | Rejected with `422 BATCH_FLASH_SALE_NOT_ELIGIBLE`.                                                                                                               |
-| `EDGE-3` | Operator calls `PATCH /batches/:id/flash-sale` (`enabled: false`) on a batch already `isFlashSale = false`                                  | Naturally idempotent `200` returning current batch projection.                                                                                                   |
-| `EDGE-4` | Concurrent checkout depletes batch `availableQuantity` to `0` (`SOLD_OUT`) right before `PATCH /batches/:id/flash-sale` acquires lock       | `PATCH` sees `availableQuantity === 0` after `FOR UPDATE` and returns `422 BATCH_FLASH_SALE_NOT_ELIGIBLE`.                                                       |
-| `EDGE-5` | Customer orders `5 kg` spanning `2 kg` Flash Sale batch (`50,000đ`) + `3 kg` regular batch (`100,000đ`)                                     | `validateCart` and `checkout` return 2 item lines (`2 kg @ 50,000đ`, `3 kg @ 100,000đ`), `subtotalVnd = 400,000đ`.                                               |
-| `EDGE-6` | Order containing Flash Sale allocation is cancelled (`OrdersService`)                                                                       | Soft-released stock restores `availableQuantity`; `status` re-evaluates to `near_expiry` or `expired`; if `expired`, `isFlashSale` is cleared (`false / null`).  |
+| ID       | Scenario                                                                                                                                    | Expected Behaviour                                                                                                                                                                                 |
+| :------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EDGE-1` | Batch is `< hoursThreshold` from expiry, `availableQuantity > 0`, but `BatchesExpiryService` 5-min sweep hasn't run (`status = 'in_stock'`) | `GET /inventory/near-expiry` includes it; `PATCH /batches/:id/flash-sale` (`enabled: true`) succeeds and promotes `status` to `near_expiry` inside `FOR UPDATE`.                                   |
+| `EDGE-2` | Operator calls `PATCH /batches/:id/flash-sale` (`enabled: true`) on `EXPIRED`, `SOLD_OUT`, or `>= hoursThreshold` batch                     | Rejected with `422 BATCH_FLASH_SALE_NOT_ELIGIBLE`.                                                                                                                                                 |
+| `EDGE-3` | Operator calls `PATCH /batches/:id/flash-sale` (`enabled: false`) on a batch already `isFlashSale = false`                                  | Idempotent `200` returning current batch projection.                                                                                                                                               |
+| `EDGE-4` | Concurrent checkout depletes batch `availableQuantity` to `0` (`SOLD_OUT`) right before `PATCH /batches/:id/flash-sale` acquires lock       | `PATCH` sees `availableQuantity === 0` after `FOR UPDATE` and returns `422 BATCH_FLASH_SALE_NOT_ELIGIBLE`.                                                                                         |
+| `EDGE-5` | Customer orders `5 kg` spanning `2 kg` Flash Sale batch (`50,000đ`) + `3 kg` regular batch (`100,000đ`)                                     | `validateCart` and `checkout` return 2 item lines (`2 kg @ 50,000đ`, `3 kg @ 100,000đ`), `subtotalVnd = 400,000đ`.                                                                                 |
+| `EDGE-6` | Order containing Flash Sale allocation is cancelled (`OrdersService`)                                                                       | Soft-released stock restores `availableQuantity`; `status` re-evaluates to `near_expiry` or `expired`; if `expired`, `isFlashSale` is cleared to `false` and `flashSaleDiscountPercent` to `null`. |
 
-## Verification Plan
+## Verification plan
 
-- **Unit specs**:
-  - `batches.service.spec.ts`: `listNearExpiryBatches` (window boundaries, filters, rescue price calculation) and `toggleBatchFlashSale` (enable with custom/default discount, promote `in_stock -> near_expiry`, disable idempotency, `404`/`422` rejections).
-  - `batches-expiry.service.spec.ts` & `waste-logs.service.spec.ts`: verify `isFlashSale` / `flashSaleDiscountPercent` cleared on `EXPIRED` and `SOLD_OUT`.
-  - `orders.service.spec.ts`: verify `validateCart` and `checkout` (`COD` + `PayOS`) split `order_items` across mixed Flash Sale + regular batches, compute `subtotal` / `loyaltyPointsUsed` / `totalAmount` accurately, and clear `isFlashSale` on `SOLD_OUT`.
-- **Integration & Contract checks**:
+- **Unit specs.**
+  - `batches.service.spec.ts`: `listNearExpiryBatches` (window boundaries, filters, rescue price calculation) and `toggleBatchFlashSale` (enable with custom or default discount, promote `in_stock` to `near_expiry`, disable idempotency, `404` and `422` rejections).
+  - `batches-expiry.service.spec.ts` and `waste-logs.service.spec.ts`: verify `isFlashSale` and `flashSaleDiscountPercent` are cleared on `EXPIRED` and `SOLD_OUT`.
+  - `orders.service.spec.ts`: verify `validateCart` and `checkout` (`COD` and `PayOS`) split `order_items` across mixed Flash Sale and regular batches, compute `subtotal`, `loyaltyPointsUsed`, and `totalAmount`, and clear `isFlashSale` on `SOLD_OUT`.
+- **Integration and contract checks.**
   - Run `apps/api` integration tests covering `GET /api/v1/inventory/near-expiry`, `PATCH /api/v1/batches/:id/flash-sale`, and mixed-batch `POST /api/v1/orders/checkout`.
   - Run `bun run types:sync` and `bun run check`.

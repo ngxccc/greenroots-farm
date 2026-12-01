@@ -7,25 +7,25 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Payments Driver Seam and PayOS Adapter Formal Specification
+# Payments driver seam and PayOS adapter formal specification
 
-## Overview & Context
+## Overview and context
 
-This specification defines the `PaymentsModule` dependency-injection seam (`PaymentDriver` and `PAYMENT_DRIVER_TOKEN`), `MockPaymentDriver`, `PayOSAdapter`, and fail-closed environment validation introduced for issue `#242` (parent epic `#11`, split from `#28`; downstream consumers `#243`, `#244`, `#258`). It also records the accompanying fail-closed fix for `MailModule` (`mail.module.ts`) as a separate atomic commit.
+This specification defines the `PaymentsModule` dependency-injection seam (`PaymentDriver` and `PAYMENT_DRIVER_TOKEN`), `MockPaymentDriver`, `PayOSAdapter`, and fail-closed environment validation introduced for issue `#242` (parent epic `#11`, split from `#28`, downstream consumers `#243`, `#244`, `#258`). It also records the accompanying fail-closed fix for `MailModule` (`mail.module.ts`) as a separate atomic commit.
 
-Architectural conventions follow `ADR-0004` (integer VND money), `ADR-0010` (driver DI pattern), `ADR-0013` (RFC 9457 error handling), `ADR-0030` (non-`I`-prefixed `ShippingDriver` + `*DriverKind` environment union), and `ADR-0035` (compile-time-only `*.interface.ts` separated from runtime `*.constant.ts`). Persistence relies on the existing `payments` table in `apps/api/src/database/schemas/payment.schema.ts`.
+Architectural conventions follow `ADR-0004` (integer VND money), `ADR-0010` (driver DI pattern), `ADR-0013` (RFC 9457 error handling), `ADR-0030` (non-`I`-prefixed `ShippingDriver` and `*DriverKind` environment union), and `ADR-0035` (compile-time-only `*.interface.ts` separated from runtime `*.constant.ts`). Persistence relies on the existing `payments` table in `apps/api/src/database/schemas/payment.schema.ts`.
 
 ### Goals
 
 - Rename `PaymentDriver` in `apps/api/src/common/constants/environment.constant.ts` to `PaymentDriverKind` (`"payos" | "mock"`, aligning with `ShippingDriverKind` in `ADR-0030`) and define the pure TypeScript `PaymentDriver` interface in `apps/api/src/modules/payments/payments.interface.ts`.
-- Define `PAYMENT_DRIVER_TOKEN` and PayOS adapter constants (e.g., request timeout, description max length, API base URL) in `apps/api/src/modules/payments/payments.constant.ts` per `ADR-0035`.
-- Implement `MockPaymentDriver` and `PayOSAdapter` (built directly on `fetch` + `node:crypto` + `AbortSignal.timeout(10_000)`, without cloning `payos-lib-node` or adding `@payos/node`) supporting three operations: `createPaymentLink`, `verifyWebhook`, and `cancelPaymentLink`.
+- Define `PAYMENT_DRIVER_TOKEN` and PayOS adapter constants (for example, request timeout, description max length, API base URL) in `apps/api/src/modules/payments/payments.constant.ts` per `ADR-0035`.
+- Implement `MockPaymentDriver` and `PayOSAdapter` (built directly on `fetch`, `node:crypto`, and `AbortSignal.timeout(10_000)`, without cloning `payos-lib-node` or adding `@payos/node`) supporting three operations: `createPaymentLink`, `verifyWebhook`, and `cancelPaymentLink`.
 - Enforce fail-closed startup validation in `parseApiEnvironment` (`apps/api/src/common/config/env.config.ts`) requiring non-empty `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, and `PAYOS_CHECKSUM_KEY` when `PAYMENT_DRIVER === "payos"` in `production`.
 - Enforce fail-closed driver selection in `PaymentsModule` (`NODE_ENV === "test"` forces `MockPaymentDriver`; `NODE_ENV !== "test"` with `PAYMENT_DRIVER === "payos"` throws if any PayOS credential is missing rather than silently falling back to `MockPaymentDriver`).
 - Fix `MailModule` (`apps/api/src/modules/mail/mail.module.ts`) in a separate commit to fail closed when `NODE_ENV !== "test"`, `MAIL_DRIVER === "resend"`, and `RESEND_API_KEY` is missing.
-- Cover driver selection, `MockPaymentDriver`, `PayOSAdapter` (link creation, HMAC canonicalization & verification, link cancellation, timeout/error handling), and `parseApiEnvironment` PayOS validation in unit tests (`bun run test:api`).
+- Cover driver selection, `MockPaymentDriver`, `PayOSAdapter` (link creation, HMAC canonicalization and verification, link cancellation, timeout and error handling), and `parseApiEnvironment` PayOS validation in unit tests (`bun run test:api`).
 
-### Non-Goals
+### Non-goals
 
 - Implementing PayOS checkout initiation endpoints or `POST /api/v1/payments/payos/webhook` (`#243`).
 - Implementing the 15-minute unpaid reservation expiry sweep integration (`#244`) or staff payment ledger / COD confirmation (`#245`).
@@ -69,9 +69,9 @@ Module layout and symbol locations:
 - `apps/api/src/app.module.ts`: imports `PaymentsModule`.
 - `apps/api/src/modules/mail/mail.module.ts`: separate-commit fail-closed fix when `NODE_ENV !== "test"` and `MAIL_DRIVER === "resend"` without `RESEND_API_KEY`.
 
-## Operational Flow
+## Operational flow
 
-### 1. Driver Selection & Startup Validation
+### 1. Driver selection and startup validation
 
 ```mermaid
 sequenceDiagram
@@ -102,7 +102,7 @@ sequenceDiagram
     end
 ```
 
-### 2. Payment Link Creation (`createPaymentLink`)
+### 2. Payment link creation (`createPaymentLink`)
 
 ```mermaid
 sequenceDiagram
@@ -125,7 +125,7 @@ sequenceDiagram
     end
 ```
 
-### 3. Webhook Verification (`verifyWebhook`) & Link Cancellation (`cancelPaymentLink`)
+### 3. Webhook verification (`verifyWebhook`) and link cancellation (`cancelPaymentLink`)
 
 ```mermaid
 sequenceDiagram
@@ -155,15 +155,15 @@ sequenceDiagram
     end
 ```
 
-## Security & Reliability
+## Security and reliability
 
-- **Fail-closed credential validation**: `parseApiEnvironment` rejects `NODE_ENV === "production"` with `PAYMENT_DRIVER === "payos"` unless `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, and `PAYOS_CHECKSUM_KEY` are all non-empty. `PaymentsModule` factory also fails closed in non-test environments (`development`) instead of falling back to `MockPaymentDriver`.
-- **Constant-time HMAC verification**: `PayOSAdapter.verifyWebhook` computes HMAC-SHA256 over the PayOS canonical query string and compares digests using `crypto.timingSafeEqual` after length/hex validation to prevent timing side-channels.
-- **Secret redaction**: `PayOSAdapter` never logs `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY`, request headers, or computed signatures. Error messages surfaced to callers contain only redacted upstream status/code metadata.
-- **Bounded network I/O**: Every outbound `fetch` call to PayOS uses `AbortSignal.timeout(10_000)` (`PAYOS_REQUEST_TIMEOUT_MS`) so gateway stalls cannot exhaust API worker connections.
-- **Compile-time purity (`ADR-0035`)**: `payments.interface.ts` contains zero runtime statements (`export interface`, `export type`, `import type` only), verified by `apps/api/src/common/interface-purity.spec.ts`.
+- **Fail-closed credential validation.** `parseApiEnvironment` rejects `NODE_ENV === "production"` with `PAYMENT_DRIVER === "payos"` unless `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, and `PAYOS_CHECKSUM_KEY` are all non-empty. `PaymentsModule` factory also fails closed in non-test environments (`development`) instead of falling back to `MockPaymentDriver`.
+- **Constant-time HMAC verification.** `PayOSAdapter.verifyWebhook` computes HMAC-SHA256 over the PayOS canonical query string and compares digests using `crypto.timingSafeEqual` after length and hex validation to prevent timing side-channels.
+- **Secret redaction.** `PayOSAdapter` never logs `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY`, request headers, or computed signatures. Error messages surfaced to callers contain only redacted upstream status and code metadata.
+- **Bounded network I/O.** Every outbound `fetch` call to PayOS uses `AbortSignal.timeout(10_000)` (`PAYOS_REQUEST_TIMEOUT_MS`) so gateway stalls cannot exhaust API worker connections.
+- **Compile-time purity (`ADR-0035`).** `payments.interface.ts` contains zero runtime statements (`export interface`, `export type`, `import type` only), verified by `apps/api/src/common/interface-purity.spec.ts`.
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | ID          | Invariant                                                                                                                                                                                           | Enforcement Point                                                          | Verification                                                          |
 | :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- | :-------------------------------------------------------------------- |

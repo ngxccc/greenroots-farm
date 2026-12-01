@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# SF-04 Subscription Plan Selection, Checkout & Pending Cancellation Formal Specification
+# SF-04 subscription plan selection, checkout, and pending cancellation formal specification
 
-## Overview & Context
+## Overview & context
 
 This specification defines the end-to-end architecture, API prerequisite, UI-to-contract mapping, security boundaries, and domain invariants for Storefront `SF-04` (Subscription Plan Selection, Delivery Schedule, Prepaid Checkout, and PayOS Return Status), resolving `#54` under Epic `#12` (extending `ADR-0018`, `ADR-0030`, `ADR-0036`, `ADR-0038`, `ADR-0041`, and `docs/design/subscription-plans-and-checkout-formal-spec.md`).
 
@@ -20,11 +20,11 @@ This specification defines the end-to-end architecture, API prerequisite, UI-to-
 - **Inline Subscription Checkout (`/subscriptions`)**: Support guest auth prompt (`/login?redirect=/subscriptions`), customer saved-address selection via `useDeliveryAddressStore` and `AddressDialog`, single-active-address `POST /api/shipping/quote` (`isSubscription: true`), `Idempotency-Key` UUIDv4 protection on `POST /api/v1/subscriptions`, and `router.replace('/subscriptions/' + id)` on `201 Created`.
 - **PayOS Return & Status Page (`/subscriptions/[id]`)**: Implement `apps/storefront/app/(main)/subscriptions/[id]/page.tsx` and `SubscriptionPayosPanel` (analogous to `PayosPaymentPanel` in `apps/storefront/src/features/orders/components/payos-payment-panel.tsx`) to handle `SubscriptionsService` `returnUrl`/`cancelUrl` redirects (`/subscriptions/:id?payment=success|cancelled`), 15-minute `reservationExpiresAt` countdown, 3-second polling, manual/auto cancellation, and non-production mock webhook confirmation.
 
-### Non-Goals
+### Non-goals
 
 - Active subscription pause, resume, or post-activation cancellation and order-history management (`#31`, `#56`).
 - Backoffice subscription plan catalog CRUD UI (`#55`).
-- Loyalty point redemption on subscriptions (`ADR-0041` — subscriptions are PayOS-only at full `priceVnd + totalDeliveries * shippingFeePerDeliveryVnd`).
+- Loyalty point redemption on subscriptions (`ADR-0041`; subscriptions are PayOS-only at full `priceVnd + totalDeliveries * shippingFeePerDeliveryVnd`).
 - Fabricating unbacked discount percentages (`Tiết kiệm X%`) or retail savings comparisons not present in `SubscriptionPlanDto` (`ADR-0047` truthfulness alignment).
 
 ## Architecture
@@ -57,9 +57,9 @@ graph TD
     SubApi --> PG
 ```
 
-## Operational Flow
+## Operational flow
 
-### 1. Plan Selection, Schedule & Inline Checkout (`/subscriptions`)
+### 1. Plan selection, schedule, and inline checkout (`/subscriptions`)
 
 ```mermaid
 sequenceDiagram
@@ -93,19 +93,19 @@ sequenceDiagram
     end
 ```
 
-### 2. PayOS Return, Polling & Pending Cancellation (`/subscriptions/[id]`)
+### 2. PayOS return, polling, and pending cancellation (`/subscriptions/[id]`)
 
 1. **Success / Pending View**: `SubscriptionPayosPanel` reads `GET /api/v1/subscriptions/:id` via `getSubscriptionAction`, renders a live 15-minute countdown from `reservationExpiresAt`, displays the external `paymentUrl` button, polls every `3000ms` while `document.visibilityState === "visible"` and `status === PENDING_PAYMENT`, and transitions immediately to an active confirmation view when `status === ACTIVE`.
-2. **Cancelled Return (`?payment=cancelled`) & Manual Cancel**: When PayOS redirects to `/subscriptions/:id?payment=cancelled` or the customer clicks the manual cancel button while `status === PENDING_PAYMENT`, `SubscriptionPayosPanel` invokes `cancelSubscriptionAction(id)` -> `POST /api/v1/subscriptions/:id/cancel`.
+2. **Cancelled Return (`?payment=cancelled`) & Manual Cancel**: When PayOS redirects to `/subscriptions/:id?payment=cancelled` or the customer clicks the manual cancel button while `status === PENDING_PAYMENT`, `SubscriptionPayosPanel` invokes `cancelSubscriptionAction(id)`, which calls `POST /api/v1/subscriptions/:id/cancel`.
 3. **API Pending Cancellation Semantics**: `SubscriptionsService.cancelPendingSubscription(customerId, subscriptionId)` locks `subscriptions -> payments` (`FOR UPDATE`), rejects non-`PENDING_PAYMENT` states with `422` (unless already `CANCELLED`, which returns idempotently), sets `subscriptions.status = CANCELLED`, `reservationExpiresAt = null`, `payments.status = CANCELLED`, commits, and runs `cancelPaymentLinksBestEffort` post-commit.
 
-### 3. Mockup-to-Contract Alignment Rules (`g_i_rau_nh_k.html`)
+### 3. Mockup-to-contract alignment rules (`g_i_rau_nh_k.html`)
 
-- **Plan Cards**: Replace unbacked `"Tiết kiệm X%"` badges with `{totalDeliveries} chuyến · {weightPerDeliveryKg} kg/chuyến`; compute per-delivery unit price (`Math.round(priceVnd / totalDeliveries)`) and render `basketDescription`; compute week duration dynamically from `DeliveryDay` (`tuesday`/`friday` -> `totalDeliveries` weeks; `both` -> `Math.ceil(totalDeliveries / 2)` weeks).
+- **Plan Cards**: Replace unbacked `"Tiết kiệm X%"` badges with `{totalDeliveries} chuyến · {weightPerDeliveryKg} kg/chuyến`; compute per-delivery unit price (`Math.round(priceVnd / totalDeliveries)`) and render `basketDescription`; compute week duration dynamically from `DeliveryDay` (`tuesday` or `friday` yields `totalDeliveries` weeks; `both` yields `Math.ceil(totalDeliveries / 2)` weeks).
 - **Hub & Rules Copy**: Derive hub label and free-shipping radius from `FARM_METADATA` and `BUSINESS_RULES` instead of hardcoded `"Củ Chi"` text.
 - **Address Quote Scoping**: Quote only `activeAddressId` (`isSubscription: true`) via `useShippingQuote` to avoid firing up to 10 concurrent quote requests when hydrating `user_addresses`.
 
-## Security & Reliability
+## Security & reliability
 
 - **RBAC & Anti-Enumeration**: `POST /api/v1/subscriptions/:id/cancel` and `GET /api/v1/subscriptions/:id` require `UserRole.CUSTOMER` and scope queries by `customerId = sub`, returning `404 SUBSCRIPTION_NOT_FOUND` for missing or foreign subscriptions.
 - **BFF Session & CSRF**: All Storefront mutations (`createSubscriptionCheckoutAction`, `cancelSubscriptionAction`) execute via Next.js Server Actions wrapped with `runWithServerActionRefresh` (`ADR-0036`), forwarding sanitized client metadata (`ADR-0037`).
@@ -113,7 +113,7 @@ sequenceDiagram
 - **Lock Ordering & External I/O**: `cancelPendingSubscription` strictly locks `subscriptions -> payments` (`FOR UPDATE`) and invokes `cancelPaymentLinksBestEffort` outside the DB transaction (`ADR-0038`, `ADR-0041`).
 - **RFC 9457 Error Mapping**: Storefront maps `SUBSCRIPTION_PENDING_LIMIT_REACHED`, `SUBSCRIPTION_PAYOS_DISABLED`, `SUBSCRIPTION_PLAN_INACTIVE`, `OUT_OF_DELIVERY_RADIUS`, and `PAYMENT_GATEWAY_ERROR` through `resolveApiErrorMessage` (`ADR-0013`).
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | ID           | Name                             | Invariant Statement                                                                                                                                                        | Enforcement Layer                                                            | Verification Target                                                                                                    |
 | :----------- | :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |

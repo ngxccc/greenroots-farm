@@ -9,7 +9,7 @@ version: "1.0.0"
 
 # Customer Order History Formal Specification
 
-## Overview & Context
+## Overview and context
 
 This specification defines the read-only customer order history endpoints `GET /api/v1/orders/me` and `GET /api/v1/orders/:id` in `apps/api/src/modules/orders/*` for `#85` (split from `#26`, parent epic `#10`, storefront consumer `#50`).
 
@@ -24,7 +24,7 @@ Architectural decisions are recorded in `ADR-0032` (extending `ADR-0031`). Money
 - Enforce active-customer status checks (`loadActiveCustomer`), extend `OrderItemDto` with `productImageUrl` (`products.imageUrls?.[0] ?? null`), include all customer-owned orders (both retail and `subscriptionId !== null`) without joining `payments` or exposing `batchAllocations`/staff fields, and preserve `order_items` hydration even when referenced `products` are inactive or soft-deleted.
 - Run `bun run types:sync` and commit generated OpenAPI and TypeScript client contracts.
 
-### Non-Goals
+### Non-goals
 
 - Admin or staff order list/detail endpoints (`BO-04`).
 - Order confirmation, FEFO batch allocation, order status transitions, or cancellation (`#86`).
@@ -60,9 +60,9 @@ Symbols and module layout:
 - `OrdersService.listMyOrders`, `OrdersService.getMyOrderById`, `OrdersService.loadCatalogProductsWithStock`, and `OrdersService.insertOrderAndPaymentRecords` in `apps/api/src/modules/orders/orders.service.ts`.
 - `OrdersController.listMyOrders` and `OrdersController.getMyOrderById` in `apps/api/src/modules/orders/orders.controller.ts`.
 
-## Operational Flow
+## Operational flow
 
-### 1. List Customer Orders (`GET /api/v1/orders/me`)
+### 1. List customer orders (`GET /api/v1/orders/me`)
 
 ```mermaid
 sequenceDiagram
@@ -105,7 +105,7 @@ sequenceDiagram
     end
 ```
 
-### 2. Read Single Customer Order (`GET /api/v1/orders/:id`)
+### 2. Read single customer order (`GET /api/v1/orders/:id`)
 
 ```mermaid
 sequenceDiagram
@@ -137,51 +137,51 @@ sequenceDiagram
     end
 ```
 
-### 3. Query, Hydration, and Projection Rules
+### 3. Query, hydration, and projection rules
 
-1. **Whitelist sorting**: `ORDER_SORT_OPTIONS` permits strictly `"createdAt:desc"` (default), `"createdAt:asc"`, `"totalAmount:desc"`, and `"totalAmount:asc"`. Every sort option appends `desc(orders.id)` as a deterministic tie-breaker so pagination boundaries remain stable when orders share timestamps or totals.
-2. **Two-query batch hydration**: `listMyOrders` queries the `orders` page and `COUNT(*)` first, short-circuiting the item query when `orderRows.length === 0`. When rows exist, a single query fetches `order_items` joined with `products` for `inArray(orderItems.orderId, orderIds)` ordered deterministically by `asc(orderItems.id)` and groups them into a `Map<string, OrderItemProjection[]>`.
-3. **Historical product visibility & thumbnail projection**: The `INNER JOIN products` on `orderItems.productId = products.id` intentionally omits `products.deletedAt IS NULL` and `products.isActive = true` filters because `order_items` references `products` via `ON DELETE RESTRICT` and relies on `products` for `name`, `slug`, `unit`, and `imageUrls`. Each item maps `productImageUrl: row.imageUrls?.[0] ?? null` (consistent with `checkoutCod`).
-4. **Subscription order inclusion**: `listMyOrders` and `getMyOrderById` filter solely by `orders.customerId = sub` (and optional `status`) without excluding `orders.subscriptionId IS NOT NULL`, while keeping `subscriptionId` omitted from `OrderDto`.
-5. **Numeric & monetary precision**:
+1. **Whitelist sorting.** `ORDER_SORT_OPTIONS` permits `"createdAt:desc"` (default), `"createdAt:asc"`, `"totalAmount:desc"`, and `"totalAmount:asc"`. Every sort option appends `desc(orders.id)` as a deterministic tie-breaker so pagination boundaries remain stable when orders share timestamps or totals.
+2. **Two-query batch hydration.** `listMyOrders` queries the `orders` page and `COUNT(*)` first, short-circuiting the item query when `orderRows.length === 0`. When rows exist, a single query fetches `order_items` joined with `products` for `inArray(orderItems.orderId, orderIds)` ordered deterministically by `asc(orderItems.id)` and groups them into a `Map<string, OrderItemProjection[]>`.
+3. **Historical product visibility and thumbnail projection.** The `INNER JOIN products` on `orderItems.productId = products.id` omits `products.deletedAt IS NULL` and `products.isActive = true` filters because `order_items` references `products` via `ON DELETE RESTRICT` and relies on `products` for `name`, `slug`, `unit`, and `imageUrls`. Each item maps `productImageUrl: row.imageUrls?.[0] ?? null` (consistent with `checkoutCod`).
+4. **Subscription order inclusion.** `listMyOrders` and `getMyOrderById` filter solely by `orders.customerId = sub` (and optional `status`) without excluding `orders.subscriptionId IS NOT NULL`, while keeping `subscriptionId` omitted from `OrderDto`.
+5. **Numeric and monetary precision.**
    - `shippingDistanceKm` (`numeric(6, 2)`) and `quantity` (`numeric(10, 2)`) are converted with `Number(...)` to match `OrderDto`.
    - `lineTotalVnd` is computed with integer-cent math: `Math.round((Math.round(Number(row.quantity) * 100) * row.unitPrice) / 100)`, matching `OrdersService.computeLineTotalVnd` from `#84`.
-6. **Closed projection boundary & zero `payments` join**: Neither endpoint joins the `payments` table or selects/returns `orders.customerId`, `orders.subscriptionId`, `batch_allocations`, `payments.rawPayload`, `payments.paymentUrl`, `payments.referenceCode`, `payments.verifiedBy`, cost prices, or staff audit metadata.
+6. **Closed projection boundary and zero `payments` join.** Neither endpoint joins the `payments` table or selects or returns `orders.customerId`, `orders.subscriptionId`, `batch_allocations`, `payments.rawPayload`, `payments.paymentUrl`, `payments.referenceCode`, `payments.verifiedBy`, cost prices, or staff audit metadata.
 
-## API Contract
+## API contract
 
 ### Endpoints
 
 - `GET /api/v1/orders/me`
-  - **Auth & RBAC**: `@ApiAuth(UserRole.CUSTOMER)` — unauthenticated callers receive `401`; `guest` and internal staff roles (`farm_staff`, `sales`, `admin`, `super_admin`) receive `403 FORBIDDEN`.
-  - **Controller Ordering**: Must be declared above `@Get(ORDERS_ROUTES.BY_ID)` in `OrdersController` so `/orders/me` is never matched as `:id`.
-  - **Query (`ListMyOrdersQueryDto`, `.strict()`)**:
+  - **Auth and RBAC.** `@ApiAuth(UserRole.CUSTOMER)`; unauthenticated callers receive `401`, and `guest` and internal staff roles (`farm_staff`, `sales`, `admin`, `super_admin`) receive `403 FORBIDDEN`.
+  - **Controller ordering.** Must be declared above `@Get(ORDERS_ROUTES.BY_ID)` in `OrdersController` so `/orders/me` is never matched as `:id`.
+  - **Query (`ListMyOrdersQueryDto`, `.strict()`).**
     - `page`: integer `>= 1`, default `1` (`zNumericString`).
     - `limit`: integer `1..100`, default `20` (`zNumericString`).
     - `status`: optional `OrderStatus` enum (`z.enum(OrderStatus)`).
     - `sort`: optional `ORDER_SORT_OPTIONS` enum, default `"createdAt:desc"`.
-  - **HTTP Status**: `200 OK` (`@ApiOkResponsePaginated(OrderDto)`).
-  - **Errors**: `400 VALIDATION_FAILED` (unknown query parameter, invalid `status`, invalid `sort`, `page < 1`, `limit < 1` or `> 100`), `401 AUTH_TOKEN_INVALID_OR_EXPIRED`, `403 FORBIDDEN` / `403 AUTH_ACCOUNT_SUSPENDED`, `429 TOO_MANY_REQUESTS`, `500 INTERNAL_SERVER_ERROR`.
+  - **HTTP status.** `200 OK` (`@ApiOkResponsePaginated(OrderDto)`).
+  - **Errors.** `400 VALIDATION_FAILED` (unknown query parameter, invalid `status`, invalid `sort`, `page < 1`, `limit < 1` or `> 100`), `401 AUTH_TOKEN_INVALID_OR_EXPIRED`, `403 FORBIDDEN` / `403 AUTH_ACCOUNT_SUSPENDED`, `429 TOO_MANY_REQUESTS`, `500 INTERNAL_SERVER_ERROR`.
 - `GET /api/v1/orders/:id`
-  - **Auth & RBAC**: `@ApiAuth(UserRole.CUSTOMER)`.
-  - **Path Param**: `:id` validated via `ZodValidationPipe(zUuidV7())` (`400 VALIDATION_FAILED` for non-UUIDv7 strings or `orderCode`).
-  - **HTTP Status**: `200 OK` (`@ApiOkResponseGeneric(OrderDto)`).
-  - **Errors**: `400 VALIDATION_FAILED`, `401 AUTH_TOKEN_INVALID_OR_EXPIRED`, `403 FORBIDDEN` / `403 AUTH_ACCOUNT_SUSPENDED`, `404 ORDER_NOT_FOUND` (missing order or order owned by another customer), `429 TOO_MANY_REQUESTS`, `500 INTERNAL_SERVER_ERROR`.
+  - **Auth and RBAC.** `@ApiAuth(UserRole.CUSTOMER)`.
+  - **Path param.** `:id` validated via `ZodValidationPipe(zUuidV7())` (`400 VALIDATION_FAILED` for non-UUIDv7 strings or `orderCode`).
+  - **HTTP status.** `200 OK` (`@ApiOkResponseGeneric(OrderDto)`).
+  - **Errors.** `400 VALIDATION_FAILED`, `401 AUTH_TOKEN_INVALID_OR_EXPIRED`, `403 FORBIDDEN` / `403 AUTH_ACCOUNT_SUSPENDED`, `404 ORDER_NOT_FOUND` (missing order or order owned by another customer), `429 TOO_MANY_REQUESTS`, `500 INTERNAL_SERVER_ERROR`.
 
-### DTOs & Schemas
+### DTOs and schemas
 
 - `ListMyOrdersQueryDto` (`apps/api/src/modules/orders/dto/list-my-orders-query.dto.ts`): `.strict()` Zod query DTO enforcing `page`, `limit`, `status`, and `sort`.
-- `OrderItemDto` & `OrderDto` (`apps/api/src/modules/orders/dto/order.dto.ts`): Reused across `#84` checkout and `#85` order history, extending `orderItemSchema` with `productImageUrl: z.string().nullable()` (`products.imageUrls?.[0] ?? null`).
+- `OrderItemDto` and `OrderDto` (`apps/api/src/modules/orders/dto/order.dto.ts`): reused across `#84` checkout and `#85` order history, extending `orderItemSchema` with `productImageUrl: z.string().nullable()` (`products.imageUrls?.[0] ?? null`).
 
-## Security & Reliability
+## Security and reliability
 
-- **JWT `sub` identity & IDOR prevention**: `customerId` is read exclusively from `@CurrentUser("sub")`. Any client-supplied `customerId` or `userId` query parameter is rejected with `400 UNRECOGNIZED_KEYS` by `.strict()`.
-- **Anti-enumeration**: `GET /api/v1/orders/:id` predicates both `orders.id = orderId` and `orders.customerId = sub` in the same SQL query and maps empty results to `404 ORDER_NOT_FOUND`, revealing no existence signal for another customer's UUID.
-- **Account lifecycle enforcement**: Both endpoints call `loadActiveCustomer(this.db, sub, false)` before reading `orders`, blocking deleted (`401`) and suspended (`403 AUTH_ACCOUNT_SUSPENDED`) accounts.
-- **Query efficiency & lock-free reads**: Both endpoints execute plain `READ COMMITTED` `SELECT` statements with explicit column projection (no `SELECT *`, no row locks, no transactions), supported by `orders_customer_created_at_idx` and `orders_customer_status_created_at_idx`.
-- **Rate limiting**: Inherits `CustomThrottlerGuard` `default` tier (`100 req / 60s`).
+- **JWT `sub` identity and IDOR prevention.** `customerId` is read exclusively from `@CurrentUser("sub")`. Any client-supplied `customerId` or `userId` query parameter is rejected with `400 UNRECOGNIZED_KEYS` by `.strict()`.
+- **Anti-enumeration.** `GET /api/v1/orders/:id` predicates both `orders.id = orderId` and `orders.customerId = sub` in the same SQL query and maps empty results to `404 ORDER_NOT_FOUND`, revealing no existence signal for another customer's UUID.
+- **Account lifecycle enforcement.** Both endpoints call `loadActiveCustomer(this.db, sub, false)` before reading `orders`, blocking deleted (`401`) and suspended (`403 AUTH_ACCOUNT_SUSPENDED`) accounts.
+- **Query efficiency and lock-free reads.** Both endpoints execute plain `READ COMMITTED` `SELECT` statements with explicit column projection (no `SELECT *`, no row locks, no transactions), supported by `orders_customer_created_at_idx` and `orders_customer_status_created_at_idx`.
+- **Rate limiting.** Inherits `CustomThrottlerGuard` `default` tier (`100 req / 60s`).
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 Continuing `OrdersDomainInvariants` from `docs/design/cod-checkout-and-cart-validation-formal-spec.md` (`INV-ORD-1..6`):
 
@@ -192,7 +192,7 @@ Continuing `OrdersDomainInvariants` from `docs/design/cod-checkout-and-cart-vali
 | `INV-ORD-9`  | Customer-Only Read RBAC & Account Gate | Both customer order endpoints reject unauthenticated callers (`401`), reject `guest` and staff roles (`403 FORBIDDEN`), and reject suspended/deleted customer accounts via `loadActiveCustomer`.                                   | `@ApiAuth(UserRole.CUSTOMER)` + `OrdersService.loadActiveCustomer` | Unauthenticated returns `401`; `sales`, `admin`, `farm_staff`, `super_admin`, `guest`, and suspended `customer` receive `403`             |
 | `INV-ORD-10` | Historical Catalog Join Preservation   | Order line-item hydration joins `order_items` to `products` without `products.deletedAt IS NULL` or `products.isActive = true` filters and preserves integer-cent `lineTotalVnd` consistency with `orders.subtotal`.               | `OrdersService.hydrateOrderItemsByOrderIds`                        | Deactivating or soft-deleting a product after checkout still returns the full line item on `/orders/me` and `/orders/:id`                 |
 
-### Edge Cases (`EDGE-1..12`)
+### Edge cases (`EDGE-1..12`)
 
 | ID        | Case                                                                                                     | Expected Behaviour                                                                                                               |
 | :-------- | :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
@@ -209,7 +209,7 @@ Continuing `OrdersDomainInvariants` from `docs/design/cod-checkout-and-cart-vali
 | `EDGE-11` | Customer has a subscription-generated order (`subscriptionId !== null`, `paymentMethod: "subscription"`) | Included in `GET /orders/me` and readable via `GET /orders/:id`; `subscriptionId` remains absent from `OrderDto`                 |
 | `EDGE-12` | Product has `imageUrls: null` or `[]`                                                                    | Line item returns `productImageUrl: null` without error                                                                          |
 
-### Concurrency & Adversarial Matrix (`ADV-1..4`)
+### Concurrency and adversarial matrix (`ADV-1..4`)
 
 | ID      | Scenario                                                                                                      | Expected Behaviour                                                                   |
 | :------ | :------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------- |
@@ -218,28 +218,28 @@ Continuing `OrdersDomainInvariants` from `docs/design/cod-checkout-and-cart-vali
 | `ADV-3` | Staff (`sales`, `admin`, `farm_staff`, `super_admin`) or `guest` calls `GET /orders/me` or `GET /orders/:id`  | Rejected by `RolesGuard` with `403 FORBIDDEN`                                        |
 | `ADV-4` | Customer A's account is suspended after checkout and before calling `GET /orders/me` or `GET /orders/:id`     | Rejected by `loadActiveCustomer` with `403 AUTH_ACCOUNT_SUSPENDED`                   |
 
-## Test Matrix
+## Test matrix
 
-1. **Shared Unit Tests (`packages/shared/src/error-dictionary.spec.ts`)**:
+1. **Shared unit tests (`packages/shared/src/error-dictionary.spec.ts`).**
    - Verify `API_ERROR_CODES.ORDER_NOT_FOUND` resolves localized Vietnamese copy via `resolveSharedApiErrorMessage`.
-2. **API Unit Tests (`apps/api/src/modules/orders/orders.service.spec.ts`)**:
+2. **API unit tests (`apps/api/src/modules/orders/orders.service.spec.ts`).**
    - `listMyOrders` short-circuits item hydration when `total === 0`, applies `status` filter and all 4 `ORDER_SORT_OPTIONS`, computes `PaginationMetaDto`, and hydrates `items[]` with integer-cent `lineTotalVnd` in a single batch query.
-   - `getMyOrderById` throws `NotFoundException` (`ORDER_NOT_FOUND`) when missing/unowned and maps `OrderProjection` accurately when owned.
-3. **API Integration Tests (`apps/api/test/integration/orders-history.spec.ts`)**:
+   - `getMyOrderById` throws `NotFoundException` (`ORDER_NOT_FOUND`) when missing or unowned and maps `OrderProjection` accurately when owned.
+3. **API integration tests (`apps/api/test/integration/orders-history.spec.ts`).**
    - Following `docs/standards/testing-and-fixtures.md` (`api-schema.d.ts` response typing, `// Invariant: INV-ORD-N` comments):
    - Empty history (`total: 0`, `data: []`), multi-page pagination (`page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`), status filtering (`PENDING_CONFIRMATION`, `PACKING`, `CANCELLED`, etc.), and sorting (`createdAt:desc/asc`, `totalAmount:desc/asc`).
    - Query validation rejections (`400` on `customerId`, unknown params, invalid `status`/`sort`, out-of-bounds `page`/`limit`, non-UUIDv7 `:id`).
    - Ownership isolation: Customer A sees only Customer A's orders on `/orders/me`; Customer A requesting Customer B's order UUID on `/orders/:id` gets `404 ORDER_NOT_FOUND`.
    - Closed projection assertion: seed companion `payments` (`rawPayload`, `referenceCode`, `paymentUrl`, `verifiedBy`) and `batch_allocations` rows, verify none of those fields (nor `customerId` or `subscriptionId`) appear in `/orders/me` or `/orders/:id` JSON payloads.
-   - Historical product preservation & thumbnails: soft-delete and deactivate a product after checkout and confirm `/orders/me` and `/orders/:id` still return its line item intact with `productImageUrl` (`imageUrls[0]` when present, `null` when empty/null); verify `orders-checkout.spec.ts` reflects `productImageUrl`.
+   - Historical product preservation and thumbnails: soft-delete and deactivate a product after checkout and confirm `/orders/me` and `/orders/:id` still return its line item intact with `productImageUrl` (`imageUrls[0]` when present, `null` when empty/null); verify `orders-checkout.spec.ts` reflects `productImageUrl`.
    - Subscription order inclusion: seed an order with `subscriptionId` set and `paymentMethod: "subscription"`, confirm it appears in `/orders/me` and `/orders/:id` without exposing `subscriptionId`.
-   - Auth & RBAC matrix: unauthenticated (`401`), `guest` and staff roles (`403`), suspended customer (`403 AUTH_ACCOUNT_SUSPENDED`).
-4. **Database & Contract Sync**:
+   - Auth and RBAC matrix: unauthenticated (`401`), `guest` and staff roles (`403`), suspended customer (`403 AUTH_ACCOUNT_SUSPENDED`).
+4. **Database and contract sync.**
    - `drizzle-kit generate` creates forward-only index migration; `EXPLAIN (ANALYZE, BUFFERS)` verifies composite index usage on `(customer_id, order_status, created_at, id)`.
-   - `bun run types:sync` executed cleanly and OpenAPI/client types committed.
+   - `bun run types:sync` executed and OpenAPI/client types committed.
 
-## Risks & Rollback
+## Risks and rollback
 
-- **Composite index migration timing**: Forward-only index addition locks `orders` briefly during `CREATE INDEX` in migration execution; if `orders` grows large in production later, create future indexes `CONCURRENTLY`.
-- **Product rename mutability**: Because `order_items` joins `products` without a name snapshot, renaming an existing `products.name` changes historical display labels; if immutable product titles are required later, add `product_name` snapshot columns via an expand-and-contract migration.
-- **Rollback**: Revert the `#85` code changes and run `bun run types:sync`; keep the additive composite indexes (`orders_customer_created_at_idx`, `orders_customer_status_created_at_idx`) in place per `docs/standards/database-and-migrations.md` §5.
+- **Composite index migration timing.** Forward-only index addition locks `orders` briefly during `CREATE INDEX` in migration execution; if `orders` grows large in production later, create future indexes `CONCURRENTLY`.
+- **Product rename mutability.** Because `order_items` joins `products` without a name snapshot, renaming an existing `products.name` changes historical display labels; if immutable product titles are required later, add `product_name` snapshot columns via an expand-and-contract migration.
+- **Rollback.** Revert the `#85` code changes and run `bun run types:sync`; keep the additive composite indexes (`orders_customer_created_at_idx`, `orders_customer_status_created_at_idx`) in place per `docs/standards/database-and-migrations.md` §5.

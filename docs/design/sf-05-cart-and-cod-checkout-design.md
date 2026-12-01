@@ -7,16 +7,16 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# SF-05 Cart Validation, Header Cart Popover & COD Checkout Design
+# SF-05 cart validation, header cart popover, and COD checkout design
 
-## Overview & Context
+## Overview & context
 
 This document specifies the Storefront architecture, BFF Server Actions, feature-colocated layout, and UI behavior for `#141` (split from `#50`, parent epic `#10`), consuming the backend contracts implemented in `#84` (`POST /api/v1/orders/validate-cart`, `POST /api/v1/orders/checkout`, `docs/design/cod-checkout-and-cart-validation-formal-spec.md`, `ADR-0031`, `ADR-0036`).
 
 During design review against the Stitch HTML mockups (`gi_h_ng_thanh_to_n.html`, `x_c_nh_n_t_h_ng_cod.html`) and the live repository, the following contract drifts and product decisions were resolved:
 
 1. **SSOT Minimum Order Value (`50_000` VND)**: `BUSINESS_RULES.MIN_ORDER_VALUE_VND` in `packages/shared/src/business.constants.ts` is `50_000` (enforced by `OrdersService` and existing unit tests). `packages/shared/GLOSSARY.md` has been aligned to `50,000 VND`. Storefront must reference `BUSINESS_RULES.MIN_ORDER_VALUE_VND` directly.
-2. **Mockup Constraints**: The HTML mockups serve strictly as visual, typography, and Organic Minimalism token references (`#15803d`, `#faf8f5`, hairline dividers). Unsupported or contradictory mockup elements are excluded:
+2. **Mockup Constraints**: The HTML mockups are visual, typography, and Organic Minimalism token references (`#15803d`, `#faf8f5`, hairline dividers). Unsupported or contradictory mockup elements are excluded:
    - `Chuyển khoản nhanh VietQR` radio (`#52`, explicit non-goal).
    - Hardcoded `150.000₫` free shipping & `Tiết kiệm ưu đãi trong ngày (-50%)` math errors (shipping is distance-based via `ShippingService`).
    - Per-item `HSD còn Xh` badges and `Dự kiến giao hàng` ETA slots (not present in `ValidateCartResponseDto` or `OrderDto`).
@@ -28,13 +28,13 @@ During design review against the Stitch HTML mockups (`gi_h_ng_thanh_to_n.html`,
 
 ### Goals
 
-- Add Base UI `Popover` primitive to `packages/ui/src/components/ui/popover.tsx` and export it from `@greenroots/ui`.
+- Add Base UI `Popover` component to `packages/ui/src/components/ui/popover.tsx` and export it from `@greenroots/ui`.
 - Replace `CartDrawer` in `apps/storefront/src/components/common/header.tsx` with `HeaderCartPopover` (desktop hover preview, click navigates to `/cart`).
 - Implement `apps/storefront/app/(main)/cart/page.tsx` with `POST /api/v1/orders/validate-cart` reconciliation (stock shortages, price drift, `BUSINESS_RULES.MIN_ORDER_VALUE_VND` progress bar).
 - Implement `apps/storefront/app/(main)/checkout/page.tsx` (`SF-05`) with `POST /api/v1/orders/checkout`, `Idempotency-Key` protection, saved address selection + `AddressDialog`, `DeliveryQuoteSummary`, optional loyalty point redemption (`1 pt = 1 VND`), and inline COD confirmation state.
 - Colocate new order/cart/checkout logic under `apps/storefront/src/features/orders/`.
 
-### Non-Goals
+### Non-goals
 
 - Refactoring legacy `src/lib/auth/*` or `src/lib/address/*` into `src/features/*`.
 - PayOS VietQR checkout (`#52`), dynamic shipping quote changes (`#49`), or customer order history/detail (`/orders`, `#85`).
@@ -42,7 +42,7 @@ During design review against the Stitch HTML mockups (`gi_h_ng_thanh_to_n.html`,
 
 ---
 
-## Architecture & Module Layout
+## Architecture & module layout
 
 ```text
 packages/ui/src/components/ui/
@@ -68,7 +68,7 @@ apps/storefront/src/features/orders/
     └── cod-confirmation-view.tsx   # Inline receipt state after 201 Created
 ```
 
-### BFF Transport (`ADR-0036`)
+### BFF transport (`ADR-0036`)
 
 Both `validateCartAction` and `checkoutCodAction` are Next.js Server Actions in `apps/storefront/src/features/orders/actions/order-actions.ts`:
 
@@ -78,24 +78,24 @@ Both `validateCartAction` and `checkoutCodAction` are Next.js Server Actions in 
 
 ---
 
-## Operational Flows & Invariants
+## Operational flows & invariants
 
-### 1. Header Cart Popover (`HeaderCartPopover`)
+### 1. Header cart popover (`HeaderCartPopover`)
 
-- **Desktop**: Hovering the header `ShoppingCart` icon (`onMouseEnter` / `onMouseLeave` with `150ms` close delay) opens Base UI `PopoverContent` reading solely from `useCartStore` (**zero API calls** on hover to avoid rate-limit exhaustion). Displays up to 5 items, subtotal, `"Xem giỏ hàng"` (`/cart`), and `"Thanh toán"` (`/checkout`).
+- **Desktop**: Hovering the header `ShoppingCart` icon (`onMouseEnter` / `onMouseLeave` with `150ms` close delay) opens Base UI `PopoverContent` reading only from `useCartStore` (**zero API calls** on hover to avoid rate-limit exhaustion). Displays up to 5 items, subtotal, `"Xem giỏ hàng"` (`/cart`), and `"Thanh toán"` (`/checkout`).
 - **Click / Mobile**: Clicking the cart icon navigates directly to `/cart`.
 
-### 2. `/cart` Page (`CartPageView`)
+### 2. `/cart` page (`CartPageView`)
 
 - **Guest vs Authenticated**:
   - Guest (`user === null`): operates locally on `useCartStore`, displaying `BUSINESS_RULES.MIN_ORDER_VALUE_VND` (`50_000`) progress bar without calling `validateCartAction` (avoiding `401`).
   - Authenticated (`user.role === "customer"`): calls `validateCartAction` on mount and debounced on item/quantity changes (guarded by `requestSeqRef`).
 - **Drift Reconciliation**:
   - **Price drift**: If server `unitPriceVnd !== item.unitPriceVnd`, sync the new price into `useCartStore` and display an inline `"Giá vừa được cập nhật theo nông trại"` notice on the affected item.
-  - **Stock / Availability (`INSUFFICIENT_STOCK` / `PRODUCT_UNAVAILABLE`)**: Never silently delete items or clamp user quantities. Render a destructive inline badge (`Hết hàng` or `Chỉ còn X <đơn vị>`) with a 1-click `"Điều chỉnh về X"` or `"Xóa"` button.
+  - **Stock / Availability (`INSUFFICIENT_STOCK` / `PRODUCT_UNAVAILABLE`)**: Never delete items or clamp user quantities automatically. Render a destructive inline badge (`Hết hàng` or `Chỉ còn X <đơn vị>`) with a 1-click `"Điều chỉnh về X"` or `"Xóa"` button.
 - **Checkout Navigation Gate**: Disable `"Tiến hành thanh toán"` when cart is empty, `subtotalVnd < BUSINESS_RULES.MIN_ORDER_VALUE_VND`, or any item has `PRODUCT_UNAVAILABLE` / `INSUFFICIENT_STOCK`. Do **not** block navigation when `shipping === null` (no saved address yet) or `!shipping.isDeliverable`, so customers can select or add a valid address on `/checkout`.
 
-### 3. `/checkout` Page (`CheckoutView` & `CodConfirmationView`)
+### 3. `/checkout` page (`CheckoutView` & `CodConfirmationView`)
 
 - **Auth & Role Gate**: Redirect unauthenticated visitors to `/login?redirect=/checkout`. If `user.role !== "customer"`, block checkout with a localized role error.
 - **Address & Shipping Quote**:
@@ -115,7 +115,7 @@ Both `validateCartAction` and `checkoutCodAction` are Next.js Server Actions in 
 
 ---
 
-## Verification Plan
+## Verification plan
 
 1. **Unit tests**:
    - `apps/storefront/src/features/orders/utils/order-checkout.utils.spec.ts`: payload signature determinism, `Idempotency-Key` reuse vs regeneration, loyalty clamping (`min(requested, available, subtotal)`), MOV threshold helper.

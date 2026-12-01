@@ -9,9 +9,9 @@ version: "1.0.0"
 
 # Customer Active Sessions Endpoint Formal Specification
 
-## Overview & Context
+## Overview and context
 
-This specification defines the implementation contract for `#182` (Epic `#7`, follow-up to `#17`, `#123`, `#183` / `ADR-0037`, and `#145` / `ADR-0039`). It enables authenticated customers (`UserRole.CUSTOMER`) to inspect their non-expired active customer sessions—including which session corresponds to the caller's current access token—via `GET /api/v1/auth/customer/sessions`.
+This specification defines the implementation contract for `#182` (Epic `#7`, follow-up to `#17`, `#123`, `#183` / `ADR-0037`, and `#145` / `ADR-0039`). It enables authenticated customers (`UserRole.CUSTOMER`) to inspect their non-expired active customer sessions, including which session corresponds to the caller's current access token, via `GET /api/v1/auth/customer/sessions`.
 
 ### Goals
 
@@ -21,7 +21,7 @@ This specification defines the implementation contract for `#182` (Epic `#7`, fo
 - Expose a closed projection `ActiveSessionDto` (`id`, `deviceName`, `ipAddress`, `createdAt`, `expiresAt`, `isCurrent`) via `@ApiOkResponseGeneric(ActiveSessionDto, { isArray: true })`.
 - Sync OpenAPI contracts (`bun run types:sync`) and verify via unit and integration tests.
 
-### Non-Goals
+### Non-goals
 
 - Selective single-session revocation (`DELETE /api/v1/auth/customer/sessions/:id`) or Storefront UI wiring.
 - Staff session listing (`GET /api/v1/auth/staff/sessions`, deferred to Backoffice).
@@ -46,9 +46,9 @@ graph TD
     Svc -->|"SELECT closed projection<br/>WHERE userId, surface=customer, expiresAt > NOW()<br/>ORDER BY createdAt DESC, id DESC LIMIT 50"| PG
 ```
 
-## Operational Flow
+## Operational flow
 
-### 1. Session Issuance (`createTokenSession`) & `sid` Binding
+### 1. Session issuance (`createTokenSession`) and `sid` binding
 
 ```mermaid
 sequenceDiagram
@@ -63,7 +63,7 @@ sequenceDiagram
     JWT-->>Svc: accessToken (15m)
 ```
 
-### 2. Customer Session Listing (`GET /api/v1/auth/customer/sessions`)
+### 2. Customer session listing (`GET /api/v1/auth/customer/sessions`)
 
 ```mermaid
 sequenceDiagram
@@ -88,32 +88,32 @@ sequenceDiagram
     Ctrl-->>Client: 200 ApiResponse<ActiveSessionDto[]>
 ```
 
-## Security & Reliability
+## Security and reliability
 
-- **RBAC & Surface Isolation (`ADR-0039`)**: `@ApiAuth(UserRole.CUSTOMER)` rejects staff roles (`farm_staff`, `sales`, `admin`, `super_admin`) and unauthenticated callers at the guard boundary (`403` / `401`). `AuthService.listCustomerSessions` additionally filters by `eq(refreshTokens.surface, AuthSurface.CUSTOMER)` as defense-in-depth.
-- **Closed Projection & Secret Redaction**: `refresh_tokens.token` (SHA-256 digest) and `surface` are never selected from PostgreSQL or included in `ActiveSessionDto`. Handler and service MUST NOT log `ipAddress`, `deviceName`, or raw tokens (`docs/standards/security-and-cryptography.md` §7).
-- **Rotation Semantics & Required `sid` Claim for `isCurrent`**: `JwtPayload.sid` is required and enforced by `JwtAuthGuard` (tokens missing `sid` return `401`). After a refresh token rotation (`ADR-0015`), an older access token's `sid` references the deleted row and yields `isCurrent: false` until the client adopts the rotated access token.
-- **Rate Limiting & Bounded Payload**: `@Throttle({ default: { limit: 20, ttl: 60000 } })` caps polling abuse; `LIMIT 50` (`MAX_ACTIVE_SESSIONS_LIST`) prevents unbounded memory/JSON serialization spikes on accounts with high login volume.
+- **RBAC and surface isolation (`ADR-0039`).** `@ApiAuth(UserRole.CUSTOMER)` rejects staff roles (`farm_staff`, `sales`, `admin`, `super_admin`) and unauthenticated callers at the guard boundary (`403` / `401`). `AuthService.listCustomerSessions` additionally filters by `eq(refreshTokens.surface, AuthSurface.CUSTOMER)` as defense-in-depth.
+- **Closed projection and secret redaction.** `refresh_tokens.token` (SHA-256 digest) and `surface` are never selected from PostgreSQL or included in `ActiveSessionDto`. Handler and service MUST NOT log `ipAddress`, `deviceName`, or raw tokens (`docs/standards/security-and-cryptography.md` §7).
+- **Rotation semantics and required `sid` claim for `isCurrent`.** `JwtPayload.sid` is required and enforced by `JwtAuthGuard` (tokens missing `sid` return `401`). After a refresh token rotation (`ADR-0015`), an older access token's `sid` references the deleted row and yields `isCurrent: false` until the client adopts the rotated access token.
+- **Rate limiting and bounded payload.** `@Throttle({ default: { limit: 20, ttl: 60000 } })` caps polling abuse; `LIMIT 50` (`MAX_ACTIVE_SESSIONS_LIST`) prevents unbounded memory and JSON serialization spikes on accounts with high login volume.
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
-| Invariant ID          | Rule                                                                                                                                                                                              | Enforcement Layer                                                          | Verification Mapping                  |
-| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------- | :------------------------------------ |
-| **`INV-AUTH-SESS-1`** | Only authenticated `UserRole.CUSTOMER` accounts may access `GET /api/v1/auth/customer/sessions`; unauthenticated requests return `401` and non-customer roles return `403`.                       | `JwtAuthGuard` + `RolesGuard` (`@ApiAuth(UserRole.CUSTOMER)`)              | E2E & controller unit tests           |
-| **`INV-AUTH-SESS-2`** | Query MUST return only rows where `userId = jwt.sub`, `surface = AuthSurface.CUSTOMER`, and `expiresAt > NOW()`, ordered by `createdAt DESC, id DESC` with `LIMIT 50`.                            | `AuthService.listCustomerSessions` (Drizzle `SELECT`)                      | Service unit + integration tests      |
-| **`INV-AUTH-SESS-3`** | Response items MUST match the closed `ActiveSessionDto` keyset (`id`, `deviceName`, `ipAddress`, `createdAt`, `expiresAt`, `isCurrent`) and MUST NOT expose `token` digests or other users' rows. | Drizzle explicit column projection + `ActiveSessionDto`                    | Service unit + E2E tests              |
-| **`INV-AUTH-SESS-4`** | `isCurrent` MUST be `true` if and only if `jwt.sid` equals `refresh_tokens.id` (`false` when rotated away; tokens missing `sid` are rejected with `401`).                                         | `JwtAuthGuard` + `AuthService.createTokenSession` + `listCustomerSessions` | Guard unit + service unit + E2E tests |
+| Invariant ID          | Rule                                                                                                                                                                                              | Enforcement Layer                                                            | Verification Mapping                    |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------- | :-------------------------------------- |
+| **`INV-AUTH-SESS-1`** | Only authenticated `UserRole.CUSTOMER` accounts may access `GET /api/v1/auth/customer/sessions`; unauthenticated requests return `401` and non-customer roles return `403`.                       | `JwtAuthGuard` and `RolesGuard` (`@ApiAuth(UserRole.CUSTOMER)`)              | E2E and controller unit tests           |
+| **`INV-AUTH-SESS-2`** | Query MUST return only rows where `userId = jwt.sub`, `surface = AuthSurface.CUSTOMER`, and `expiresAt > NOW()`, ordered by `createdAt DESC, id DESC` with `LIMIT 50`.                            | `AuthService.listCustomerSessions` (Drizzle `SELECT`)                        | Service unit and integration tests      |
+| **`INV-AUTH-SESS-3`** | Response items MUST match the closed `ActiveSessionDto` keyset (`id`, `deviceName`, `ipAddress`, `createdAt`, `expiresAt`, `isCurrent`) and MUST NOT expose `token` digests or other users' rows. | Drizzle explicit column projection and `ActiveSessionDto`                    | Service unit and E2E tests              |
+| **`INV-AUTH-SESS-4`** | `isCurrent` MUST be `true` if and only if `jwt.sid` equals `refresh_tokens.id` (`false` when rotated away; tokens missing `sid` are rejected with `401`).                                         | `JwtAuthGuard`, `AuthService.createTokenSession`, and `listCustomerSessions` | Guard unit, service unit, and E2E tests |
 
-## Phased Implementation Plan (Atomic Slices)
+## Phased implementation plan
 
-1. **Slice 1 — JWT `sid` Binding & Auth Constants (`apps/api/src/common`, `apps/api/src/modules/auth`)**:
+1. **Slice 1. JWT `sid` binding and auth constants (`apps/api/src/common`, `apps/api/src/modules/auth`)**
    - Add required `sid: string` to `JwtPayload` in `apps/api/src/common/decorators/current-user.decorator.ts` and `apps/api/src/modules/auth/auth.interface.ts`, and enforce `!payload.sid` in `JwtAuthGuard`.
    - Define `MAX_ACTIVE_SESSIONS_LIST = 50` in `apps/api/src/modules/auth/auth.constant.ts` (per `docs/standards/api-design-and-error-handling.md` §8).
    - Update `AuthService.createTokenSession` to insert `refreshTokens` first with `.returning({ id: refreshTokens.id })` and include `sid` in the signed JWT payload.
-2. **Slice 2 — `ActiveSessionDto`, Route & Service Query (`apps/api/src/modules/auth`)**:
+2. **Slice 2. `ActiveSessionDto`, route, and service query (`apps/api/src/modules/auth`)**
    - Add `CUSTOMER_SESSIONS: "customer/sessions"` to `AUTH_ROUTES` in `apps/api/src/modules/auth/auth.routes.ts`.
    - Create `ActiveSessionDto` (`activeSessionSchema`) in `apps/api/src/modules/auth/dto/active-session.dto.ts` and export from `dto/index.ts`.
    - Implement `AuthService.listCustomerSessions(userId: string, currentSessionId?: string)` and wire `GET /api/v1/auth/customer/sessions` in `AuthController`.
-3. **Slice 3 — Tests & OpenAPI Contract Sync**:
-   - Add unit tests in `auth.service.spec.ts` and integration/E2E tests verifying `INV-AUTH-SESS-1..4`.
+3. **Slice 3. Tests and OpenAPI contract sync**
+   - Add unit tests in `auth.service.spec.ts` and integration and E2E tests verifying `INV-AUTH-SESS-1..4`.
    - Run `bun run types:sync`, `bun run check`, and `bun run test:api`.

@@ -7,11 +7,11 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Live Product Stock Aggregation Formal Specification
+# Live product stock aggregation formal specification
 
-## Overview & Context
+## Overview and context
 
-This specification defines live, uncached product stock aggregation (`availableQuantity`) on catalog product endpoints introduced by #81 (split from #22; parent epic #9; building on #80 and #82; consumed by Storefront #46 `SF-01`/`SF-02`) in `apps/api/src/modules/catalog` and `apps/api/src/database/schemas/catalog.schema.ts`. Architectural decisions are recorded in ADR-0027; catalog visibility and pricing semantics follow ADR-0025; batch `timestamptz` expiration semantics follow ADR-0026; OpenAPI contract distribution follows ADR-0007; DTO co-location and envelope structure follow ADR-0011 and ADR-0012.
+This specification defines live, uncached product stock aggregation (`availableQuantity`) on catalog product endpoints introduced by #81 (split from #22, parent epic #9, building on #80 and #82, consumed by Storefront #46 `SF-01`/`SF-02`) in `apps/api/src/modules/catalog` and `apps/api/src/database/schemas/catalog.schema.ts`. Architectural decisions are recorded in ADR-0027. Catalog visibility and pricing semantics follow ADR-0025, batch `timestamptz` expiration semantics follow ADR-0026, OpenAPI contract distribution follows ADR-0007, and DTO co-location and envelope structure follow ADR-0011 and ADR-0012.
 
 `products` intentionally omits any stored stock column (`batches.available_quantity` of type `numeric(10, 2)` is the sole source of truth). Prior to #81, `ProductDto` (`apps/api/src/modules/catalog/dto/product.dto.ts`) did not expose `availableQuantity`, and `batches` defined only `batches_product_id_idx` and `batches_fefo_outbound_idx`, lacking a partial sellable-stock index for single-query `SUM` aggregation.
 
@@ -20,11 +20,11 @@ This specification defines live, uncached product stock aggregation (`availableQ
 - Expose `availableQuantity` (`z.number().nonnegative()`) on `ProductDto` across `GET /api/v1/products`, `GET /api/v1/products/:slug`, `GET /api/v1/admin/products`, `GET /api/v1/admin/products/:id`, `POST /api/v1/products` (`0`), and `PATCH /api/v1/products/:id` (live sum).
 - Compute `availableQuantity` directly in PostgreSQL as `COALESCE(SUM(batches.available_quantity), 0)` filtered strictly by `batches.product_id = products.id`, `batches.status IN ('in_stock', 'near_expiry')`, `batches.expiration_date > NOW()`, and `batches.available_quantity > 0`.
 - Execute the aggregation in a single database query per product read (correlated scalar subquery evaluated after `products`/`categories` filtering, sorting, and `LIMIT`/`OFFSET`), with zero per-product N+1 application loops.
-- Return `availableQuantity: 0` (never `null` and never omitting the product) when an active, non-deleted product in an active, non-deleted category has zero sellable batches, while excluding soft-deleted products and soft-deleted/inactive categories on public reads.
+- Return `availableQuantity: 0` (never `null` and never omitting the product) when an active, non-deleted product in an active, non-deleted category has zero sellable batches, while excluding soft-deleted products and soft-deleted or inactive categories on public reads.
 - Add partial composite index `batches_sellable_stock_idx` on `batches` via one forward-only Drizzle migration and verify the query plan with `EXPLAIN (ANALYZE, BUFFERS)` on seeded data.
-- Cover mixed batch states, exact `expiration_date` vs `NOW()` boundaries, soft-deleted product/category exclusion, and zero-batch products in integration tests, then run `bun run types:sync` and commit generated contracts.
+- Cover mixed batch states, exact `expiration_date` versus `NOW()` boundaries, soft-deleted product/category exclusion, and zero-batch products in integration tests, then run `bun run types:sync` and commit generated contracts.
 
-### Non-Goals
+### Non-goals
 
 - Stock reservation, cart locking, checkout decrement, or FEFO batch allocation (`#84`).
 - Redis caching or materialized/trigger-maintained `products.stock` columns.
@@ -65,9 +65,9 @@ Symbols and module touchpoints:
 - `apps/api/test/integration/catalog.spec.ts`: Adds integration tests for live stock aggregation across mixed `BatchStatus` rows, `expiration_date` boundaries around `NOW()`, zero-batch products, soft-deleted/inactive product/category exclusion, and `PATCH /api/v1/products/:id` preserving live stock.
 - `apps/api/openapi.json`, `apps/api/test/generated/api-schema.d.ts`, `apps/storefront/src/types/api-schema.d.ts`, `apps/backoffice/src/types/api-schema.d.ts`: Regenerated via `bun run types:sync`.
 
-## Operational Flow
+## Operational flow
 
-### 1. Live Stock Read Aggregation (`GET /api/v1/products`, `GET /api/v1/products/:slug`, `GET /api/v1/admin/products*`)
+### 1. Live stock read aggregation (`GET /api/v1/products`, `GET /api/v1/products/:slug`, `GET /api/v1/admin/products*`)
 
 ```mermaid
 sequenceDiagram
@@ -106,7 +106,7 @@ sequenceDiagram
     end
 ```
 
-### 2. Product Mutations (`POST /api/v1/products` & `PATCH /api/v1/products/:id`)
+### 2. Product mutations (`POST /api/v1/products` and `PATCH /api/v1/products/:id`)
 
 ```mermaid
 sequenceDiagram
@@ -133,7 +133,7 @@ sequenceDiagram
     end
 ```
 
-## API Contract
+## API contract
 
 ### Endpoints
 
@@ -146,22 +146,22 @@ sequenceDiagram
 | `POST /api/v1/products`          | `sales`, `admin`, `super_admin` | `default` (`100 req / 60s`) | `201` `ApiResponseDto<ProductDto>`          | Returns `availableQuantity: 0` (new product has no batches)                                  |
 | `PATCH /api/v1/products/:id`     | `sales`, `admin`, `super_admin` | `default` (`100 req / 60s`) | `200` `ApiResponseDto<ProductDto>`          | Queries and returns live `availableQuantity` inside the update transaction                   |
 
-### DTOs, Projections & Database Index
+### DTOs, projections, and database index
 
 1. **`ProductDto` (`apps/api/src/modules/catalog/dto/product.dto.ts`)**:
    - Retains all existing fields from ADR-0025 (`id`, `categoryId`, `category`, `name`, `slug`, `description`, `basePriceVnd`, `salePriceVnd`, `unit`, `imageUrls`, `isVietGap`, `isUsda`, `isSubscriptionEligible`, `isActive`, `createdAt`, `updatedAt`).
-   - Adds `availableQuantity: z.number().nonnegative()` (decimal number serialized from PostgreSQL `numeric(10, 2)` sum, matching `BatchDto.availableQuantity` and `StorefrontProduct.availableQuantity`, e.g., `0` or `45.5`).
-2. **Query DTOs (`ListProductsQueryDto` & `AdminListProductsQueryDto` in `apps/api/src/modules/catalog/dto/list-products-query.dto.ts`)**:
+   - Adds `availableQuantity: z.number().nonnegative()` (decimal number serialized from PostgreSQL `numeric(10, 2)` sum, matching `BatchDto.availableQuantity` and `StorefrontProduct.availableQuantity`, for example, `0` or `45.5`).
+2. **Query DTOs (`ListProductsQueryDto` and `AdminListProductsQueryDto` in `apps/api/src/modules/catalog/dto/list-products-query.dto.ts`)**:
    - Unchanged in #81. Both remain `.strict()`, rejecting unrecognized query keys (including `inStockOnly` or unknown `sort` values) with `400 VALIDATION_FAILED`.
-3. **Database Schema & Migration (`apps/api/src/database/schemas/catalog.schema.ts`)**:
+3. **Database schema and migration (`apps/api/src/database/schemas/catalog.schema.ts`)**:
    - Add `batches_sellable_stock_idx` on `batches` indexing `(product_id, expiration_date, available_quantity)` with partial predicate `WHERE status IN ('in_stock', 'near_expiry') AND available_quantity > 0`.
    - Generate one forward-only Drizzle migration (`bun run --cwd apps/api db:generate`) so `apps/api/drizzle/meta/*` snapshots stay authoritative per `docs/standards/database-and-migrations.md` §6.
 4. **No new RFC 9457 error codes**:
    - #81 introduces no new error codes; existing catalog errors (`PRODUCT_NOT_FOUND`, `VALIDATION_FAILED`, etc.) and `GlobalExceptionFilter` contracts apply unchanged.
 
-## Security & Reliability
+## Security and reliability
 
-### Access & Exposure Matrix
+### Access and exposure matrix
 
 | Operation / Data                                                     | Public (`@Public()`)  | `customer` / `farm_staff` | `sales` / `admin` / `super_admin` |
 | :------------------------------------------------------------------- | :-------------------: | :-----------------------: | :-------------------------------: |
@@ -172,14 +172,14 @@ sequenceDiagram
 
 ### Controls
 
-- **Zero Batch Metadata Leakage**: Public product endpoints expose only the aggregated scalar `availableQuantity`. Individual `batchCode`, `harvestDate`, `expirationDate`, and `seasonId` remain isolated inside `InventoryModule` (`farm_staff`/`admin`/`super_admin`) and redacted `TraceService` (`/api/v1/trace/:batchCode`).
-- **Uncached Read Freshness**: Catalog reads intentionally bypass Redis caching so batch intake (`#82`), flash-sale/expiry boundaries (`#34` + `expiration_date > NOW()`), approved waste write-offs (`batches.available_quantity` updates), and checkout deductions (`#84`) become visible immediately on the next read.
-- **Planner & Bounded Probe Protection**: Filtering, sorting, and `LIMIT`/`OFFSET` (capped at `limit <= 100` by `ListProductsQueryDto`) run on `products` + `categories` before the correlated scalar subquery executes, guaranteeing at most 100 targeted `batches_sellable_stock_idx` probes per list request and 1 probe per detail/patch request.
-- **Rate Limiting**: Public reads stay protected by `@Throttle({ public: { limit: 300, ttl: 60000 } })` (`CustomThrottlerGuard` runs before DB access and fails open only on Redis timeout/outage per `docs/standards/api-design-and-error-handling.md` §10).
-- **Decimal Arithmetic Precision**: Summing `numeric(10, 2)` inside PostgreSQL (`COALESCE(SUM(batches.available_quantity), 0)`) avoids JavaScript binary floating-point accumulation drift (`0.1 + 0.2`) across multi-batch products.
-- **Strict Query Surface**: `.strict()` on `ListProductsQueryDto` and `AdminListProductsQueryDto` rejects uncontracted parameters at the HTTP boundary (`400 VALIDATION_FAILED`).
+- **Zero batch metadata leakage.** Public product endpoints expose only the aggregated scalar `availableQuantity`. Individual `batchCode`, `harvestDate`, `expirationDate`, and `seasonId` remain isolated inside `InventoryModule` (`farm_staff`/`admin`/`super_admin`) and redacted `TraceService` (`/api/v1/trace/:batchCode`).
+- **Uncached read freshness.** Catalog reads intentionally bypass Redis caching so batch intake (`#82`), flash-sale and expiry boundaries (`#34` + `expiration_date > NOW()`), approved waste write-offs (`batches.available_quantity` updates), and checkout deductions (`#84`) become visible immediately on the next read.
+- **Planner and bounded probe protection.** Filtering, sorting, and `LIMIT`/`OFFSET` (capped at `limit <= 100` by `ListProductsQueryDto`) run on `products` + `categories` before the correlated scalar subquery executes, guaranteeing at most 100 targeted `batches_sellable_stock_idx` probes per list request and 1 probe per detail or patch request.
+- **Rate limiting.** Public reads stay protected by `@Throttle({ public: { limit: 300, ttl: 60000 } })` (`CustomThrottlerGuard` runs before DB access and fails open only on Redis timeout or outage per `docs/standards/api-design-and-error-handling.md` §10).
+- **Decimal arithmetic precision.** Summing `numeric(10, 2)` inside PostgreSQL (`COALESCE(SUM(batches.available_quantity), 0)`) avoids JavaScript binary floating-point accumulation drift (`0.1 + 0.2`) across multi-batch products.
+- **Strict query surface.** `.strict()` on `ListProductsQueryDto` and `AdminListProductsQueryDto` rejects uncontracted parameters at the HTTP boundary (`400 VALIDATION_FAILED`).
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | Invariant    | Name                                   | Formal Statement                                                                                                                                                                                                                                                                             | Enforcement Seam                                                                                 | Verification Test                                                                                                                   |
 | :----------- | :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
@@ -187,7 +187,7 @@ sequenceDiagram
 | `INV-PROD-4` | Single-Query Sliced Stock Aggregation  | `ProductsService` MUST compute `availableQuantity` inside the database row query (zero per-product N+1 queries) after `products`/`categories` filtering, sorting, and `LIMIT`/`OFFSET`                                                                                                       | `ProductsService.listProducts`, `getPublicProductBySlug`, `getAdminProductById`, `updateProduct` | `EXPLAIN (ANALYZE, BUFFERS)` verification on seeded data + unit/integration assertions verifying single-query projection            |
 | `INV-PROD-5` | Catalog Soft-Delete & Active Exclusion | Soft-deleted products (`products.deleted_at IS NOT NULL`) and products in soft-deleted categories (`categories.deleted_at IS NOT NULL`) are excluded from all reads; public reads also exclude `isActive = false` on both tables                                                             | `ProductsService` `INNER JOIN categories` conditions (`INV-CAT-1` + `INV-PROD-5`)                | Public & admin read tests verifying soft-deleted product/category exclusion even when sellable batches exist in `batches`           |
 
-### Edge Cases (`EDGE-1..8`)
+### Edge cases (`EDGE-1..8`)
 
 | ID       | Case                                                                                                      | Expected Behaviour                                                                                             |
 | :------- | :-------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
@@ -200,7 +200,7 @@ sequenceDiagram
 | `EDGE-7` | Soft-deleted product or product under a soft-deleted/inactive category still has `in_stock` batches       | Excluded from `GET /products` and returns `404 PRODUCT_NOT_FOUND` on `GET /products/:slug`                     |
 | `EDGE-8` | `PATCH /api/v1/products/:id` updates product name/price while product already has `25.00` sellable stock  | Response `ProductDto` returns `availableQuantity: 25`, never reset to `0`                                      |
 
-### Concurrency & Adversarial Matrix (`ADV-1..4`)
+### Concurrency and adversarial matrix (`ADV-1..4`)
 
 | ID      | Scenario                                                                                                 | Expected Behaviour                                                                                                                            |
 | :------ | :------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -209,26 +209,26 @@ sequenceDiagram
 | `ADV-3` | Anonymous client queries `GET /api/v1/products?inStockOnly=true` or `?sort=stock:desc`                   | `.strict()` DTO validation rejects with `400 VALIDATION_FAILED` (`UNRECOGNIZED_KEYS` / invalid enum)                                          |
 | `ADV-4` | High-cardinality historical `batches` table (thousands of `expired` / `sold_out` rows per active SKU)    | `batches_sellable_stock_idx` partial predicate skips historical rows so read latency remains bounded to active sellable batches               |
 
-## Test Matrix
+## Test matrix
 
-- **Unit specs (`apps/api/src/modules/catalog/products.service.spec.ts`)**:
+- **Unit specs (`apps/api/src/modules/catalog/products.service.spec.ts`).**
   - `listProducts`, `getPublicProductBySlug`, `getAdminProductById`: verify `Number(availableQuantity)` mapping (including `"0"`, `"0.00"`, and fractional `"45.50"`).
   - `createProduct`: returns `availableQuantity: 0`.
   - `updateProduct`: queries and maps live `availableQuantity` inside transaction rather than hardcoding `0`.
-- **E2E Integration suite (`apps/api/test/integration/catalog.spec.ts`)**:
-  - `GET /api/v1/products` & `GET /api/v1/products/:slug`:
+- **E2E integration suite (`apps/api/test/integration/catalog.spec.ts`).**
+  - `GET /api/v1/products` and `GET /api/v1/products/:slug`:
     - Sums `in_stock` + `near_expiry` batches with `expiration_date > NOW()` accurately (including fractional `numeric(10, 2)` sums).
     - Excludes `sold_out`, `expired`, and `in_stock`/`near_expiry` batches with `expiration_date <= NOW()`.
     - Returns `availableQuantity: 0` while keeping the product readable when it has zero batches or only non-sellable batches.
-    - Excludes soft-deleted products, soft-deleted categories, and inactive categories/products even when sellable batches exist.
+    - Excludes soft-deleted products, soft-deleted categories, and inactive categories and products even when sellable batches exist.
   - `GET /api/v1/admin/products`, `GET /api/v1/admin/products/:id`, `POST /api/v1/products`, `PATCH /api/v1/products/:id`:
     - Verify `availableQuantity` matches live sellable sum (`0` on `POST`, live sum on `PATCH` and admin reads, including `isActive = false` products).
-- **Query plan verification (`EXPLAIN (ANALYZE, BUFFERS)`)**:
-  - Run `EXPLAIN (ANALYZE, BUFFERS)` against seeded PostgreSQL data for both `GET /api/v1/products` (with filters + sorting + `LIMIT 20`) and `GET /api/v1/products/:slug`, confirming `batches_sellable_stock_idx` usage and zero sequential scan / full-catalog `HashAggregate`.
-- **Verification commands**:
+- **Query plan verification (`EXPLAIN (ANALYZE, BUFFERS)`).**
+  - Run `EXPLAIN (ANALYZE, BUFFERS)` against seeded PostgreSQL data for both `GET /api/v1/products` (with filters + sorting + `LIMIT 20`) and `GET /api/v1/products/:slug`, confirming `batches_sellable_stock_idx` use and zero sequential scan or full-catalog `HashAggregate`.
+- **Verification commands.**
   - Run `bun run types:sync`, `bun run check`, `bun run test`, and `bun run test:e2e`.
 
-## Risks & Rollback
+## Risks and rollback
 
 - **Storefront & Backoffice downstream expectations (`#46`, `#47`, `#34`)**:
   - `#46` (`SF-01`/`SF-02`) receives `availableQuantity` via `ProductDto`, while rescue-deal fields (`isRescueDeal`, `hoursRemaining`, flash-sale pricing) still depend on `#34`. If `#46` later requires server-side `inStockOnly` filtering, it must be added in a separate ticket updating `ListProductsQueryDto` and `count(*)`.

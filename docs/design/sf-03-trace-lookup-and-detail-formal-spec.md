@@ -7,15 +7,15 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# SF-03 Storefront QR Traceability Lookup & Detail Formal Specification
+# SF-03 Storefront QR traceability lookup & detail formal specification
 
-## Overview & Context
+## Overview & context
 
 This specification defines the end-to-end live integration and layout alignment for the Storefront QR traceability pages (`/trace` and `/trace/[batchCode]`), replacing hardcoded `SHOWCASE_TRACE_RECORDS` and the legacy flat `BatchTraceRecord` mock contract in `apps/storefront` with real PostgreSQL/Redis-backed data from `apps/api`.
 
 Architectural foundations follow ADR-0024 (`docs/adr/0024-public-qr-traceability-cache-and-projection-boundary.md`), `docs/design/qr-traceability-formal-spec.md`, `docs/standards/api-design-and-error-handling.md`, and `docs/standards/ui-and-frontend.md`.
 
-### Current Gaps
+### Current gaps
 
 1. **Missing public recent-batches endpoint**: `TraceController` (`apps/api/src/modules/farms/trace.controller.ts`) only exposes `GET /api/v1/trace/:batchCode`. `GET /api/v1/batches` (`BatchesController`) is staff-authenticated and exposes internal stock counts (`initialQuantity`, `availableQuantity`).
 2. **Mock data in Storefront**: `apps/storefront/app/(main)/trace/page.tsx` and `apps/storefront/app/(main)/trace/[batchCode]/page.tsx` call `getShowcaseTraceList()` and `getShowcaseTraceByCode()` from `apps/storefront/src/services/trace.service.ts` (`SHOWCASE_TRACE_RECORDS`).
@@ -30,7 +30,7 @@ Architectural foundations follow ADR-0024 (`docs/adr/0024-public-qr-traceability
 - Align `/trace` (`TraceLookupContent` + `TraceLookupView`) with the flat, divider-driven mockup layout, real product thumbnails (`filterApprovedProductImages` + `<Sprout />` fallback), and inline Server Action lookup (`#trace-not-found` on miss, preview card on hit).
 - Update `/trace/[batchCode]` (`TraceView`) to consume `TraceRecordDto` directly, including nullable `soilTestResult`, `waterTestResult`, `certificationUrl`, and `correctsLog`/`correctedBy` timeline linkage.
 
-### Non-Goals
+### Non-goals
 
 - Changing `GET /api/v1/trace/:batchCode` projection shape or ADR-0024 invalidation semantics.
 - Adding pagination or infinite scroll to the `/trace` recent harvests grid (capped at 4 items on `/trace`, API max 12).
@@ -38,7 +38,7 @@ Architectural foundations follow ADR-0024 (`docs/adr/0024-public-qr-traceability
 
 ---
 
-## Architecture & Data Flow
+## Architecture & data flow
 
 ```mermaid
 sequenceDiagram
@@ -76,7 +76,7 @@ sequenceDiagram
 
 ---
 
-## API Contract (`apps/api`)
+## API contract (`apps/api`)
 
 ### `GET /api/v1/trace`
 
@@ -101,7 +101,7 @@ sequenceDiagram
 
 ---
 
-## Storefront Behavior & UI Parity (`apps/storefront`)
+## Storefront behavior & UI parity (`apps/storefront`)
 
 1. **Hero Section (`/trace`)**:
    - Flat 12-column grid (`border-b border-border-subtle pb-8 lg:grid-cols-12 lg:gap-8`) without outer `<Card>` wrapper.
@@ -116,11 +116,11 @@ sequenceDiagram
    - Each card uses `bg-surface-warm rounded-lg overflow-hidden flex flex-col h-full` with `h-40` cover image (or `<Sprout />` fallback), `batchCode`, `product.name (product.unit)`, `Thu hoạch <date> · <plot.plotCode>`, and `"Xem nhật ký"` `<Link>` to `/trace/[batchCode]`.
 3. **Trace Detail (`/trace/[batchCode]`)**:
    - Server Component fetches `GET /api/v1/trace/{batchCode}` via `trace.service.ts`.
-   - `TraceView` renders `TraceRecordDto` fields directly, gracefully handling `null` `soilTestResult`, `waterTestResult`, and `certificationUrl`, plus `correctsLog` / `correctedBy` references.
+   - `TraceView` renders `TraceRecordDto` fields directly, handling `null` `soilTestResult`, `waterTestResult`, and `certificationUrl`, plus `correctsLog` / `correctedBy` references.
 
 ---
 
-## Verification Plan
+## Verification plan
 
 - **API Unit & E2E**: `TraceService` + `TraceCacheService` unit specs for `listRecentBatches`, plus E2E verification for `GET /api/v1/trace` and `GET /api/v1/trace/:batchCode`.
 - **Type Sync & Checks**: `bun run types:sync`, `bun run check`, `bun run test`.
