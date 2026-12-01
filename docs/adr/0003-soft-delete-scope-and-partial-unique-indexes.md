@@ -4,7 +4,7 @@ date: 2026-11-13
 deciders: ngxccc
 ---
 
-# 3. Soft-Delete Scope and Partial Unique Indexes
+# 3. Soft-delete scope and partial unique indexes
 
 ## Context
 
@@ -17,20 +17,20 @@ Some domain records must survive deletion because orders, subscriptions, or audi
 
 - Exactly five tables carry `deleted_at`: `users`, `plots`, `categories`, `products`, and `subscription_plans`.
 - Each of those tables gets a partial unique index scoped with `WHERE deleted_at IS NULL`.
-- The other thirteen tables must not add `deleted_at`; use hard delete or a domain status instead. _(Subsequent non-soft-deletable tables such as `staff_audit_logs` in ADR-0019 follow the same rule.)_
+- The other thirteen tables must not add `deleted_at`; use hard delete or a domain status instead. Subsequent non-soft-deletable tables, such as `staff_audit_logs` in ADR-0019, follow the same rule.
 
-## Positive Consequences
+## Positive consequences
 
 - History for the tables that need it is preserved without a tombstone table.
 - Names, slugs, and emails become reusable after deletion.
 - Queries for every other table stay simple.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
 - Every query and relation touching the five tables must filter `deleted_at IS NULL`; a missed filter leaks deleted rows.
 - The list is closed by decision, so a new soft-deletable table needs an ADR update.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **Selective soft delete over universal soft delete**: five tables absorb the filtering cost instead of eighteen.
 - **Partial unique index over application-only uniqueness**: the database enforces the rule even under concurrent writes.

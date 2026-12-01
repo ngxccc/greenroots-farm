@@ -4,7 +4,7 @@ date: 2026-11-28
 deciders: ngxccc
 ---
 
-# 51. Backoffice HttpOnly Refresh Cookie and Staff Password-Reset Origin Routing
+# 51. Backoffice httpOnly refresh cookie and staff password-reset origin routing
 
 ## Context
 
@@ -36,20 +36,20 @@ deciders: ngxccc
 - **Eliminate all Backoffice demo role bypasses**:
   - Remove `DEMO_USERS`, `loginDemoRole`, and `import.meta.env.DEV` role-switching UI from `apps/backoffice` unconditionally.
 
-## Positive Consequences
+## Positive consequences
 
 - Protects 7-day staff refresh tokens from XSS via `httpOnly` cookies without introducing a Backoffice BFF service.
 - Preserves Storefront BFF (`ADR-0036`) and `/auth/customer/*` multi-platform JSON transport untouched.
 - Enables single-round-trip session rehydration on Backoffice page reloads and fixes staff password-recovery email links end-to-end.
 
-## Negative Consequences / Risks
+## Negative consequences and risks
 
 - `/api/v1/auth/staff/*` becomes web-cookie-only; a future native mobile app for staff will require adding a separate JSON-transport endpoint or header negotiation.
-- Assumes Backoffice and API are deployed same-site (e.g., `admin.greenroots.vn` and `api.greenroots.vn`); cross-site deployments would require `SameSite=None; Secure` and explicit CSRF tokens.
+- Assumes Backoffice and API are deployed same-site (such as `admin.greenroots.vn` and `api.greenroots.vn`); cross-site deployments would require `SameSite=None; Secure` and explicit CSRF tokens.
 - Breaking OpenAPI change on `/auth/staff/login` and `/auth/staff/refresh` requires updating `apps/api/test/integration/{auth,staff,throttling}.spec.ts` and running `bun run types:sync`.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
-- **NestJS `httpOnly` Cookie for `/auth/staff/*` over `localStorage` / `sessionStorage` Refresh Token**: Adds `cookie-parser` and Origin validation in `apps/api` and binds `/auth/staff/*` to browser cookies, but eliminates XSS token exfiltration in an internal console with no BFF.
-- **Returning `{ accessToken, user }` from `staff/refresh` over Calling `GET /users/me` Separately**: Couples `staff/refresh` response to `UserInfoDto`, but eliminates a cold-reload waterfall before TanStack Router `beforeLoad` guards can resolve role routing.
-- **Role-Based Origin Selection in `forgotPassword` over Splitting `/auth/staff/forgot-password`**: Avoids an extra public endpoint and OpenAPI churn while keeping anti-enumeration intact.
+- **NestJS `httpOnly` cookie for `/auth/staff/*` over `localStorage` or `sessionStorage` refresh token.** This adds `cookie-parser` and Origin validation in `apps/api` and binds `/auth/staff/*` to browser cookies, but eliminates XSS token exfiltration in an internal console with no BFF.
+- **Returning `{ accessToken, user }` from `staff/refresh` over calling `GET /users/me` separately.** This couples `staff/refresh` response to `UserInfoDto`, but eliminates a cold-reload waterfall before TanStack Router `beforeLoad` guards can resolve role routing.
+- **Role-based origin selection in `forgotPassword` over splitting `/auth/staff/forgot-password`.** This avoids an extra public endpoint and OpenAPI churn while keeping anti-enumeration intact.

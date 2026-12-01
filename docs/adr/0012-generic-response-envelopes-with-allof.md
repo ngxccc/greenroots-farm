@@ -4,7 +4,7 @@ date: 2026-11-16
 deciders: ngxccc
 ---
 
-# 12. Generic Response Envelopes via Plain Classes and OpenAPI `allOf`
+# 12. Generic response envelopes via plain classes and OpenAPI `allOf`
 
 ## Context
 
@@ -21,18 +21,18 @@ The API needs one response envelope for single and paginated payloads. A dynamic
 - Forbid higher-order dynamic Zod factories that generate envelope subclasses per model.
 - Serialize outbound envelopes directly without a redundant Zod parse on the response path.
 
-## Positive Consequences
+## Positive consequences
 
 - `ApiResponseDto` appears once in `components/schemas` and is reused by `$ref`.
 - Generated client types are stable and readable.
 - Response handling avoids a second validation pass.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
 - Outbound data is not runtime-validated against a schema; correctness relies on controller types and integration tests.
 - Envelope changes require decorator edits rather than a schema-only change.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **Plain classes over Zod envelopes**: stable OpenAPI names and zero response overhead win over uniform Zod usage.
 - **`allOf` composition over duplicated envelope schemas**: one definition wins over per-endpoint self-containment.

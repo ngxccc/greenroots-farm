@@ -4,7 +4,7 @@ date: 2026-11-15
 deciders: ngxccc
 ---
 
-# 7. Offline OpenAPI Generation and Type Synchronization
+# 7. Offline OpenAPI generation and type synchronization
 
 ## Context
 
@@ -22,19 +22,19 @@ The storefront and backoffice must consume API contracts without booting Postgre
 - Keep generation fully offline: no live database or Redis connection.
 - Render the document at `/api/docs` with `@scalar/nestjs-api-reference` and serve it at `/openapi.json`. The document version comes from `apps/api/package.json`; no duplicate version constant exists.
 
-## Positive Consequences
+## Positive consequences
 
 - Client and test types are regenerated from one source, so contract drift is a build-time failure.
 - CI type checks need no database, Redis, or listening port.
 - API docs and generated types always describe the same document.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
 - The headless app context still constructs every module, so a module that connects eagerly at bootstrap will break generation.
 - Contributors must regenerate and commit contracts after changing a DTO.
 - Adding a new consumer means adding a destination path to the script.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **Headless context over an HTTP scraper**: no port collisions and no network dependency, at the cost of bootstrapping the whole module graph.
 - **Generated types over hand-written client models**: drift detection wins over total control of client shapes.

@@ -4,7 +4,7 @@ date: 2026-11-19
 deciders: ngxccc
 ---
 
-# 19. Staff RBAC, Last-Super-Admin Invariant, and Admin Audit
+# 19. Staff RBAC, last-super-admin invariant, and admin audit
 
 ## Context
 
@@ -21,7 +21,7 @@ UC-05 covers the staff lifecycle: invite or create an account, assign a role, ed
 
 - Split staff authority into two roles:
   - `admin` may read the staff directory (`GET /api/v1/admin/users`) and edit `fullName` and `phone` (`PATCH /api/v1/admin/users/:id`).
-  - `super_admin` may additionally create staff accounts (`POST /api/v1/admin/users`), change `role` and `status` (`PATCH /api/v1/admin/users/:id`), and trigger credential resets (`POST /api/v1/admin/users/:id/reset-credentials`).
+  - `super_admin` may also create staff accounts (`POST /api/v1/admin/users`), change `role` and `status` (`PATCH /api/v1/admin/users/:id`), and trigger credential resets (`POST /api/v1/admin/users/:id/reset-credentials`).
 - Enforce a strict staff-only boundary on `/api/v1/admin/users`:
   - `GET /api/v1/admin/users` scopes results strictly to `{farm_staff, sales, admin, super_admin}` and rejects `customer`/`guest` role filters with `422 STAFF_ROLE_INVALID`.
   - `POST` and `PATCH` reject `customer`/`guest` role assignments with `422 STAFF_ROLE_INVALID`.
@@ -35,24 +35,24 @@ UC-05 covers the staff lifecycle: invite or create an account, assign a role, ed
 - Add `staff_audit_logs` with `id`, `actorId` (`ON DELETE RESTRICT`), `targetUserId` (`ON DELETE RESTRICT`), `action` (`staff_audit_action` enum), `before` JSONB, `after` JSONB (`StaffAuditSnapshot` in `@greenroots/shared`, excluding credentials/tokens), and `createdAt`. A forward-only trigger (`trg_immutable_staff_audit_logs`) rejects `UPDATE` and `DELETE`, following the `farming_logs` precedent. Every effective create, profile edit, role change, status change, combined update (`staff.update`), and credential reset writes exactly one row in the mutation transaction; no-op `PATCH` payloads skip both row update and audit noise.
 - Keep per-permission granularity and audit-log read endpoints out of scope for #77.
 
-## Positive Consequences
+## Positive consequences
 
 - `INV-STAFF-1` makes locking the farm out of administration impossible through the API.
 - Every privilege, profile, status, and credential change is tamper-evidently attributable after the fact.
 - Suspension, deactivation, credential reset, and role demotion invalidate refresh sessions atomically and expire active JWTs within one Redis guard check (or at most 15 minutes during a Redis outage).
 - Invited staff never receive a reusable plaintext credential and land directly on Backoffice.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
 - Locking active `super_admin` rows serializes concurrent role/status mutations on super admins.
 - `staff_audit_logs` grows without bound until a retention/archival policy is introduced.
 - A fail-open Redis outage extends the residual access-token window up to 15 minutes for suspended or demoted staff.
 - Revoking sessions on any role change forces re-login even on promotions.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
 - **Reuse of reset tokens over a `must_change_password` column**: one credential flow wins over a second schema flag and forced-change login gate.
 - **Revoke sessions on role change over status-only revocation**: closing the 15-minute stale-JWT privilege escalation window after demotion wins over keeping promoted users logged in.
 - **Strict staff-only boundary over customer promotion**: upholding the Non-goal of not managing customers via admin routes and preventing customer PII exposure wins over one-click promotion of existing customer accounts.
 - **Single `staff.update` row per multi-field `PATCH` over multiple rows**: keeping 1:1 operation-to-audit-row parity and clean `before`/`after` snapshots wins over splitting a single HTTP mutation into synthetic sub-events.
-- **Best-effort invite enqueue after commit over post-commit HTTP 500**: preventing unretryable `500` -> `409` UX loops during transient queue blips wins over synchronous delivery confirmation.
+- **Best-effort invite enqueue after commit over post-commit HTTP 500**: preventing unretryable `500` followed by `409` UX loops during transient queue blips wins over synchronous delivery confirmation.

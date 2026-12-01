@@ -4,7 +4,7 @@ date: 2026-11-13
 deciders: ngxccc
 ---
 
-# 2. PostgreSQL Native Enums Sourced from Shared Contracts
+# 2. PostgreSQL native enums sourced from shared contracts
 
 ## Context
 
@@ -20,17 +20,17 @@ Status values such as `order_status`, `payment_method`, and `delivery_day` are c
 - Application code and schemas must not redeclare enum values.
 - Adding a status value requires a forward-only migration, never an ad-hoc string.
 
-## Positive Consequences
+## Positive consequences
 
 - Invalid statuses are rejected by PostgreSQL even outside the API process.
-- TypeScript and the database share one list of values, so drift is immediately visible.
+- TypeScript and the database share one list of values, so drift is visible at compile time or migration time.
 - Storage is compact.
 
-## Negative Consequences / Risks
+## Negative consequences / risks
 
 - Adding an enum value is a migration, not a config change.
 - Removing or reordering values requires a replacement type and a table rewrite.
 
-## Explicit Tradeoffs
+## Explicit tradeoffs
 
-- **Native enums over text plus CHECK**: stronger guarantees win over painless value additions. The shared package already centralizes the values, so additions are rare and reviewed.
+- **Native enums over text plus CHECK**: stronger guarantees win over simpler value additions. The shared package already centralizes the values, so additions are rare and reviewed.
