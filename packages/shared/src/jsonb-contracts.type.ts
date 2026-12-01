@@ -5,10 +5,6 @@ import type { UserRole, UserStatus } from "./domain.enums";
  * Matching Database_Schema.dbml and Database_ERD_and_Data_Dictionary.md
  */
 
-// ==========================================
-// 1. FARM & OPERATIONAL SETTINGS (farms JSONB)
-// ==========================================
-
 export interface FarmHotlines {
   primary: string;
   support?: string;
@@ -44,10 +40,6 @@ export interface FarmFlashSaleConfig {
   discountPercent: number;
 }
 
-// ==========================================
-// 2. SOIL & WATER TEST RESULTS (plots JSONB)
-// ==========================================
-
 export interface HeavyMetalsTest {
   lead_ppm: number;
   cadmium_ppm: number;
@@ -74,10 +66,6 @@ export interface WaterTestResult {
   certificate_url?: string;
 }
 
-// ==========================================
-// 3. MEDIA ARRAYS & PAYLOADS
-// ==========================================
-
 /** Cloudinary image/video URLs for cultivation logs (max 3 items) */
 export type FarmingLogMediaUrls = string[];
 
@@ -92,10 +80,6 @@ export type ComplaintProofImageUrls = string[];
 
 /** Raw webhook payload snapshot from PayOS payment gateway */
 export type PaymentRawPayload = Record<string, unknown>;
-
-// ==========================================
-// 4. STAFF AUDIT SNAPSHOTS (staff_audit_logs JSONB)
-// ==========================================
 
 /**
  * Redacted before/after projection recorded in `staff_audit_logs`.
