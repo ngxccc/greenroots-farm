@@ -4,7 +4,7 @@ How engineering skills consume this repository's domain documentation.
 
 ## Read Before Exploring
 
-1. `GLOSSARY-MAP.md` at the repo root — the entry point for every context glossary and ADR directory.
+1. `GLOSSARY-MAP.md` at the repo root, the entry point for every context glossary and ADR directory.
 2. The `GLOSSARY.md` of every context you touch.
 3. The ADRs that touch the area: `docs/adr/` and `<context>/docs/adr/`.
 
@@ -33,7 +33,7 @@ Name a domain concept exactly as its glossary defines it, in issue titles, propo
 
 When output contradicts an ADR, say so instead of overriding silently:
 
-> _Contradicts ADR-0004 (integer VND storage) — worth reopening because…_
+> _Contradicts ADR-0004 (integer VND storage). Worth reopening because..._
 
 ## Invariants
 
@@ -41,5 +41,5 @@ Invariants are module-scoped: `AuthDomainInvariants: INV-1..4`, `OrdersDomainInv
 
 Keep the two sites in sync:
 
-1. **Spec** — `docs/design/<feature>-workflow.md` enumerates every `INV-N`.
-2. **Tests** — the matching `it()` carries a `// Invariant: INV-N` comment above it (not in the title; see `testing-and-fixtures.md`).
+1. **Spec.** `docs/design/<feature>-workflow.md` enumerates every `INV-N`.
+2. **Tests.** The matching `it()` carries a `// Invariant: INV-N` comment above it (not in the title; see `testing-and-fixtures.md`).

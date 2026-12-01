@@ -26,7 +26,7 @@ FOR UPDATE;
 
 ## 3. Redlock
 
-- Keys: `lock:<domain>:<resourceId>` — `lock:checkout:<userId>`, `lock:flash_sale:<batchId>`, `lock:payment_callback:<providerTransactionId>`.
+- Keys use `lock:<domain>:<resourceId>`, for example `lock:checkout:<userId>`, `lock:flash_sale:<batchId>`, or `lock:payment_callback:<providerTransactionId>`.
 - `TTL = max expected execution time + 500ms clock-drift buffer`.
 - Always release in `finally`, and only when the stored token matches the current holder.
 - Acquisition timeout is shorter than the request timeout; fail fast with `409`.

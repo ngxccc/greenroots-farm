@@ -77,10 +77,10 @@ gh issue list --state open --label needs-split --limit 100 \
 
 Pick the next split by the first rule that applies:
 
-1. **The bundle in front of you** — about to implement a `needs-split` issue: split that one, while its context is loaded.
-2. **The open milestone** — the lowest-numbered `needs-split` issue in the epic whose milestone is open.
-3. **The batch order** — the checklist in the tracking issue.
-4. **Nothing applies** — leave the register alone.
+1. **The bundle in front of you.** When about to implement a `needs-split` issue, split that one while its context is loaded.
+2. **The open milestone.** Pick the lowest-numbered `needs-split` issue in the epic whose milestone is open.
+3. **The batch order.** Follow the checklist in the tracking issue.
+4. **Nothing applies.** Leave the register alone.
 
 ## Epics
 
