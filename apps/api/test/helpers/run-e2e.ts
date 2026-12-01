@@ -188,11 +188,18 @@ export function discoverE2eTestFiles(
 
   walk(testRoot);
 
+  const normalizedFilters = filters.map((f) =>
+    f
+      .replace(/\\/g, "/")
+      .replace(/^\.\//, "")
+      .replace(/^apps\/api\//, ""),
+  );
+
   const filtered =
-    filters.length === 0
+    normalizedFilters.length === 0
       ? collected
       : collected.filter((item) =>
-          filters.some((f) => item.relPath.includes(f)),
+          normalizedFilters.some((f) => item.relPath.includes(f)),
         );
 
   // Schedule heaviest files (e.g. auth.spec.ts) first so workers finish evenly without a long tail.
@@ -333,13 +340,37 @@ async function prewarmInfrastructure(
   await flushRedisWorkerDbs(baseRedisUrl, workerCount);
 }
 
+/**
+ * Formats an actionable error message when no E2E test files match the provided filters,
+ * including examples for running a single spec file from the repo root.
+ *
+ * @param filters Positional filter strings supplied on the CLI.
+ * @returns Human-readable diagnostic message for stderr.
+ */
+export function formatNoE2eMatchMessage(filters: readonly string[]): string {
+  const filterNote =
+    filters.length > 0
+      ? `Filters: ${filters.join(", ")}.`
+      : "No spec/test files were found under apps/api/test/.";
+
+  return [
+    "No E2E test files matched.",
+    filterNote,
+    "",
+    "Run a single E2E test file with:",
+    "  bun run test:e2e idempotency.spec.ts",
+    "  bun run test:e2e test/integration/idempotency.spec.ts",
+    '  bun run test:e2e idempotency.spec.ts --test-name-pattern "Decorator Opt-In"',
+  ].join("\n");
+}
+
 async function main(): Promise<void> {
   const startedAt = performance.now();
   const parsed = parseE2eCliArgs(process.argv.slice(2));
   const files = discoverE2eTestFiles(DEFAULT_TEST_ROOT, parsed.filters);
 
   if (files.length === 0) {
-    console.error("No E2E test files matched.");
+    console.error(formatNoE2eMatchMessage(parsed.filters));
     process.exit(1);
   }
 

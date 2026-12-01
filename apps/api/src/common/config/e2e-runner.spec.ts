@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   DEFAULT_E2E_CONCURRENCY,
   discoverE2eTestFiles,
+  formatNoE2eMatchMessage,
   parseE2eCliArgs,
   resolveE2eConcurrency,
   runE2ePool,
@@ -81,6 +82,12 @@ describe("TestWorkerRunner", () => {
         expect(files).toHaveLength(2);
         expect(files[0]).toContain("auth.spec.ts");
         expect(files[1]).toContain("openapi.spec.ts");
+
+        const prefixed = discoverE2eTestFiles(tmpRoot, [
+          "apps/api/integration/auth.spec.ts",
+        ]);
+        expect(prefixed).toHaveLength(1);
+        expect(prefixed[0]).toContain("auth.spec.ts");
       } finally {
         fs.rmSync(tmpRoot, { recursive: true, force: true });
       }
@@ -111,6 +118,26 @@ describe("TestWorkerRunner", () => {
       expect(
         results.filter((r) => r.exitCode !== 0).map((r) => r.filePath),
       ).toEqual(["c.spec.ts"]);
+    });
+  });
+
+  describe("formatNoE2eMatchMessage", () => {
+    it("includes supplied filters and single-test usage examples when filters miss", () => {
+      const msg = formatNoE2eMatchMessage([
+        "apps/api/test/integration/idempotency.spec.ts",
+      ]);
+      expect(msg).toContain("No E2E test files matched.");
+      expect(msg).toContain("apps/api/test/integration/idempotency.spec.ts");
+      expect(msg).toContain("bun run test:e2e idempotency.spec.ts");
+      expect(msg).toContain("test/integration/idempotency.spec.ts");
+    });
+
+    it("reports empty test root when no filters were provided", () => {
+      const msg = formatNoE2eMatchMessage([]);
+      expect(msg).toContain("No E2E test files matched.");
+      expect(msg).toContain(
+        "No spec/test files were found under apps/api/test/.",
+      );
     });
   });
 });
