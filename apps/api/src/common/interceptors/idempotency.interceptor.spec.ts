@@ -9,6 +9,7 @@ import type { Request, Response } from "express";
 import { Reflector } from "@nestjs/core";
 import { IdempotencyInterceptor } from "./idempotency.interceptor";
 import type { IdempotencyService } from "@/common/services/idempotency.service";
+import type { IdempotentOptions } from "@/common/decorators/idempotent.decorator";
 
 interface MockResponse extends Response {
   statusCode: number;
@@ -57,6 +58,12 @@ function createMockContext(
   return { context, request, response };
 }
 
+function createMockReflector(options?: IdempotentOptions): Reflector {
+  return {
+    getAllAndOverride: () => options,
+  } as unknown as Reflector;
+}
+
 describe("IdempotencyInterceptor", () => {
   let completedKeys: string[];
   let releasedKeys: string[];
@@ -100,7 +107,10 @@ describe("IdempotencyInterceptor", () => {
     const validKey = "019318b7-657d-7848-8df0-e374528148b1";
 
     it("executes handler and records completion when request is new and Idempotency-Key header is present", async () => {
-      const interceptor = new IdempotencyInterceptor(mockService);
+      const interceptor = new IdempotencyInterceptor(
+        mockService,
+        createMockReflector({}),
+      );
       const { context } = createMockContext({
         "idempotency-key": validKey,
       });
@@ -132,7 +142,10 @@ describe("IdempotencyInterceptor", () => {
     });
 
     it("scopes idempotency keys by authenticated userId and concrete request path when Idempotency-Key header is present", async () => {
-      const interceptor = new IdempotencyInterceptor(mockService);
+      const interceptor = new IdempotencyInterceptor(
+        mockService,
+        createMockReflector({}),
+      );
       const { context: ctx1 } = createMockContext(
         { "idempotency-key": validKey },
         {},
@@ -179,7 +192,10 @@ describe("IdempotencyInterceptor", () => {
         release: () => Promise.resolve(),
       } as unknown as IdempotencyService;
 
-      const interceptor = new IdempotencyInterceptor(cachedService);
+      const interceptor = new IdempotencyInterceptor(
+        cachedService,
+        createMockReflector({}),
+      );
       const { context, response } = createMockContext({
         "idempotency-key": validKey,
       });
@@ -203,7 +219,10 @@ describe("IdempotencyInterceptor", () => {
 
     // Invariant: INV-IDEMP-5
     it("releases key when downstream handler throws an error and Idempotency-Key header is present", () => {
-      const interceptor = new IdempotencyInterceptor(mockService);
+      const interceptor = new IdempotencyInterceptor(
+        mockService,
+        createMockReflector({}),
+      );
       const { context } = createMockContext({ "idempotency-key": validKey });
 
       const callHandler: CallHandler = {
@@ -239,7 +258,10 @@ describe("IdempotencyInterceptor", () => {
     });
 
     it("passes through to next handler when Idempotency-Key header is missing and route does not require idempotency", async () => {
-      const interceptor = new IdempotencyInterceptor(mockService);
+      const interceptor = new IdempotencyInterceptor(
+        mockService,
+        createMockReflector({ required: false }),
+      );
       const { context } = createMockContext({});
 
       let handlerCalled = false;
@@ -256,6 +278,33 @@ describe("IdempotencyInterceptor", () => {
 
       expect(handlerCalled).toBe(true);
       expect(result).toEqual({ success: true, passthrough: true });
+    });
+
+    it("bypasses idempotency when route lacks Idempotent metadata even with Idempotency-Key header", async () => {
+      const interceptor = new IdempotencyInterceptor(
+        mockService,
+        createMockReflector(undefined),
+      );
+      const { context } = createMockContext({
+        "idempotency-key": validKey,
+      });
+
+      let handlerCalls = 0;
+      const callHandler: CallHandler = {
+        handle: () => {
+          handlerCalls++;
+          return of({ success: true, bypassed: true });
+        },
+      };
+
+      const result = await firstValueFrom(
+        interceptor.intercept(context, callHandler),
+      );
+
+      expect(handlerCalls).toBe(1);
+      expect(acquiredScopes).toEqual([]);
+      expect(completedKeys).toEqual([]);
+      expect(result).toEqual({ success: true, bypassed: true });
     });
   });
 });

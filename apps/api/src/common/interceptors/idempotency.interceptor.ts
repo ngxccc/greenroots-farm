@@ -45,12 +45,14 @@ export class IdempotencyInterceptor implements NestInterceptor {
       [context.getHandler(), context.getClass()],
     );
 
+    if (!options) return next.handle();
+
     const rawKey =
       request.headers["idempotency-key"] ?? request.headers["Idempotency-Key"];
     const key = Array.isArray(rawKey) ? rawKey[0] : rawKey;
 
     if (!key) {
-      if (options?.required) {
+      if (options.required) {
         throw new BadRequestException({
           code: API_ERROR_CODES.VALIDATION_FAILED,
           detail: MESSAGES.IDEMPOTENCY.KEY_REQUIRED,
@@ -75,7 +77,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
                 key,
                 response.statusCode,
                 body,
-                options?.ttlSeconds,
+                options.ttlSeconds,
                 request.body,
                 scope,
               );
