@@ -128,9 +128,7 @@ async function getYamlFiles(dir: string): Promise<string[]> {
         files.push(fullPath);
       }
     }
-  } catch {
-    // Ignore missing directories
-  }
+  } catch {}
   return files;
 }
 
