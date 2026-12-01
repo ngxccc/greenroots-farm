@@ -94,7 +94,6 @@ export function CatalogView({
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 lg:px-6">
-      {/* Page Heading */}
       <div className="flex flex-col gap-3 border-b border-border-subtle pb-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div className="flex flex-col gap-1">
@@ -108,7 +107,6 @@ export function CatalogView({
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            {/* Mobile Filter Sheet Trigger */}
             <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
               <SheetTrigger
                 render={
@@ -144,7 +142,6 @@ export function CatalogView({
               </SheetContent>
             </Sheet>
 
-            {/* Sort Select */}
             <Select
               value={filters.sort}
               onValueChange={(value) => {
@@ -171,9 +168,7 @@ export function CatalogView({
         </div>
       </div>
 
-      {/* 2-Column Catalog Layout */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Desktop Sidebar */}
         <aside
           aria-label="Bộ lọc sản phẩm"
           className="hidden border-r border-border-subtle pr-5 lg:col-span-3 lg:block"
@@ -186,7 +181,6 @@ export function CatalogView({
           />
         </aside>
 
-        {/* Product Grid Area */}
         <div className="flex flex-col gap-6 lg:col-span-9">
           {errorMessage ? (
             <Alert variant="destructive">
@@ -239,7 +233,6 @@ export function CatalogView({
             </section>
           )}
 
-          {/* URL-Driven Pagination */}
           {meta.totalPages > 1 ? (
             <nav
               aria-label="Phân trang sản phẩm"

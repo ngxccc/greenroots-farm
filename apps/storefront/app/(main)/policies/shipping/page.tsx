@@ -40,7 +40,6 @@ export default function ShippingPolicyPage() {
               </p>
             </div>
 
-            {/* Fee Summary (Flat tinted tiles, no borders) */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1 rounded-lg">
                 <span className="text-xs font-semibold">Gói rau định kỳ</span>
@@ -77,7 +76,6 @@ export default function ShippingPolicyPage() {
               </div>
             </div>
 
-            {/* MOV & Radius Hairline Note */}
             <div className="flex items-start gap-2.5 border-y border-border-subtle py-3.5 text-xs text-gray-600 sm:text-sm">
               <div className="flex flex-col gap-0.5">
                 <span className="font-semibold text-gray-800">
@@ -96,7 +94,6 @@ export default function ShippingPolicyPage() {
               </div>
             </div>
 
-            {/* Delivery Slots (Flat hairline rows) */}
             <div className="flex flex-col gap-3">
               <h2 className="text-base font-bold text-gray-900 sm:text-lg">
                 Khung giờ giao hàng trong ngày

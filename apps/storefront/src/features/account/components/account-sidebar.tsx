@@ -174,7 +174,6 @@ export function AccountSidebarView({
 
   return (
     <aside className="lg:col-span-3">
-      {/* Compact mobile trigger bar collapsing sidebar into a left Sheet drawer (< lg) */}
       <div className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-card px-3 py-2 shadow-xs lg:hidden">
         <Button
           type="button"
@@ -192,7 +191,6 @@ export function AccountSidebarView({
         </span>
       </div>
 
-      {/* Desktop flat rail (>= lg) */}
       <div className="hidden lg:flex lg:flex-col lg:border-r lg:border-border-subtle lg:pr-6">
         <SidebarNavBody
           user={user}
@@ -202,7 +200,6 @@ export function AccountSidebarView({
         />
       </div>
 
-      {/* Mobile slide-over Sheet drawer */}
       <Sheet open={mobileSheetOpen} onOpenChange={onMobileSheetOpenChange}>
         <SheetContent side="left" className="w-72 bg-surface-card p-0 sm:w-80">
           <SheetHeader className="border-b border-border-subtle px-4 py-3.5 text-left">

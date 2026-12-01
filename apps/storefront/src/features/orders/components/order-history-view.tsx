@@ -71,7 +71,6 @@ export function OrderHistoryView({
         </span>
       </div>
 
-      {/* Neutral 5-tab status filter bar (UI-1) */}
       <div
         role="group"
         aria-label="Lọc theo trạng thái đơn hàng"

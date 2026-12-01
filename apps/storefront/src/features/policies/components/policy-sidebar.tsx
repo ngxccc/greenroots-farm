@@ -72,7 +72,6 @@ export function PolicySidebarView({
       aria-label="Thông tin và chính sách"
       className="w-full lg:col-span-3"
     >
-      {/* Compact mobile trigger bar (< lg) */}
       <div className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-card px-3 py-2 shadow-xs lg:hidden">
         <Button
           type="button"
@@ -90,7 +89,6 @@ export function PolicySidebarView({
         </span>
       </div>
 
-      {/* Desktop flat rail (>= lg) */}
       <div className="hidden lg:flex lg:flex-col lg:gap-2 lg:border-r lg:border-border-subtle lg:pr-6">
         <span className="px-3 py-1.5 text-xs font-semibold text-gray-500">
           Thông tin & Chính sách
@@ -98,7 +96,6 @@ export function PolicySidebarView({
         <PolicyNavList currentPath={currentPath} />
       </div>
 
-      {/* Mobile slide-over Sheet drawer */}
       <Sheet open={mobileSheetOpen} onOpenChange={onMobileSheetOpenChange}>
         <SheetContent side="left" className="w-72 bg-surface-card p-0 sm:w-80">
           <SheetHeader className="border-b border-border-subtle px-4 py-3.5 text-left">

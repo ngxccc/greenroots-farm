@@ -114,7 +114,6 @@ export function OrderDetailView({
       <div className="flex flex-col gap-2 border-b border-border-subtle pb-5">
         <BackLink href="/account/orders" />
 
-        {/* Order Summary Header */}
         <section
           aria-label="Thông tin chung đơn hàng"
           className="flex flex-col justify-between gap-4 md:flex-row md:items-center"
@@ -178,7 +177,6 @@ export function OrderDetailView({
         onOrderUpdated={setOrder}
       />
 
-      {/* Status Timeline */}
       <section
         aria-label="Tiến trình trạng thái đơn hàng"
         className="flex flex-col gap-3 border-b border-border-subtle pb-6"
@@ -220,9 +218,7 @@ export function OrderDetailView({
         </div>
       </section>
 
-      {/* 2-Column Body */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        {/* Left: Line Items */}
         <section
           aria-label="Sản phẩm trong đơn"
           className="flex flex-col gap-4 lg:col-span-8"
@@ -268,7 +264,6 @@ export function OrderDetailView({
           </div>
         </section>
 
-        {/* Right: Receiver Snapshot + Payment Summary */}
         <aside className="flex flex-col divide-y divide-border-subtle lg:col-span-4 lg:border-l lg:border-border-subtle lg:pl-6">
           <section
             aria-label="Địa chỉ và người nhận"

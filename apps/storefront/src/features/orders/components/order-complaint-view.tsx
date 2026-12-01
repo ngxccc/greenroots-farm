@@ -382,7 +382,6 @@ export function OrderComplaintView({
         <BackLink href={`/orders/${order.id}`} />
       </div>
 
-      {/* 24h Deadline Banner */}
       <section
         aria-label="Thời hạn khiếu nại"
         className="flex flex-col justify-between gap-4 border-b border-border-subtle pb-4 sm:flex-row sm:items-center"
@@ -428,11 +427,9 @@ export function OrderComplaintView({
         ) : null}
       </section>
 
-      {/* Main 2-Column Layout */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-8">
           {complaint ? (
-            /* STATUS & RESOLUTION VIEW */
             <section
               aria-label="Trạng thái xử lý khiếu nại"
               className="flex flex-col gap-6"
@@ -460,7 +457,6 @@ export function OrderComplaintView({
                 </div>
               </div>
 
-              {/* 3-Step FSM Timeline */}
               <div className="flex flex-col divide-y divide-border-subtle border-b border-border-subtle">
                 {buildComplaintFsmSteps(complaint).map((step) => (
                   <div
@@ -512,7 +508,6 @@ export function OrderComplaintView({
                 ))}
               </div>
 
-              {/* Resolution Details */}
               {complaint.status === ComplaintStatus.APPROVED &&
               complaint.resolution ? (
                 <Alert variant="success">
@@ -558,7 +553,6 @@ export function OrderComplaintView({
                 </Alert>
               ) : null}
 
-              {/* Submitted Evidence Summary */}
               <div className="flex flex-col gap-3 rounded-lg bg-surface-warm p-4">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-xs font-semibold text-gray-500">
@@ -644,7 +638,6 @@ export function OrderComplaintView({
               </AlertDescription>
             </Alert>
           ) : (
-            /* COMPLAINT FORM */
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
               {formError ? (
                 <Alert variant="destructive" role="alert">
@@ -653,7 +646,6 @@ export function OrderComplaintView({
                 </Alert>
               ) : null}
 
-              {/* Category Selection */}
               <div className="flex flex-col gap-2.5">
                 <span className="text-sm font-bold text-gray-900">
                   Lý do khiếu nại
@@ -692,7 +684,6 @@ export function OrderComplaintView({
                 </RadioGroup>
               </div>
 
-              {/* Affected Order Items */}
               <div className="flex flex-col gap-2.5 border-t border-border-subtle pt-5">
                 <span className="text-sm font-bold text-gray-900">
                   Sản phẩm gặp sự cố
@@ -733,7 +724,6 @@ export function OrderComplaintView({
                 </div>
               </div>
 
-              {/* Reason Description */}
               <div className="flex flex-col gap-1.5 border-t border-border-subtle pt-5">
                 <div className="flex items-center justify-between gap-2">
                   <Label
@@ -759,7 +749,6 @@ export function OrderComplaintView({
                 />
               </div>
 
-              {/* 1-5 Proof Images */}
               <div className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -826,7 +815,6 @@ export function OrderComplaintView({
                 />
               </div>
 
-              {/* Optional 1 Video (<= 15s, <= 15MB) */}
               <div className="flex flex-col gap-2.5 border-t border-border-subtle pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-bold text-gray-900">
@@ -907,7 +895,6 @@ export function OrderComplaintView({
                 ) : null}
               </div>
 
-              {/* Submit */}
               <div className="flex flex-col justify-between gap-3 border-t border-border-subtle pt-5 sm:flex-row sm:items-center">
                 <span className="text-xs text-gray-500">
                   Mỗi đơn hàng chỉ được gửi tối đa 1 khiếu nại trong{" "}
@@ -926,7 +913,6 @@ export function OrderComplaintView({
           )}
         </div>
 
-        {/* Right Column: Order Summary & 24h Policy */}
         <aside className="flex flex-col divide-y divide-border-subtle lg:col-span-4 lg:border-l lg:border-border-subtle lg:pl-6">
           <section
             aria-label="Tóm tắt đơn hàng"

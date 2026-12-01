@@ -120,7 +120,6 @@ export function SubscriptionCheckoutView({
     [addresses, selectedAddressId],
   );
 
-  // Hydrate saved addresses once per authenticated customer session.
   useEffect(() => {
     if (!isCustomer || isAddressesHydrated) {
       return;
