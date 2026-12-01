@@ -9,9 +9,9 @@ version: "1.0.0"
 
 # Batch QR Label Generation Formal Specification
 
-## Overview & Context
+## Overview and context
 
-This specification defines the batch QR label payload endpoint (`GET /api/v1/batches/:id/qr-label`) and production public-origin validation introduced by #83 (split from #23; parent epic #9; Backoffice consumer #47 `BO-03`; deferred schema cleanup #102) in `apps/api/src/modules/inventory` and `apps/api/src/common/config`.
+This specification defines the batch QR label payload endpoint (`GET /api/v1/batches/:id/qr-label`) and production public-origin validation introduced by #83, split from #23 under epic #9 for Backoffice consumer #47 `BO-03` and deferred schema cleanup #102, in `apps/api/src/modules/inventory` and `apps/api/src/common/config`.
 
 Architectural commitments are recorded in ADR-0028; batch intake and `timestamptz` schema invariants follow ADR-0026; public QR traceability routes follow ADR-0024; DTO co-location, response envelopes, OpenAPI type sync, and RFC 9457 error handling follow ADR-0007, ADR-0011, ADR-0012, and ADR-0013.
 
@@ -25,7 +25,7 @@ Architectural commitments are recorded in ADR-0028; batch intake and `timestampt
 - Provide a self-contained, stock-independent `labelPayload` (`batchCode`, `productName`, `unit`, `harvestDate`, `expirationDate`, `qrValue`) via a single primary-key `batches INNER JOIN products` query, returning `404 BATCH_NOT_FOUND` for missing `:id` and allowing reprints across all `BatchStatus` values and soft-deleted products.
 - Regenerate and commit OpenAPI contracts via `bun run types:sync`.
 
-### Non-Goals
+### Non-goals
 
 - Server-side SVG, PNG, ESC/POS, ZPL, or PDF thermal label rendering, or printer hardware integration.
 - Public traceability JSON projection (`GET /api/v1/trace/:batchCode`, #21) or storefront `SF-03` UI rendering (#45).
@@ -60,9 +60,9 @@ Symbols and module layout:
 - `BatchesController` in `apps/api/src/modules/inventory/batches.controller.ts` adds `getQrLabel(@Param("id", new ZodValidationPipe(zUuidV7())) id: string)` decorated with `@Get(INVENTORY_ROUTES.BATCH_QR_LABEL)`, `@ApiAuth(UserRole.FARM_STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)`, `@Header("Cache-Control", "no-cache")`, `@ApiOperation`, `@ApiParam`, `@ApiOkResponseGeneric(BatchQrLabelDto)`, and `@ApiNotFoundResponseRfc9457()`.
 - `BatchesService` in `apps/api/src/modules/inventory/batches.service.ts` adds `getBatchQrLabel(id: string): Promise<BatchQrLabelProjection>` reading only `batches` (`id`, `batchCode`, `harvestDate`, `expirationDate`) joined to `products` (`name`, `unit`) without filtering `products.deletedAt`, and formatting `traceUrl` via `new URL(\`/trace/\${encodeURIComponent(row.batchCode)}\`, normalizeStorefrontOrigin(env.STOREFRONT_URL)).toString()`.
 
-## Operational Flow
+## Operational flow
 
-### 1. Boot-Time Origin Validation & On-Demand QR Label Projection
+### 1. Boot-time origin validation and on-demand QR label projection
 
 ```mermaid
 sequenceDiagram
@@ -104,56 +104,56 @@ sequenceDiagram
     end
 ```
 
-## API Contract
+## API contract
 
 ### Endpoints
 
-| Method & Path                      | Access                               | Rate Limit Tier             | Idempotency | Success                                 | RFC 9457 Errors                                                                                                                         |
+| Method and Path                    | Access                               | Rate Limit Tier             | Idempotency | Success                                 | RFC 9457 Errors                                                                                                                         |
 | :--------------------------------- | :----------------------------------- | :-------------------------- | :---------- | :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/v1/batches/:id/qr-label` | `farm_staff`, `admin`, `super_admin` | `default` (`100 req / 60s`) | Safe `GET`  | `200` `ApiResponseDto<BatchQrLabelDto>` | `400` (`VALIDATION_FAILED`), `401` (`UNAUTHORIZED`), `403` (`FORBIDDEN`), `404` (`BATCH_NOT_FOUND`), `429` (`TOO_MANY_REQUESTS`), `500` |
 
-### DTOs, Projections & Validation Rules
+### DTOs, projections, and validation rules
 
-1. **Path Parameter `:id`**:
+1. **Path parameter `:id`.**
    - Validated with `new ZodValidationPipe(zUuidV7())`; non-UUID or non-v7 strings return `400 VALIDATION_FAILED`.
-2. **`labelPayload` (`batchQrLabelPayloadSchema` inside `BatchQrLabelDto`)**:
-   - `batchCode`: `z.string()` — uppercase immutable server-generated batch identifier (`batches.batchCode`).
-   - `productName`: `z.string()` — SKU display name (`products.name`).
-   - `unit`: `z.string()` — selling/packaging unit (`products.unit`, e.g., `"500g"`, `"1kg"`).
-   - `harvestDate`: `z.iso.datetime()` — ISO-8601 UTC instant (`batches.harvestDate.toISOString()`).
-   - `expirationDate`: `z.iso.datetime()` — ISO-8601 UTC instant (`batches.expirationDate.toISOString()`).
-   - `qrValue`: `z.url()` — exact string encoded into the QR matrix by `BO-03`, strictly equal to top-level `traceUrl`.
-3. **`BatchQrLabelDto` (`batchQrLabelSchema`)**:
+2. **`labelPayload` (`batchQrLabelPayloadSchema` inside `BatchQrLabelDto`).**
+   - `batchCode`: `z.string()`, uppercase immutable server-generated batch identifier (`batches.batchCode`).
+   - `productName`: `z.string()`, SKU display name (`products.name`).
+   - `unit`: `z.string()`, selling or packaging unit (`products.unit`, e.g., `"500g"`, `"1kg"`).
+   - `harvestDate`: `z.iso.datetime()`, ISO-8601 UTC instant (`batches.harvestDate.toISOString()`).
+   - `expirationDate`: `z.iso.datetime()`, ISO-8601 UTC instant (`batches.expirationDate.toISOString()`).
+   - `qrValue`: `z.url()`, exact string encoded into the QR matrix by `BO-03`, equal to top-level `traceUrl`.
+3. **`BatchQrLabelDto` (`batchQrLabelSchema`).**
    - `batchCode`: `z.string()`.
-   - `traceUrl`: `z.url()` — `<normalizedStorefrontOrigin>/trace/<encodeURIComponent(batchCode)>`.
+   - `traceUrl`: `z.url()`, formatted as `<normalizedStorefrontOrigin>/trace/<encodeURIComponent(batchCode)>`.
    - `labelPayload`: `batchQrLabelPayloadSchema`.
-4. **URL & Environment Normalization (`env.config.ts`)**:
-   - `STOREFRONT_URL` must parse via `new URL(...)` with protocol `http:` or `https:`, `pathname === "/"`, `search === ""`, and `hash === ""` (preventing open-path/query injection or `//trace/...` double-slash joins).
+4. **URL and environment normalization (`env.config.ts`).**
+   - `STOREFRONT_URL` must parse via `new URL(...)` with protocol `http:` or `https:`, `pathname === "/"`, `search === ""`, and `hash === ""`, preventing open-path/query injection or `//trace/...` double-slash joins.
    - In `NODE_ENV === "production"`, `STOREFRONT_URL` must be explicitly present in `rawEnv` (not inherited from the dev default), must use `https:`, and its normalized `hostname` must not be `localhost`, `*.localhost`, `127.0.0.1`, `::1`, `[::1]`, or `0.0.0.0`.
-   - As an in-depth safeguard against runtime mutation of `env` in tests or dynamic overrides, `BatchesService.getBatchQrLabel` also normalizes via `normalizeStorefrontOrigin(env.STOREFRONT_URL)` and rejects `localhost`/loopback hosts when `env.NODE_ENV === "production"`.
-5. **Response Headers & OpenAPI**:
+   - As an in-depth safeguard against runtime mutation of `env` in tests or dynamic overrides, `BatchesService.getBatchQrLabel` also normalizes via `normalizeStorefrontOrigin(env.STOREFRONT_URL)` and rejects `localhost` or loopback hosts when `env.NODE_ENV === "production"`.
+5. **Response headers and OpenAPI.**
    - Emit `Cache-Control: no-cache` so intermediaries do not serve stale URLs after domain changes or product metadata corrections.
    - No new `API_ERROR_CODES` are needed (`BATCH_NOT_FOUND` and `VALIDATION_FAILED` already exist in `@greenroots/shared`).
    - Run `bun run types:sync` after adding `BatchQrLabelDto` so `apps/api/test/generated/api-schema.d.ts`, `apps/backoffice/src/types/api-schema.d.ts`, and `apps/storefront/src/types/api-schema.d.ts` receive the typed contract.
 
-## Security & Reliability
+## Security and reliability
 
-### Access & Exposure Matrix
+### Access and exposure matrix
 
 | Route / Operation                  | Unauthenticated / `customer` / `sales` | `farm_staff` / `admin` / `super_admin` |
 | :--------------------------------- | :------------------------------------: | :------------------------------------: |
 | `GET /api/v1/batches/:id/qr-label` |             `401` / `403`              |                  Yes                   |
 
-### Controls Across Baseline Domains
+### Controls across baseline domains
 
-- **Security & Trust Boundary**: Enforces `@ApiAuth(UserRole.FARM_STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)` at `CustomThrottlerGuard -> JwtAuthGuard -> RolesGuard`. `customer` and `sales` receive `403 FORBIDDEN`. `:id` is validated as UUIDv7 before any SQL execution, and `encodeURIComponent(batchCode)` prevents path/query injection in `traceUrl`. No PII, `users` IDs, `initialQuantity`, or `availableQuantity` appear in the response.
-- **Configuration Safety (Fail-Closed Production Origin)**: `parseApiEnvironment()` rejects missing, non-HTTPS, path-suffixed, or loopback `STOREFRONT_URL` values at startup in `production`, preventing misconfigured deployments from printing dead `localhost` QR stickers onto physical produce packaging.
-- **Reliability & Determinism**: Pure read-only `GET` with zero side effects and zero Redis dependency (never fails closed on cache outage). Executing one primary-key lookup (`batches.id = :id`) joined to `products` guarantees deterministic output across repeated calls regardless of `batches.status` transitions (`in_stock` -> `near_expiry` -> `sold_out` / `expired`) or stock deductions.
-- **Performance & Rate Limiting**: Single primary-key index scan (`batches_pkey` + `products_pkey`), sub-2ms DB latency, zero Redis round-trips, protected by `CustomThrottlerGuard` `default` tier (`100 req / 60s`).
-- **Maintainability & Compliance**: Reuses `env.STOREFRONT_URL` (same SSOT as `MailService`), leaves `batches.qrCodeUrl` untouched for #102 cleanup, and includes `harvestDate` + `expirationDate` + `unit` in `labelPayload` so `BO-03` thermal labels carry complete consumer shelf-life metadata without N+1 calls.
-- **Observability**: Standard NestJS HTTP structured logs + `GlobalExceptionFilter` RFC 9457 error telemetry; boot failure logs exact `STOREFRONT_URL` validation issue without leaking secrets.
+- **Security and trust boundary.** Enforces `@ApiAuth(UserRole.FARM_STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)` at `CustomThrottlerGuard -> JwtAuthGuard -> RolesGuard`. `customer` and `sales` receive `403 FORBIDDEN`. `:id` is validated as UUIDv7 before any SQL execution, and `encodeURIComponent(batchCode)` prevents path/query injection in `traceUrl`. No PII, `users` IDs, `initialQuantity`, or `availableQuantity` appear in the response.
+- **Configuration safety (fail-closed production origin).** `parseApiEnvironment()` rejects missing, non-HTTPS, path-suffixed, or loopback `STOREFRONT_URL` values at startup in `production`, preventing misconfigured deployments from printing dead `localhost` QR stickers onto physical produce packaging.
+- **Reliability and determinism.** Pure read-only `GET` with zero side effects and zero Redis dependency (never fails closed on cache outage). Executing one primary-key lookup (`batches.id = :id`) joined to `products` guarantees deterministic output across repeated calls regardless of `batches.status` transitions (`in_stock` to `near_expiry` to `sold_out` or `expired`) or stock deductions.
+- **Performance and rate limiting.** Single primary-key index scan (`batches_pkey` and `products_pkey`), sub-2ms DB latency, zero Redis round-trips, protected by `CustomThrottlerGuard` `default` tier (`100 req / 60s`).
+- **Maintainability and compliance.** Reuses `env.STOREFRONT_URL` (same SSOT as `MailService`), leaves `batches.qrCodeUrl` untouched for #102 cleanup, and includes `harvestDate`, `expirationDate`, and `unit` in `labelPayload` so `BO-03` thermal labels carry complete consumer shelf-life metadata without N+1 calls.
+- **Observability.** Standard NestJS HTTP structured logs and `GlobalExceptionFilter` RFC 9457 error telemetry; boot failure logs exact `STOREFRONT_URL` validation issue without leaking secrets.
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | Invariant        | Name                                    | Formal Statement                                                                                                                                                                     | Enforcement Seam                                                                    | Verification Test                                                                                                                              |
 | :--------------- | :-------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -162,7 +162,7 @@ sequenceDiagram
 | `INV-QR-LABEL-3` | Lifecycle- & Soft-Delete-Invariant Read | Any existing batch row returns `200` regardless of `batches.status` (`in_stock`, `near_expiry`, `sold_out`, `expired`) or `products.deletedAt`; missing `:id` returns `404`          | `BatchesService.getBatchQrLabel` (`INNER JOIN products` without `deletedAt` filter) | Integration tests for `expired`, `sold_out`, soft-deleted product (`200`), and nonexistent UUID (`404 BATCH_NOT_FOUND`)                        |
 | `INV-QR-LABEL-4` | Staff-Only Label Projection Boundary    | Only `farm_staff`, `admin`, and `super_admin` may request QR labels, and `labelPayload` omits mutable stock counts (`availableQuantity`), `status`, and internal staff PII           | `@ApiAuth(...)` on `BatchesController.getQrLabel` + `batchQrLabelSchema`            | Integration RBAC tests (`401` unauthenticated, `403` `customer` & `sales`, `200` allowed roles) and closed-key shape assertions                |
 
-### Edge Cases (`EDGE-1..8`)
+### Edge cases (`EDGE-1..8`)
 
 | ID       | Case                                                                                                                                                                              | Expected Behaviour                                                                                       |
 | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
@@ -175,39 +175,39 @@ sequenceDiagram
 | `EDGE-7` | Linked `product` was soft-deleted (`deletedAt IS NOT NULL`) after batch creation                                                                                                  | Still returns `200 OK` with the historical product `name` and `unit`                                     |
 | `EDGE-8` | Seeded batch has legacy non-null `batches.qrCodeUrl` (`https://greenroots.farm/...`) while `STOREFRONT_URL` is `http://localhost:3001` (dev) or `https://staging.greenroots.farm` | `traceUrl` uses `env.STOREFRONT_URL`, ignoring legacy `batches.qrCodeUrl`                                |
 
-### Concurrency & Adversarial Matrix (`ADV-1..4`)
+### Concurrency and adversarial matrix (`ADV-1..4`)
 
-| ID      | Scenario                                                                                       | Expected Behaviour                                                                                              |
-| :------ | :--------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| `ADV-1` | `customer` or `sales` token calls `GET /api/v1/batches/:id/qr-label`                           | `RolesGuard` rejects with `403 FORBIDDEN` before `BatchesService` runs                                          |
-| `ADV-2` | Unauthenticated client calls `GET /api/v1/batches/:id/qr-label`                                | `JwtAuthGuard` rejects with `401 UNAUTHORIZED`                                                                  |
-| `ADV-3` | Concurrent `GET /batches/:id/qr-label` alongside `PATCH /products/:id` or FEFO stock deduction | Stock deductions do not alter `labelPayload`; product rename transactions serialize cleanly at `READ COMMITTED` |
-| `ADV-4` | Misconfigured Doppler secret omits `STOREFRONT_URL` in production deploy                       | Process crashes fast on startup inside `parseApiEnvironment()`, preventing `localhost` QR issuance              |
+| ID      | Scenario                                                                                       | Expected Behaviour                                                                                      |
+| :------ | :--------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `ADV-1` | `customer` or `sales` token calls `GET /api/v1/batches/:id/qr-label`                           | `RolesGuard` rejects with `403 FORBIDDEN` before `BatchesService` runs                                  |
+| `ADV-2` | Unauthenticated client calls `GET /api/v1/batches/:id/qr-label`                                | `JwtAuthGuard` rejects with `401 UNAUTHORIZED`                                                          |
+| `ADV-3` | Concurrent `GET /batches/:id/qr-label` alongside `PATCH /products/:id` or FEFO stock deduction | Stock deductions do not alter `labelPayload`; product rename transactions serialize at `READ COMMITTED` |
+| `ADV-4` | Misconfigured Doppler secret omits `STOREFRONT_URL` in production deploy                       | Process crashes fast on startup inside `parseApiEnvironment()`, preventing `localhost` QR issuance      |
 
-## Test Matrix
+## Test matrix
 
-- **Unit specs (`apps/api/src/common/config/env.config.spec.ts`)**:
+- **Unit specs (`apps/api/src/common/config/env.config.spec.ts`).**
   - Update `PROD_BASE_ENV` to include a valid production `STOREFRONT_URL` (`https://greenroots.farm`).
   - Add specs verifying `parseApiEnvironment` fails fast in `production` when `STOREFRONT_URL` is omitted, `http://`, `localhost`, `127.0.0.1`, `[::1]`, `0.0.0.0`, or has a non-root path/query, while accepting `https://greenroots.farm/` (normalized to `https://greenroots.farm`) and keeping `http://localhost:3001` default in `development`/`test`.
-- **Unit specs (`apps/api/src/modules/inventory/batches.service.spec.ts`)**:
+- **Unit specs (`apps/api/src/modules/inventory/batches.service.spec.ts`).**
   - `getBatchQrLabel` constructs `traceUrl` from normalized `env.STOREFRONT_URL`, populates `labelPayload` (`batchCode`, `productName`, `unit`, `harvestDate`, `expirationDate`, `qrValue === traceUrl`), ignores `batches.qrCodeUrl`, returns `404 BATCH_NOT_FOUND` on missing ID, and fails closed if `env.NODE_ENV === "production"` encounters a localhost `STOREFRONT_URL` override.
-- **E2E Integration suite (`apps/api/test/integration/batches.spec.ts`)**:
+- **E2E integration suite (`apps/api/test/integration/batches.spec.ts`).**
   - `GET /api/v1/batches/:id/qr-label`:
     - Returns `{ batchCode, traceUrl, labelPayload }` in standard `ApiResponseDto` envelope with `Cache-Control: no-cache`, matching `components["schemas"]["BatchQrLabelDto"]` from `test/generated/api-schema.d.ts`.
     - Deterministic across repeated calls, including for `expired`, `sold_out`, and soft-deleted-product batches.
     - Returns `400` for invalid UUIDv7 `:id` and `404 BATCH_NOT_FOUND` for unknown UUIDv7 `:id`.
-    - Enforces RBAC (`farm_staff`, `admin`, `super_admin` -> `200`; `sales`, `customer` -> `403`; unauthenticated -> `401`).
-- **Verification commands**:
+    - Enforces RBAC (`farm_staff`, `admin`, `super_admin` return `200`; `sales`, `customer` return `403`; unauthenticated requests return `401`).
+- **Verification commands.**
   - `bun run types:sync`
   - `bun run check`
   - `bun run test`
   - `bun run test:e2e`
 
-## Risks & Rollback
+## Risks and rollback
 
-- **Downstream / Sibling Coordination**:
-  - `#47` (`BO-03`) consumes `BatchQrLabelDto` via generated OpenAPI types (`apps/backoffice/src/types/api-schema.d.ts`), formats `harvestDate`/`expirationDate` to `Asia/Ho_Chi_Minh` for thermal sticker layout, and warns operators before printing labels for `expired`/`sold_out` batches.
+- **Downstream and sibling coordination.**
+  - `#47` (`BO-03`) consumes `BatchQrLabelDto` via generated OpenAPI types (`apps/backoffice/src/types/api-schema.d.ts`), formats `harvestDate` and `expirationDate` to `Asia/Ho_Chi_Minh` for thermal sticker layout, and warns operators before printing labels for `expired` or `sold_out` batches.
   - `#102` removes the deprecated `batches.qr_code_url` column and `BatchDto.qrCodeUrl` field once #83 and #47 are complete.
   - Production Doppler configs must define `STOREFRONT_URL=https://<domain>` before deploying this change.
-- **Rollback**:
+- **Rollback.**
   - Revert `GET /api/v1/batches/:id/qr-label` route, `BatchQrLabelDto`, `BatchesService.getBatchQrLabel`, and the `STOREFRONT_URL` production guard in `env.config.ts`, then re-run `bun run types:sync`. Zero database migrations are included in #83, so rollback is code-only and non-destructive.

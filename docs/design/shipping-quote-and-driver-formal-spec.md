@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Shipping Driver Seam and Quote API Formal Specification
+# Shipping driver seam and quote API formal specification
 
-## Overview & Context
+## Overview & context
 
 This specification defines the `ShippingDriver` abstraction, `HaversineShippingDriver` adapter, standalone `ShippingModule`, shared Haversine quote refactoring in `@greenroots/shared`, and `POST /api/v1/shipping/quote` endpoint introduced for #25 (parent epic #10; storefront consumer #49; downstream transactional consumers #84, #30, #31).
 
@@ -26,12 +26,12 @@ Currently, `apps/api/src/modules/orders/` does not exist, `estimateDeliveryQuote
 - Expose `POST /api/v1/shipping/quote` (`@ApiAuth(UserRole.CUSTOMER)`, `@HttpCode(HttpStatus.OK)`) accepting a strict XOR of `addressId` (UUIDv7) or `districtCode`, plus optional `isSubscription` (`false` default), returning `200 OK` with `ApiResponseDto<ShippingQuoteDto>` and omitting all geographic coordinates.
 - Run `bun run types:sync` and commit generated OpenAPI and TypeScript client contracts.
 
-### Non-Goals
+### Non-goals
 
 - Implementing retail checkout (`POST /api/v1/orders/checkout`, #84), subscription checkout (#30), or 04:00 child-order cron generation (#31).
 - Integrating an external routing/dispatch provider (Goong Maps, GrabExpress, AhaMove); only the `ShippingDriver` async seam and `HaversineShippingDriver` are built here.
 - Wiring `apps/storefront` dialogs or `SF-05` checkout to `POST /api/v1/shipping/quote` (#49).
-- Adding `PATCH /api/v1/farms/settings` cross-field validation (`subscriptionFreeRadiusKm <= maxRadiusKm`), though `calculateDeliveryQuote()` safely enforces `maxRadiusKm` precedence regardless.
+- Adding `PATCH /api/v1/farms/settings` cross-field validation (`subscriptionFreeRadiusKm <= maxRadiusKm`), though `calculateDeliveryQuote()` enforces `maxRadiusKm` precedence regardless.
 
 ## Architecture
 
@@ -74,9 +74,9 @@ Symbols and module layout:
 - `ShippingService` in `apps/api/src/modules/orders/shipping/shipping.service.ts` orchestrating destination resolution (`AddressService.resolveAddressForQuote` vs `findHcmcDistrictByCode`), farm settings loading (`FarmSettingsService.getSettings()`), optional-radius defaults (`BUSINESS_RULES.SHIPPING`), and `ShippingDriver.calculateQuote()`.
 - `ShippingController` in `apps/api/src/modules/orders/shipping/shipping.controller.ts` exposing `POST /api/v1/shipping/quote`, wired into `ShippingModule` (`apps/api/src/modules/orders/shipping/shipping.module.ts`) and imported by `AppModule` (`apps/api/src/app.module.ts`).
 
-## Operational Flow
+## Operational flow
 
-### 1. Shipping Quote Request (`POST /api/v1/shipping/quote`)
+### 1. Shipping quote request (`POST /api/v1/shipping/quote`)
 
 ```mermaid
 sequenceDiagram
@@ -134,7 +134,7 @@ sequenceDiagram
     end
 ```
 
-### 2. Distance & Pricing Rules
+### 2. Distance & pricing rules
 
 1. **Great-circle distance**: computed between farm `(origin.latitude, origin.longitude)` and district centroid `(destination.latitude, destination.longitude)` using Earth radius `6371 km`, rounded to 2 decimal places (`straightLineKm`).
 2. **Road distance**: `Number((straightLineKm * config.detourFactor).toFixed(2))` (`roadDistanceKm`). Keeping the two-step rounding from `haversine.ts` guarantees identical results between backend quotes and temporary storefront preview calls.
@@ -144,14 +144,14 @@ sequenceDiagram
    - Else if `isSubscription && roadDistanceKm <= subscriptionFreeRadiusKm`: `feeVnd = 0`, `isFreeShipping = true`.
    - Else: `extraKm = Math.max(0, Math.ceil(roadDistanceKm - config.freeKmThreshold))`, `feeVnd = config.baseFeeVnd + extraKm * config.perKmRateVnd`, `isFreeShipping = feeVnd === 0`.
 
-## API Contract
+## API contract
 
 ### Endpoint
 
 `POST /api/v1/shipping/quote`
 
-- **Auth & RBAC**: `@ApiAuth(UserRole.CUSTOMER)` — requires valid customer JWT; `guest` and internal staff roles receive `403 FORBIDDEN`.
-- **HTTP Status**: `200 OK` (`@HttpCode(HttpStatus.OK)`) — read-only calculation over POST, no `Idempotency-Key` required.
+- **Auth & RBAC**: `@ApiAuth(UserRole.CUSTOMER)`. Requires a valid customer JWT; `guest` and internal staff roles receive `403 FORBIDDEN`.
+- **HTTP Status**: `200 OK` (`@HttpCode(HttpStatus.OK)`). Read-only calculation over POST; no `Idempotency-Key` required.
 - **Error Responses**:
   - `400 VALIDATION_FAILED`: malformed `addressId`, invalid syntax, unknown fields (`latitude`, `longitude`, `city`), both `addressId` and `districtCode` provided, or neither provided.
   - `401 AUTH_TOKEN_INVALID_OR_EXPIRED`: missing/invalid/revoked JWT, or soft-deleted user on the `addressId` branch.
@@ -162,7 +162,7 @@ sequenceDiagram
   - `429 TOO_MANY_REQUESTS`: `default` rate-limit tier exceeded (`100 req / 60s`).
   - `500 INTERNAL_SERVER_ERROR`: unexpected unhandled error (sanitized by `GlobalExceptionFilter`).
 
-### Request & Response Projections
+### Request & response projections
 
 - `ShippingQuoteRequestDto` (`.strict()` Zod object):
   - `addressId?: string` (`zUuidV7().optional()`)
@@ -178,7 +178,7 @@ sequenceDiagram
   - `maxRadiusKm`: positive number (resolved runtime radius from `FarmSettings`, fallback `BUSINESS_RULES.SHIPPING.MAX_RADIUS_KM`)
   - `subscriptionFreeRadiusKm`: positive number (resolved runtime threshold from `FarmSettings`, fallback `BUSINESS_RULES.SHIPPING.SUBSCRIPTION_FREE_RADIUS_KM`)
 
-## Security & Reliability
+## Security & reliability
 
 - **Coordinate provenance & anti-tampering**: Client-supplied `latitude`, `longitude`, or `city` fields fail at `ZodValidationPipe` with `400 UNRECOGNIZED_KEYS`. Origin comes exclusively from `FarmSettingsService`, and destination comes exclusively from `HCMC_DISTRICTS` (either directly via `districtCode` or via `AddressService.resolveAddressForQuote`).
 - **Coordinate non-disclosure**: `ShippingQuoteDto` excludes `originLatitude`, `originLongitude`, `destLatitude`, and `destLongitude`, preventing clients from scraping farm coordinates or internal address caches.
@@ -187,7 +187,7 @@ sequenceDiagram
 - **Rate limiting**: Inherits `CustomThrottlerGuard` `default` tier (`100 req / 60s`) per `docs/standards/api-design-and-error-handling.md` §10.
 - **Future driver resilience seam**: Because `ShippingDriver.calculateQuote()` returns a `Promise`, future external routing adapters (Goong/Grab) can apply HTTP timeouts, circuit breakers, or fallback policies inside the driver without changing `ShippingService`, `#84`, or `#30`.
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 `ShippingDomainInvariants`:
 
@@ -201,7 +201,7 @@ sequenceDiagram
 | `INV-SHIP-6` | XOR Input & Ownership     | `POST /api/v1/shipping/quote` accepts strictly one of `addressId` or `districtCode`; `addressId` belongs to authenticated `UserRole.CUSTOMER` `sub` (`404` otherwise).                                                          | `ShippingQuoteRequestDto` `.superRefine()` + `AddressService.resolveAddressForQuote`                                                        | Supplying both or neither returns `400`; foreign `addressId` returns `404`; staff/guest roles receive `403`                                                         |
 | `INV-SHIP-7` | Coordinate Non-Disclosure | `ShippingQuoteDto` never exposes farm or destination `latitude`/`longitude`.                                                                                                                                                    | Closed `ShippingQuoteDto` projection in `ShippingService`                                                                                   | Response object keys strictly match `ShippingQuoteDto` schema                                                                                                       |
 
-### Edge Cases (`EDGE-1..12`)
+### Edge cases (`EDGE-1..12`)
 
 | ID        | Case                                                                                                          | Expected Behaviour                                                              |
 | :-------- | :------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------ |
@@ -218,7 +218,7 @@ sequenceDiagram
 | `EDGE-11` | `FarmSettings` misconfigured with `subscriptionFreeRadiusKm > maxRadiusKm` and `roadDistanceKm > maxRadiusKm` | `200 OK`, `isDeliverable: false`, `feeVnd: null` (`INV-SHIP-3`)                 |
 | `EDGE-12` | `farms` table has zero rows                                                                                   | `404 FARM_NOT_FOUND` (fail closed)                                              |
 
-### Concurrency & Adversarial Matrix (`ADV-1..4`)
+### Concurrency & adversarial matrix (`ADV-1..4`)
 
 | ID      | Scenario                                                                                 | Expected Behaviour                                                                                                                                                           |
 | :------ | :--------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -227,7 +227,7 @@ sequenceDiagram
 | `ADV-3` | Staff (`farm_staff`, `sales`, `admin`, `super_admin`) or `guest` calls `/shipping/quote` | Rejected by `RolesGuard` with `403 FORBIDDEN`                                                                                                                                |
 | `ADV-4` | Concurrent `PATCH /api/v1/farms/settings` while `/shipping/quote` runs                   | Either reads pre-commit consistent snapshot or post-invalidation PostgreSQL row via ADR-0021 Lua stale-backfill guard; never mixes old coordinates with new `shippingConfig` |
 
-## Test Matrix
+## Test matrix
 
 1. **Shared Unit Tests (`packages/shared/src/haversine.spec.ts` & `error-dictionary.spec.ts`)**:
    - `calculateDeliveryQuote()` with custom origin & `FarmShippingConfig`: boundary `roadDistanceKm === maxRadiusKm`, `> maxRadiusKm` (`feeVnd: null`, `isDeliverable: false`), subscription `<= subscriptionFreeRadiusKm` (`feeVnd: 0`), subscription in `(subscriptionFreeRadiusKm, maxRadiusKm]` (standard fee), `subscriptionFreeRadiusKm > maxRadiusKm` hard-ceiling guard, `Math.ceil` extra km rounding, and `OUT_OF_DELIVERY_RADIUS` dictionary assertion.
@@ -238,9 +238,9 @@ sequenceDiagram
    - Follows `docs/standards/testing-and-fixtures.md` naming and `api-schema.d.ts` response typing:
    - `POST /api/v1/shipping/quote`: retail quote via `districtCode`, retail quote via owned `addressId`, subscription quote `<= 20 km` (`feeVnd: 0`), subscription quote `(20 km, 25 km]` (`feeVnd > 0`), out-of-radius `can-gio` (`200`, `isDeliverable: false`, `feeVnd: null`), dynamic reflection after `PATCH /api/v1/farms/settings`, XOR validation errors (`400`), coordinate injection rejection (`400`), unknown `districtCode` (`422`), foreign/missing `addressId` (`404`), soft-deleted user on `addressId` (`401`), unauthenticated (`401`), non-customer roles (`403`), and exact `ShippingQuoteDto` key closure.
 4. **Contract Sync**:
-   - `bun run types:sync` executed cleanly and generated OpenAPI/schema diffs verified.
+   - `bun run types:sync` ran without errors and generated OpenAPI/schema diffs were verified.
 
-## Risks & Rollback
+## Risks & rollback
 
 - **Storefront preview drift until #49**: `apps/storefront` (`header.tsx`, `address-dialog.tsx`) passes static `BUSINESS_RULES` defaults into `calculateDeliveryQuote()` until `#49` connects it to `POST /api/v1/shipping/quote`. Acceptable because no checkout transaction occurs without backend calculation (`#84`, `#30`).
 - **Subscription `(20 km, 25 km]` fee downstream impact**: `#30` and `#31` must persist `quote.feeVnd ?? 0` into `subscriptions.shippingFeePerDelivery` and child `orders.shippingFee` rather than assuming `0` for all subscriptions.

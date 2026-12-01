@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Staff Payment Ledger and Atomic COD Confirmation Formal Specification
+# Staff payment ledger and atomic COD confirmation formal specification
 
-## Overview & Context
+## Overview & context
 
 This specification defines the staff payment ledger (`GET /api/v1/payments`) and atomic Cash-on-Delivery (COD) confirmation (`POST /api/v1/payments/:id/confirm-cod`) for issue `#245` (parent epic `#11`, split from `#29`), plus the `delivered -> completed` paid-order gate in `OrdersService`.
 
@@ -23,7 +23,7 @@ Architectural conventions follow `ADR-0012` (generic response envelopes), `ADR-0
 - Enforce `orderRow.paymentStatus === PaymentStatus.PAID` in `OrdersService.updateOrderStatus` before transitioning `OrderStatus.DELIVERED -> OrderStatus.COMPLETED`.
 - Cover all invariants with integration/unit tests and run `bun run types:sync` to update generated OpenAPI contracts.
 
-### Non-Goals
+### Non-goals
 
 - PayOS driver or webhook ingestion (`#242`, `#243`).
 - Backoffice `BO-09` UI (`#53`).
@@ -49,7 +49,7 @@ graph TD
     OrdersSvc -->|"delivered -> completed checks paymentStatus = PAID"| PG
 ```
 
-## Domain Invariants
+## Domain invariants
 
 - **`PaymentsDomainInvariants: INV-1` (RBAC Isolation)**: Both `GET /api/v1/payments` and `POST /api/v1/payments/:id/confirm-cod` require an authenticated staff session with role in `{sales, admin, super_admin}`; `farm_staff`, `customer`, and `guest` receive `403`.
 - **`PaymentsDomainInvariants: INV-2` (Lock Ordering & Atomic Sync)**: `confirm-cod` must acquire `FOR UPDATE` on `orders` before `payments` and update `payments.status = PAID`, `payments.verifiedBy`, `payments.paidAt`, and `orders.paymentStatus = PAID` in the same transaction without mutating `orders.orderStatus`.
@@ -58,15 +58,15 @@ graph TD
 - **`PaymentsDomainInvariants: INV-5` (Ledger Sanitization & Determinism)**: `GET /api/v1/payments` never returns `rawPayload` or `paymentUrl`, hydrates `orderCode`, `subscriptionCode`, and `verifiedByName`, and orders deterministically by `createdAt DESC, id DESC`.
 - **`OrdersDomainInvariants: INV-PAID-COMPLETE` (Paid-Order Completion Gate)**: `OrdersService.updateOrderStatus` rejects `delivered -> completed` when `orders.paymentStatus !== PAID` with `422 ORDER_PAYMENT_REQUIRED`.
 
-## Operational Flow
+## Operational flow
 
-### 1. Staff Payment Ledger (`GET /api/v1/payments`)
+### 1. Staff payment ledger (`GET /api/v1/payments`)
 
 1. Validate query DTO (`page` default `1`, `limit` default `20` max `100`, optional `status`, `paymentMethod`, `transactionType`, `orderId`, `subscriptionId`, `from`, `to`, `search`).
 2. Query `payments` with `LEFT JOIN orders`, `LEFT JOIN subscriptions`, and `LEFT JOIN users` (`verifiedBy`), applying exact filters, `createdAt` date bounds (`from <= createdAt <= to`), and case-insensitive `search` (`ILIKE %term%`) on `orders.orderCode`, `subscriptions.subscriptionCode`, and `payments.referenceCode`.
 3. Return paginated envelope `{ items, meta }` ordered by `payments.createdAt DESC, payments.id DESC`, excluding `rawPayload` and `paymentUrl`.
 
-### 2. Atomic COD Confirmation (`POST /api/v1/payments/:id/confirm-cod`)
+### 2. Atomic COD confirmation (`POST /api/v1/payments/:id/confirm-cod`)
 
 1. Validate `:id` as UUIDv7 (`ZodValidationPipe(zUuidV7())`).
 2. Unlocked lookup of `payments` by `id`:
@@ -81,7 +81,7 @@ graph TD
    - Update `payments` (`status = PAID`, `verifiedBy = actorUserId`, `paidAt = now`, `updatedAt = now`) and `orders` (`paymentStatus = PAID`, `updatedAt = now`).
    - Emit structured log (`paymentId`, `orderId`, `actorId`, `amountVnd`) and return hydrated `PaymentLedgerItemDto` (`200 OK`).
 
-### 3. Order Completion Gate (`PATCH /api/v1/orders/:id/status`)
+### 3. Order completion gate (`PATCH /api/v1/orders/:id/status`)
 
 1. In `OrdersService.updateOrderStatus`, after verifying `ORDER_STATUS_TRANSITIONS`:
 2. If `targetStatus === OrderStatus.COMPLETED` and `orderRow.paymentStatus !== PaymentStatus.PAID`, throw `422 ORDER_PAYMENT_REQUIRED`.

@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Season Lifecycle Formal Specification
+# Season lifecycle formal specification
 
-## Overview & Context
+## Overview & context
 
 This specification defines the cultivation season lifecycle endpoints introduced by #79 (split from #19; parent epic #8; Backoffice consumer #43; downstream consumers #20 and #82) in `apps/api/src/modules/farms`. Architectural decisions are recorded in ADR-0022; schema invariants follow ADR-0005; soft-delete visibility follows ADR-0003; DTO co-location, envelopes, and RFC 9457 error contracts follow ADR-0011, ADR-0012, and ADR-0013; lock ordering against `plots` follows ADR-0021.
 
@@ -23,7 +23,7 @@ This specification defines the cultivation season lifecycle endpoints introduced
 - Expose `DELETE /api/v1/seasons/:id` (`admin`, `super_admin`) deleting only `planning` seasons with zero linked `batches` and zero linked `farming_logs`, returning `204 No Content` on success, `404` when missing, and `409` on any non-deletable state or dependency.
 - Add DB-level `CHECK (start_date <= expected_harvest_date)` and partial unique index `seasons_one_active_per_plot_uidx` via one forward-only migration, and propagate contracts via `bun run types:sync`.
 
-### Non-Goals
+### Non-goals
 
 - Farming action logs (`#20`), batch intake (`#82`), or harvest yield calculations.
 - Season analytics, revenue attribution, or separating `cropName` from `seasonName`.
@@ -59,9 +59,9 @@ Symbols and module layout:
 - `apps/api/src/common/schemas/zod-primitives.ts` provides `zIsoDate()` for strict calendar `YYYY-MM-DD` validation.
 - `@greenroots/shared` (`packages/shared/src/error-dictionary.ts` and `packages/shared/GLOSSARY.md`) registers the five `SEASON_*` RFC 9457 error codes and updates the `Season` glossary definition.
 
-## Operational Flow
+## Operational flow
 
-### 1. Create Season (`planning`) with Live Plot Lock
+### 1. Create season (`planning`) with live plot lock
 
 ```mermaid
 sequenceDiagram
@@ -84,7 +84,7 @@ sequenceDiagram
     end
 ```
 
-### 2. Update Season & Linear State Machine (`PATCH /api/v1/seasons/:id`)
+### 2. Update season & linear state machine (`PATCH /api/v1/seasons/:id`)
 
 ```mermaid
 sequenceDiagram
@@ -126,9 +126,9 @@ sequenceDiagram
     end
 ```
 
-Note on lock ordering in step 4–7: `SeasonsService` acquires `plots ... FOR UPDATE` **before** `seasons ... FOR UPDATE` so every transaction touching both tables respects the `plots -> seasons` lock order defined in ADR-0021. If `plotId` is modified on a `planning` season, both the current `plotId` and the new `plotId` are locked in a single `WHERE id IN (...) ORDER BY id ASC FOR UPDATE` statement. After locking `seasons ... FOR UPDATE`, `SeasonsService` re-validates the transition against the locked row's latest persisted `status` and dates so concurrent `PATCH` calls cannot race past stale pre-lock state.
+Note on lock ordering in steps 4 through 7: `SeasonsService` acquires `plots ... FOR UPDATE` **before** `seasons ... FOR UPDATE` so every transaction touching both tables respects the `plots -> seasons` lock order defined in ADR-0021. If `plotId` is modified on a `planning` season, both the current `plotId` and the new `plotId` are locked in a single `WHERE id IN (...) ORDER BY id ASC FOR UPDATE` statement. After locking `seasons ... FOR UPDATE`, `SeasonsService` re-validates the transition against the locked row's latest persisted `status` and dates so concurrent `PATCH` calls cannot race past stale pre-lock state.
 
-### 3. Delete Season Guard (`DELETE /api/v1/seasons/:id`)
+### 3. Delete season guard (`DELETE /api/v1/seasons/:id`)
 
 ```mermaid
 sequenceDiagram
@@ -159,7 +159,7 @@ sequenceDiagram
     end
 ```
 
-### State Transition & Mutability Matrix
+### State transition & mutability matrix
 
 | Current Status | Allowed Target Status         | Mutable Fields on `PATCH`                                  | Rejected Mutations (`422`)                                                                                        |
 | :------------- | :---------------------------- | :--------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
@@ -168,7 +168,7 @@ sequenceDiagram
 | `harvested`    | `completed`                   | None (`status` only)                                       | `planning`, `active`, `harvested` (no mutable fields), `seasonName`, `plotId`, `startDate`, `expectedHarvestDate` |
 | `completed`    | None (terminal)               | None                                                       | All `PATCH` payloads                                                                                              |
 
-## API Contract
+## API contract
 
 ### Endpoints
 
@@ -180,7 +180,7 @@ sequenceDiagram
 | `PATCH /api/v1/seasons/:id`  | `farm_staff`, `admin`, `super_admin` | `200` `ApiResponseDto<SeasonDto>`          | `401`, `403`, `404` (`SEASON_NOT_FOUND`, `PLOT_NOT_FOUND`), `409` (`SEASON_PLOT_ACTIVE_CONFLICT`), `422` (`SEASON_INVALID_STATUS_TRANSITION`, `SEASON_INVALID_DATE_RANGE`) | Validates FSM, field locks, and effective date range             |
 | `DELETE /api/v1/seasons/:id` | `admin`, `super_admin`               | `204` No Content                           | `401`, `403`, `404` (`SEASON_NOT_FOUND`), `409` (`SEASON_NOT_DELETABLE`)                                                                                                   | Hard delete only for `planning` without `batches`/`farming_logs` |
 
-### DTOs, Projections & Validation Rules
+### DTOs, projections & validation rules
 
 All request DTOs use `.strict()` so unknown keys fail with `400 VALIDATION_FAILED` (`UNRECOGNIZED_KEYS`). Path parameter `:id` uses `ZodValidationPipe(zUuidV7())`.
 
@@ -203,7 +203,7 @@ All request DTOs use `.strict()` so unknown keys fail with `400 VALIDATION_FAILE
    - `expectedHarvestDate`: `zIsoDate()`.
    - `.refine((d) => d.startDate <= d.expectedHarvestDate)` targeting path `["expectedHarvestDate"]` (`400 VALIDATION_FAILED`).
    - Does not accept `status` (server initializes `SeasonStatus.PLANNING`; extra keys rejected by `.strict()`).
-5. **`UpdateSeasonDto`** (`.strict()`, requires at least one defined key -> `400` `MESSAGES.VALIDATION.AT_LEAST_ONE_SEASON_FIELD`):
+5. **`UpdateSeasonDto`** (`.strict()`, requires at least one defined key or returns `400` `MESSAGES.VALIDATION.AT_LEAST_ONE_SEASON_FIELD`):
    - `plotId`: optional `zUuidV7()`.
    - `seasonName`: optional `zSanitizedString({ min: 1, max: 255 })`.
    - `startDate`: optional `zIsoDate()`.
@@ -211,7 +211,7 @@ All request DTOs use `.strict()` so unknown keys fail with `400 VALIDATION_FAILE
    - `status`: optional `z.enum(SeasonStatus)`.
    - If both `startDate` and `expectedHarvestDate` are supplied and `startDate > expectedHarvestDate`, DTO refinement rejects with `400 VALIDATION_FAILED`; if only one date is supplied and violates the persisted counterpart, `SeasonsService` rejects with `422 SEASON_INVALID_DATE_RANGE`.
 
-### Shared Contracts, Error Codes & Migration
+### Shared contracts, error codes & migration
 
 - `@greenroots/shared` (`packages/shared/src/error-dictionary.ts`):
   - Add `SEASON_NOT_FOUND` (`404`), `SEASON_INVALID_STATUS_TRANSITION` (`422`), `SEASON_INVALID_DATE_RANGE` (`422`), `SEASON_PLOT_ACTIVE_CONFLICT` (`409`), and `SEASON_NOT_DELETABLE` (`409`) with Vietnamese copy in `API_ERROR_DICTIONARY`.
@@ -222,39 +222,39 @@ All request DTOs use `.strict()` so unknown keys fail with `400 VALIDATION_FAILE
   - Add `check("seasons_date_range_valid_chk", sql\`${table.startDate} <= ${table.expectedHarvestDate}\`)`.
   - Generate one forward-only migration per `docs/standards/database-and-migrations.md` §5.
 
-## Security & Reliability
+## Security & reliability
 
-### Role Matrix
+### Role matrix
 
 | Action                                               | `guest` / `customer` | `sales` | `farm_staff` | `admin` | `super_admin` |
 | :--------------------------------------------------- | :------------------: | :-----: | :----------: | :-----: | :-----------: |
-| `GET /api/v1/seasons` & `GET /api/v1/seasons/:id`    |          —           |    —    |     Yes      |   Yes   |      Yes      |
-| `POST /api/v1/seasons` & `PATCH /api/v1/seasons/:id` |          —           |    —    |     Yes      |   Yes   |      Yes      |
-| `DELETE /api/v1/seasons/:id`                         |          —           |    —    |      —       |   Yes   |      Yes      |
+| `GET /api/v1/seasons` & `GET /api/v1/seasons/:id`    |          No          |   No    |     Yes      |   Yes   |      Yes      |
+| `POST /api/v1/seasons` & `PATCH /api/v1/seasons/:id` |          No          |   No    |     Yes      |   Yes   |      Yes      |
+| `DELETE /api/v1/seasons/:id`                         |          No          |   No    |      No      |   Yes   |      Yes      |
 
 ### Controls
 
 - **Authorization**: Every route carries `@ApiAuth(...)` (`JwtAuthGuard` + `RolesGuard`). Unauthenticated callers receive `401`; unauthorized roles (including `sales`) receive `403`.
 - **Deadlock-free locking & concurrency**:
-  - `POST /api/v1/seasons` and `PATCH /api/v1/seasons/:id` always lock `plots` before `seasons` (`plots -> seasons`), matching `PlotsService.deletePlot` (ADR-0021) so `DELETE /plots/:id` and season creation/activation serialize cleanly without deadlocks.
+  - `POST /api/v1/seasons` and `PATCH /api/v1/seasons/:id` always lock `plots` before `seasons` (`plots -> seasons`), matching `PlotsService.deletePlot` (ADR-0021) so `DELETE /plots/:id` and season creation/activation serialize without deadlocks.
   - When changing `plotId` on a `planning` season, `SeasonsService` locks all involved `plots` rows ordered ascending by `id` (`ORDER BY id ASC FOR UPDATE`) in a single query (`concurrency-and-locking.md` §2).
   - Re-reading `seasons ... FOR UPDATE` inside the transaction prevents TOCTOU races on simultaneous `PATCH` transitions (`planning -> active` vs `DELETE`, or dual `active -> harvested`).
 - **Database authority**: Even if concurrent transactions race or an out-of-band script writes directly, `seasons_one_active_per_plot_uidx` (`23505`) and `seasons_date_range_valid_chk` (`23514`) remain authoritative. `SeasonsService` maps `23505` on `seasons_one_active_per_plot_uidx` to `409 SEASON_PLOT_ACTIVE_CONFLICT` and `23514` on `seasons_date_range_valid_chk` to `422 SEASON_INVALID_DATE_RANGE`.
 - **Safe projections & query hygiene**: All queries use explicit `SEASON_COLUMNS` / `SEASON_PLOT_SUMMARY_COLUMNS`, escape SQL `LIKE` wildcards (`%`, `_`, `\`), and bind parameters through Drizzle.
 - **Rate limiting**: Standard `CustomThrottlerGuard` `default` tier (`100 req / 60s`).
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
-| Invariant      | Name                           | Formal Statement                                                                                                                 | Enforcement Seam                                                                  | Verification Test                                                                                 |
-| :------------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| `INV-SEASON-1` | Linear Lifecycle State Machine | A season may only transition forward along `planning -> active -> harvested -> completed`; `completed` is terminal and immutable | `SeasonsService.updateSeason` under `seasons ... FOR UPDATE`                      | Skipped, reversed, or post-`completed` `PATCH` -> `422 SEASON_INVALID_STATUS_TRANSITION`          |
-| `INV-SEASON-2` | Phase-Scoped Field Mutability  | `plotId` and `startDate` are immutable once `status` leaves `planning`; `harvested` locks all metadata fields                    | `SeasonsService.updateSeason` mutability guard                                    | Editing `plotId` or `startDate` in `active`/`harvested` -> `422`                                  |
-| `INV-SEASON-3` | Single Active Season Per Plot  | At most one season with `status = 'active'` may reference a given `plot_id` at any instant                                       | `seasons_one_active_per_plot_uidx` + `23505` mapping under `plots` lock           | Activating a second season on same plot -> `409 SEASON_PLOT_ACTIVE_CONFLICT`                      |
-| `INV-SEASON-4` | Valid Calendar Date Range      | `start_date <= expected_harvest_date` holds for every persisted season row using strict `YYYY-MM-DD` calendar dates              | `CreateSeasonDto`/`UpdateSeasonDto` (`zIsoDate`) + `seasons_date_range_valid_chk` | `POST` inverted dates -> `400`; partial `PATCH` inverted dates -> `422 SEASON_INVALID_DATE_RANGE` |
-| `INV-SEASON-5` | Live Plot Linkage              | Creating a season or changing its `plotId` requires an existing plot with `deleted_at IS NULL`, locked `plots -> seasons`        | `SeasonsService` (`plots WHERE deleted_at IS NULL FOR UPDATE`)                    | Soft-deleted or unknown `plotId` -> `404 PLOT_NOT_FOUND`                                          |
-| `INV-SEASON-6` | Planning-Only Delete Guard     | `DELETE /seasons/:id` succeeds only if `status === 'planning'`, `batches` count is `0`, and `farming_logs` count is `0`          | `SeasonsService.deleteSeason` (`FOR UPDATE` + `batches` & `farming_logs`)         | Non-`planning`, has batch, or has farming log -> `409 SEASON_NOT_DELETABLE`                       |
+| Invariant      | Name                           | Formal Statement                                                                                                                 | Enforcement Seam                                                                  | Verification Test                                                                                         |
+| :------------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| `INV-SEASON-1` | Linear Lifecycle State Machine | A season may only transition forward along `planning -> active -> harvested -> completed`; `completed` is terminal and immutable | `SeasonsService.updateSeason` under `seasons ... FOR UPDATE`                      | Skipped, reversed, or post-`completed` `PATCH` returns `422 SEASON_INVALID_STATUS_TRANSITION`             |
+| `INV-SEASON-2` | Phase-Scoped Field Mutability  | `plotId` and `startDate` are immutable once `status` leaves `planning`; `harvested` locks all metadata fields                    | `SeasonsService.updateSeason` mutability guard                                    | Editing `plotId` or `startDate` in `active`/`harvested` returns `422`                                     |
+| `INV-SEASON-3` | Single Active Season Per Plot  | At most one season with `status = 'active'` may reference a given `plot_id` at any instant                                       | `seasons_one_active_per_plot_uidx` + `23505` mapping under `plots` lock           | Activating a second season on same plot returns `409 SEASON_PLOT_ACTIVE_CONFLICT`                         |
+| `INV-SEASON-4` | Valid Calendar Date Range      | `start_date <= expected_harvest_date` holds for every persisted season row using strict `YYYY-MM-DD` calendar dates              | `CreateSeasonDto`/`UpdateSeasonDto` (`zIsoDate`) + `seasons_date_range_valid_chk` | `POST` inverted dates return `400`; partial `PATCH` inverted dates return `422 SEASON_INVALID_DATE_RANGE` |
+| `INV-SEASON-5` | Live Plot Linkage              | Creating a season or changing its `plotId` requires an existing plot with `deleted_at IS NULL`, locked `plots -> seasons`        | `SeasonsService` (`plots WHERE deleted_at IS NULL FOR UPDATE`)                    | Soft-deleted or unknown `plotId` returns `404 PLOT_NOT_FOUND`                                             |
+| `INV-SEASON-6` | Planning-Only Delete Guard     | `DELETE /seasons/:id` succeeds only if `status === 'planning'`, `batches` count is `0`, and `farming_logs` count is `0`          | `SeasonsService.deleteSeason` (`FOR UPDATE` + `batches` & `farming_logs`)         | Non-`planning`, has batch, or has farming log returns `409 SEASON_NOT_DELETABLE`                          |
 
-### Edge Cases (`EDGE-1..14`)
+### Edge cases (`EDGE-1..14`)
 
 | ID        | Case                                                                                                          | Expected Behaviour                                                              |
 | :-------- | :------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------ |
@@ -273,7 +273,7 @@ All request DTOs use `.strict()` so unknown keys fail with `400 VALIDATION_FAILE
 | `EDGE-13` | `PATCH /api/v1/seasons/:id` sending `{ status: "completed" }` when already `completed`                        | `422 SEASON_INVALID_STATUS_TRANSITION` (`completed` is terminal immutable)      |
 | `EDGE-14` | `DELETE /api/v1/seasons/:id` when `:id` does not exist                                                        | `404 SEASON_NOT_FOUND`                                                          |
 
-### Concurrency & Adversarial Matrix (`ADV-1..5`)
+### Concurrency & adversarial matrix (`ADV-1..5`)
 
 | ID      | Scenario                                                                                                                      | Expected Behaviour                                                                                                                                                                                         |
 | :------ | :---------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -283,7 +283,7 @@ All request DTOs use `.strict()` so unknown keys fail with `400 VALIDATION_FAILE
 | `ADV-4` | Two concurrent `PATCH /seasons/:id` swapping `plotId` of two `planning` seasons in opposite directions (`A -> B` vs `B -> A`) | Each locks both plots sorted ascending by UUID in one query, preventing cross-transaction deadlocks (`40P01`)                                                                                              |
 | `ADV-5` | `DELETE /seasons/:id` on a `planning` season that already has a `farming_logs` row (triggering `ON DELETE CASCADE` hazard)    | Pre-delete guard detects the `farming_logs` row under `seasons ... FOR UPDATE` and returns `409 SEASON_NOT_DELETABLE` before touching `DELETE FROM seasons` (never `403 FARMING_LOG_IMMUTABLE`)            |
 
-## Test Matrix
+## Test matrix
 
 - **Factories & Mothers (`apps/api/test/factories/`)**:
   - `createSeason(db, overrides)` / `SeasonMother.planning()` / `SeasonMother.active()` / `SeasonMother.harvested()` / `SeasonMother.completed()`.
@@ -300,7 +300,7 @@ All request DTOs use `.strict()` so unknown keys fail with `400 VALIDATION_FAILE
   - `Promise.all` concurrency tests covering `ADV-1`, `ADV-2`, `ADV-3`, and `ADV-4`.
 - **Contract propagation**: run `bun run types:sync`, `bun run check`, `bun run test`, and `bun run test:e2e` after implementation and commit generated OpenAPI/type artifacts.
 
-## Risks & Rollback
+## Risks & rollback
 
 - **Existing seeded or dirty rows violating new DB constraints**: If any environment holds a `seasons` row with `start_date > expected_harvest_date` or two `active` seasons on the same `plot_id`, migration fails on index/check creation. Mitigation: verify `tier2-catalog.seeder.ts` (already 1 `active` per plot with valid dates) and run pre-migration audit query in staging/production before applying.
 - **Downstream coupling with `#20` and `#82`**: Once `#20` implements `POST /api/v1/seasons/:id/logs`, `#20` must decide whether `soil_testing` logs are allowed during `planning`; regardless of that choice, `INV-SEASON-6` guarantees `DELETE /seasons/:id` never leaks `403 FARMING_LOG_IMMUTABLE`.

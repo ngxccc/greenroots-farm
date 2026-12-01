@@ -9,13 +9,13 @@ version: "1.0.0"
 
 # Batch Intake and HSD Tracking Formal Specification
 
-## Overview & Context
+## Overview and context
 
-This specification defines the batch intake and inventory listing API (`POST /api/v1/batches`, `GET /api/v1/batches`, `GET /api/v1/batches/:id`), `batches` timestamp migration, server-side `batchCode` generation, and HSD status classification introduced by #82 (split from #23; parent epic #9; Backoffice consumer #47 `BO-03`; downstream dependents #81, #83, #34, #84) in `apps/api/src/modules/inventory`.
+This specification defines the batch intake and inventory listing API (`POST /api/v1/batches`, `GET /api/v1/batches`, `GET /api/v1/batches/:id`), `batches` timestamp migration, server-side `batchCode` generation, and HSD status classification introduced by #82, split from #23 under epic #9 for Backoffice consumer #47 `BO-03` and downstream dependents #81, #83, #34, and #84, in `apps/api/src/modules/inventory`.
 
-Architectural commitments are recorded in ADR-0026 (partially superseding ADR-0024 on `batches.harvestDate` and `batches.expirationDate` column types); database invariants follow ADR-0005; idempotency follows ADR-0008; DTO co-location, envelopes, and RFC 9457 contracts follow ADR-0011, ADR-0012, and ADR-0013; season/product lifecycle foundations follow ADR-0021, ADR-0022, ADR-0023, and ADR-0025.
+Architectural commitments are recorded in ADR-0026 (partially superseding ADR-0024 on `batches.harvestDate` and `batches.expirationDate` column types); database invariants follow ADR-0005; idempotency follows ADR-0008; DTO co-location, envelopes, and RFC 9457 contracts follow ADR-0011, ADR-0012, and ADR-0013; season and product lifecycle foundations follow ADR-0021, ADR-0022, ADR-0023, and ADR-0025.
 
-`apps/api/src/database/schemas/catalog.schema.ts` currently defines `batches` with `harvestDate` and `expirationDate` as `date` (`YYYY-MM-DD`) and lacks upper-bound/positive `CHECK` constraints, `apps/api/src/modules/inventory/inventory.module.ts` is an empty skeleton, `TraceRecordDto` (`apps/api/src/modules/farms/dto/trace-record.dto.ts`) still expects `YYYY-MM-DD` batch dates, and `@greenroots/shared` lacks batch intake RFC 9457 error codes.
+`apps/api/src/database/schemas/catalog.schema.ts` currently defines `batches` with `harvestDate` and `expirationDate` as `date` (`YYYY-MM-DD`) and lacks upper-bound and positive `CHECK` constraints, `apps/api/src/modules/inventory/inventory.module.ts` is an empty skeleton, `TraceRecordDto` (`apps/api/src/modules/farms/dto/trace-record.dto.ts`) still expects `YYYY-MM-DD` batch dates, and `@greenroots/shared` lacks batch intake RFC 9457 error codes.
 
 ### Goals
 
@@ -23,10 +23,10 @@ Architectural commitments are recorded in ADR-0026 (partially superseding ADR-00
 - Expose `POST /api/v1/batches` (`@Idempotent()`, `farm_staff` | `admin` | `super_admin`) accepting `productId`, `seasonId`, `harvestDate` (ISO-8601 datetime with offset), `shelfLifeDays` (`1..3650`), and `initialQuantity` (`0.01..99_999_999.99`, max 2 decimals).
 - Generate `batchCode` exclusively server-side (`BATCH-<YYYYMMDD>-<PRODUCT_TAG>-<RAND6>`) with up to 3 transaction-level retries on PG `23505` (`batches_batch_code_uidx`), set `availableQuantity = initialQuantity` and `qrCodeUrl = null`, and reject client-supplied `batchCode` with `400`.
 - Derive `expirationDate = harvestDate + shelfLifeDays * 24h`, reject expired intake (`expirationDate <= now`) with `422`, and classify initial `status` as `near_expiry` vs `in_stock` using `farms.flashSaleConfig.hoursThreshold` (fail-closed in `production`, fallback to `BUSINESS_RULES.FLASH_SALE_HOURS_THRESHOLD` in `development`/`test` only on `FARM_NOT_FOUND`).
-- Expose `GET /api/v1/batches` (filters: `productId`, `seasonId`, `status`, `search`; pagination & `.strict()` query validation) and `GET /api/v1/batches/:id` with closed `product` and `season` summaries, restricted to `farm_staff`, `admin`, and `super_admin`.
+- Expose `GET /api/v1/batches` (filters: `productId`, `seasonId`, `status`, `search`; pagination and `.strict()` query validation) and `GET /api/v1/batches/:id` with closed `product` and `season` summaries, restricted to `farm_staff`, `admin`, and `super_admin`.
 - Invalidate `TraceCacheService.invalidateByBatchCodes([created.batchCode])` post-commit, register RFC 9457 error codes in `@greenroots/shared` and `apps/api`, and run `bun run types:sync`.
 
-### Non-Goals
+### Non-goals
 
 - QR label payload or thermal print rendering (`#83`) and public traceability route changes beyond aligning `harvestDate`/`expirationDate` to ISO datetime (`#21`).
 - Midnight expiry cron transitions or 48-hour flash-sale toggles (`#34`).
@@ -71,9 +71,9 @@ Symbols and module layout:
 - `apps/api/src/modules/farms/trace.service.ts`, `apps/api/src/modules/farms/dto/trace-record.dto.ts`, `apps/api/src/database/seeds/constants/seed-dates.constant.ts`, and `apps/api/src/database/seeds/tiers/tier2-catalog.seeder.ts` align `harvestDate` and `expirationDate` serialization to ISO-8601 `timestamptz` instants.
 - `@greenroots/shared` (`packages/shared/src/error-dictionary.ts` and `packages/shared/GLOSSARY.md`) registers batch intake RFC 9457 error codes and sharpens `Batch`, `Batch Code`, and `Shelf Life (HSD)` vocabulary.
 
-## Operational Flow
+## Operational flow
 
-### 1. Batch Intake, Threshold Classification & Collision Retry (`POST /api/v1/batches`)
+### 1. Batch intake, threshold classification, and collision retry (`POST /api/v1/batches`)
 
 ```mermaid
 sequenceDiagram
@@ -131,7 +131,7 @@ sequenceDiagram
     end
 ```
 
-### 2. Batch Inventory Listing & Detail Retrieval (`GET /api/v1/batches` & `GET /api/v1/batches/:id`)
+### 2. Batch inventory listing and detail retrieval (`GET /api/v1/batches` and `GET /api/v1/batches/:id`)
 
 ```mermaid
 sequenceDiagram
@@ -160,17 +160,17 @@ sequenceDiagram
     end
 ```
 
-## API Contract
+## API contract
 
 ### Endpoints
 
-| Method & Path             | Access                               | Rate Limit Tier             | Idempotency     | Success                                   | RFC 9457 Errors                                                                                                                                                                                           |
+| Method and Path           | Access                               | Rate Limit Tier             | Idempotency     | Success                                   | RFC 9457 Errors                                                                                                                                                                                           |
 | :------------------------ | :----------------------------------- | :-------------------------- | :-------------- | :---------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /api/v1/batches`    | `farm_staff`, `admin`, `super_admin` | `default` (`100 req / 60s`) | `@Idempotent()` | `201` `ApiResponseDto<BatchDto>`          | `400` (`VALIDATION_FAILED`), `401`, `403`, `404` (`PRODUCT_NOT_FOUND`, `SEASON_NOT_FOUND`, `FARM_NOT_FOUND`), `409` (`CONCURRENCY_CONFLICT`), `422` (domain rules), `503` (Redis idempotency unavailable) |
-| `GET /api/v1/batches`     | `farm_staff`, `admin`, `super_admin` | `default` (`100 req / 60s`) | —               | `200` `PaginatedApiResponseDto<BatchDto>` | `400` (`VALIDATION_FAILED`), `401`, `403`                                                                                                                                                                 |
-| `GET /api/v1/batches/:id` | `farm_staff`, `admin`, `super_admin` | `default` (`100 req / 60s`) | —               | `200` `ApiResponseDto<BatchDto>`          | `400` (`VALIDATION_FAILED`), `401`, `403`, `404` (`BATCH_NOT_FOUND`)                                                                                                                                      |
+| `GET /api/v1/batches`     | `farm_staff`, `admin`, `super_admin` | `default` (`100 req / 60s`) | None            | `200` `PaginatedApiResponseDto<BatchDto>` | `400` (`VALIDATION_FAILED`), `401`, `403`                                                                                                                                                                 |
+| `GET /api/v1/batches/:id` | `farm_staff`, `admin`, `super_admin` | `default` (`100 req / 60s`) | None            | `200` `ApiResponseDto<BatchDto>`          | `400` (`VALIDATION_FAILED`), `401`, `403`, `404` (`BATCH_NOT_FOUND`)                                                                                                                                      |
 
-### DTOs, Projections & Validation Rules
+### DTOs, projections, and validation rules
 
 1. **`CreateBatchDto` (`POST /api/v1/batches`, `.strict()`)**:
    - `productId`: `zUuidV7()` (must reference a non-deleted product; `products.isActive = false` is allowed).
@@ -193,20 +193,20 @@ sequenceDiagram
 4. **Traceability DTO Alignment (`TraceRecordDto` in `apps/api/src/modules/farms/dto/trace-record.dto.ts`)**:
    - Update `traceBatchSummarySchema.harvestDate` and `traceBatchSummarySchema.expirationDate` from `zIsoDate()` to `z.iso.datetime()` and project `.toISOString()` in `TraceService.loadAndBackfill`.
 
-### Shared Contracts, Error Codes & Migration
+### Shared contracts, error codes, and migration
 
 - `@greenroots/shared` (`packages/shared/src/error-dictionary.ts`):
   - Register `BATCH_SEASON_STATUS_INVALID`, `BATCH_HARVEST_DATE_INVALID`, `BATCH_EXPIRED_AT_INTAKE`, and `FARM_FLASH_SALE_CONFIG_INVALID` in `API_ERROR_CODES` with Vietnamese copy in `API_ERROR_DICTIONARY` (`BATCH_NOT_FOUND` already exists).
 - `apps/api/src/common/constants/messages.constant.ts`:
   - Expand `MESSAGES.BATCHES` with English developer-facing descriptions for `SEASON_STATUS_INVALID`, `HARVEST_BEFORE_SEASON_START`, `HARVEST_IN_FUTURE`, `EXPIRED_AT_INTAKE`, and `CODE_GENERATION_EXHAUSTED`, plus `MESSAGES.FARMS.FLASH_SALE_CONFIG_INVALID` and `MESSAGES.VALIDATION.INVALID_QUANTITY_PRECISION`.
-- Database schema & migration (`apps/api/src/database/schemas/catalog.schema.ts`):
+- Database schema and migration (`apps/api/src/database/schemas/catalog.schema.ts`):
   - Alter `batches.harvestDate` and `batches.expirationDate` from `date()` to `timestamp({ withTimezone: true, mode: "date" }).notNull()`.
   - Add `check("batches_initial_quantity_positive", sql\`${table.initialQuantity} > 0\`)`, `check("batches_available_lte_initial", sql\`${table.availableQuantity} <= ${table.initialQuantity}\`)`, and `check("batches_expiration_after_harvest", sql\`${table.expirationDate} > ${table.harvestDate}\`)`.
   - Generate one forward-only migration converting existing `date` rows via `USING (...::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')` (preserving `expiration_date > harvest_date`) and update `seed-dates.constant.ts` / `tier2-catalog.seeder.ts` to produce `Date` instances relative to runtime.
 
-## Security & Reliability
+## Security and reliability
 
-### Access & Exposure Matrix
+### Access and exposure matrix
 
 | Route / Operation         | `@Public()` / `customer` / `sales` | `farm_staff` / `admin` / `super_admin` |
 | :------------------------ | :--------------------------------: | :------------------------------------: |
@@ -216,14 +216,14 @@ sequenceDiagram
 
 ### Controls
 
-- **RBAC & Principle of Least Privilege**: All batch intake and inventory read endpoints require `@ApiAuth(UserRole.FARM_STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)` enforced by `JwtAuthGuard` and `RolesGuard`. `sales` and `customer` accounts are denied with `403`.
-- **Idempotency (`@Idempotent()`)**: `POST /api/v1/batches` enforces `Idempotency-Key: <UUID>` via `IdempotencyInterceptor` (ADR-0008), failing closed with `503` if Redis is unavailable, returning `409` on concurrent in-flight duplicates, `422` on payload mismatch, and deleting the key if a validation or transaction exception aborts the request.
-- **Fail-Closed Threshold Configuration in Production**: `BatchesService` reads `flashSaleConfig.hoursThreshold` via `FarmSettingsService.getSettings()`. When `env.NODE_ENV === "production"`, missing `farms` (`404 FARM_NOT_FOUND`) or invalid `hoursThreshold <= 0` (`422 FARM_FLASH_SALE_CONFIG_INVALID`) aborts intake rather than silently assuming `48`. Only `development` and `test` fall back to `BUSINESS_RULES.FLASH_SALE_HOURS_THRESHOLD` on `FARM_NOT_FOUND` (with a logged warning).
-- **Concurrency & Lock Ordering**: Intake transactions always lock `products` (`FOR SHARE`) before `seasons` (`FOR SHARE`) in fixed order, preventing lock-order deadlocks with `ProductsService` (`DELETE /products/:id`) and `SeasonsService` (`PATCH /seasons/:id`). Each `batchCode` generation attempt runs in a clean transaction block so PG `23505` aborts roll back cleanly before retrying (max 3 attempts -> `409 CONCURRENCY_CONFLICT`).
-- **Input Strictness & Injection Defense**: `.strict()` on both `CreateBatchDto` and `ListBatchesQueryDto` rejects client-supplied `batchCode`, `status`, `availableQuantity`, or unknown query keys with `400`. `search` uses `zSanitizedString` + `escapeLikePattern` inside parameterized Drizzle `ILIKE`.
-- **Trace Cache Coherency**: Post-commit `TraceCacheService.invalidateByBatchCodes([created.batchCode])` removes any 30-second negative-cache marker (`trace:batch:miss:v1:<CODE>`) fail-open without blocking or rolling back committed batch creation.
+- **RBAC and principle of least privilege.** All batch intake and inventory read endpoints require `@ApiAuth(UserRole.FARM_STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)` enforced by `JwtAuthGuard` and `RolesGuard`. `sales` and `customer` accounts are denied with `403`.
+- **Idempotency (`@Idempotent()`).** `POST /api/v1/batches` enforces `Idempotency-Key: <UUID>` via `IdempotencyInterceptor` (ADR-0008), failing closed with `503` if Redis is unavailable, returning `409` on concurrent in-flight duplicates, `422` on payload mismatch, and deleting the key if a validation or transaction exception aborts the request.
+- **Fail-closed threshold configuration in production.** `BatchesService` reads `flashSaleConfig.hoursThreshold` via `FarmSettingsService.getSettings()`. When `env.NODE_ENV === "production"`, missing `farms` (`404 FARM_NOT_FOUND`) or invalid `hoursThreshold <= 0` (`422 FARM_FLASH_SALE_CONFIG_INVALID`) aborts intake rather than silently assuming `48`. Only `development` and `test` fall back to `BUSINESS_RULES.FLASH_SALE_HOURS_THRESHOLD` on `FARM_NOT_FOUND` (with a logged warning).
+- **Concurrency and lock ordering.** Intake transactions always lock `products` (`FOR SHARE`) before `seasons` (`FOR SHARE`) in fixed order, preventing lock-order deadlocks with `ProductsService` (`DELETE /products/:id`) and `SeasonsService` (`PATCH /seasons/:id`). Each `batchCode` generation attempt runs in a separate transaction block so PG `23505` aborts roll back before retrying (max 3 attempts, returning `409 CONCURRENCY_CONFLICT`).
+- **Input strictness and injection defense.** `.strict()` on both `CreateBatchDto` and `ListBatchesQueryDto` rejects client-supplied `batchCode`, `status`, `availableQuantity`, or unknown query keys with `400`. `search` uses `zSanitizedString` and `escapeLikePattern` inside parameterized Drizzle `ILIKE`.
+- **Trace cache coherency.** Post-commit `TraceCacheService.invalidateByBatchCodes([created.batchCode])` removes any 30-second negative-cache marker (`trace:batch:miss:v1:<CODE>`) fail-open without blocking or rolling back committed batch creation.
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | Invariant     | Name                                    | Formal Statement                                                                                                                                                                           | Enforcement Seam                                                                                    | Verification Test                                                                                                       |
 | :------------ | :-------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
@@ -234,7 +234,7 @@ sequenceDiagram
 | `INV-BATCH-5` | Active/Harvested Season & Lock Order    | Intake requires a non-deleted `productId` and a `seasonId` in `active` or `harvested` status with `harvestCalendarDateVn >= season.startDate`, locking `products -> seasons` (`FOR SHARE`) | `BatchesService.createBatch` `FOR SHARE` lock sequence + `Asia/Ho_Chi_Minh` date formatter          | `planning`/`completed` season returns `422`; soft-deleted product returns `404`; `04:00+07:00` on `startDate` succeeds  |
 | `INV-BATCH-6` | Idempotent Creation & Cache Cleanup     | `POST /api/v1/batches` enforces `Idempotency-Key` (replaying within 24h without creating duplicate batches) and clears any trace negative cache post-commit                                | `@Idempotent()` (`IdempotencyInterceptor`) + post-commit `TraceCacheService.invalidateByBatchCodes` | Replaying `POST /batches` with same `Idempotency-Key` returns `201` with identical `batchCode` and 1 DB row             |
 
-### Edge Cases (`EDGE-1..12`)
+### Edge cases (`EDGE-1..12`)
 
 | ID        | Case                                                                                                      | Expected Behaviour                                                                            |
 | :-------- | :-------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
@@ -251,37 +251,37 @@ sequenceDiagram
 | `EDGE-11` | `GET /batches?search=2026%25` (`%` or `_` wildcard in search)                                             | `escapeLikePattern` escapes wildcards for literal `batchCode` matching                        |
 | `EDGE-12` | `POST /batches` missing `Idempotency-Key` header                                                          | Rejected with `400` per ADR-0008                                                              |
 
-### Concurrency & Adversarial Matrix (`ADV-1..6`)
+### Concurrency and adversarial matrix (`ADV-1..6`)
 
 | ID      | Scenario                                                                                                          | Expected Behaviour                                                                                                                                               |
 | :------ | :---------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ADV-1` | Concurrent `POST /batches` (`Idempotency-Key: K1`) double-clicked at the exact same millisecond                   | `IdempotencyInterceptor` processes first request, rejects concurrent in-flight duplicate with `409`, and replays `201` once completed without creating 2 batches |
-| `ADV-2` | Code generator collides on `batches_batch_code_uidx` (`23505`) on attempt 1 during `POST /batches`                | First transaction rolls back cleanly; attempt 2 generates a fresh Crockford suffix and commits `201 Created`                                                     |
+| `ADV-2` | Code generator collides on `batches_batch_code_uidx` (`23505`) on attempt 1 during `POST /batches`                | First transaction rolls back; attempt 2 generates a fresh Crockford suffix and commits `201 Created`                                                             |
 | `ADV-3` | Concurrent `POST /batches` (`FOR SHARE` on `season`) and `PATCH /seasons/:id` transitioning season to `completed` | Serialized by row lock: either batch commits while season is `active`/`harvested`, or season commits `completed` first and intake fails `422`                    |
 | `ADV-4` | Concurrent `POST /batches` (`FOR SHARE` on `product`) and `DELETE /products/:id` (soft delete)                    | Serialized by `products` row lock (`products -> seasons`): if soft delete commits first, intake returns `404 PRODUCT_NOT_FOUND`                                  |
 | `ADV-5` | `NODE_ENV=production` with missing `farms` row or `hoursThreshold <= 0`                                           | Fails closed (`404 FARM_NOT_FOUND` / `422 FARM_FLASH_SALE_CONFIG_INVALID`), never silently defaulting to `48`                                                    |
 | `ADV-6` | `customer` or `sales` JWT calls `POST /batches`, `GET /batches`, or `GET /batches/:id`                            | `RolesGuard` rejects with `403 FORBIDDEN` before entering `BatchesService`                                                                                       |
 
-## Test Matrix
+## Test matrix
 
-- **Factories & Mothers (`apps/api/test/factories/`)**:
+- **Factories and Mothers (`apps/api/test/factories/`).**
   - Update `createBatch(db, overrides)` and `BatchMother` presets (`inStock()`, `nearExpiry()`, `expired()`) to emit `Date` instances for `harvestDate` and `expirationDate` matching the `timestamptz` schema.
-- **Unit specs (`apps/api/src/modules/inventory/batches.service.spec.ts`)**:
-  - `batchCode` format (`BATCH_CODE_REGEX`), Crockford alphabet, and 3-attempt `23505` collision retry + exhaustion (`409`).
+- **Unit specs (`apps/api/src/modules/inventory/batches.service.spec.ts`).**
+  - `batchCode` format (`BATCH_CODE_REGEX`), Crockford alphabet, and 3-attempt `23505` collision retry and exhaustion (`409`).
   - `shelfLifeDays` calculation, `< hoursThreshold` vs `>= hoursThreshold` boundary, past-expiry rejection (`422`), `Asia/Ho_Chi_Minh` `harvestDate >= season.startDate` edge case (`04:00+07:00`).
   - `NODE_ENV === "production"` fail-closed vs `test`/`development` fallback on `FARM_NOT_FOUND`.
   - Updated `trace.service.spec.ts` and `trace-cache.service.spec.ts` for ISO datetime `harvestDate` / `expirationDate`.
-- **E2E Integration suite (`apps/api/test/integration/batches.spec.ts`)**:
-  - `POST /api/v1/batches`: happy path (`in_stock` and `near_expiry` against dynamic `FarmSettings`), `Idempotency-Key` replay (`201` identical `batchCode`) & payload mismatch (`422`), client-supplied `batchCode` rejection (`400`), season status gates (`planning`/`completed` -> `422`), soft-deleted product (`404`), inactive product (`201`), negative/zero/3-decimal quantities (`400`), past expiry (`422`), RBAC matrix (`farm_staff`/`admin`/`super_admin` pass; `sales`/`customer`/unauthenticated fail), and post-commit negative trace cache clearing.
-  - `GET /api/v1/batches` & `GET /api/v1/batches/:id`: `productId`, `seasonId`, `status`, `search` (including wildcard escaping), `sort`, pagination, unknown query key (`400`), `404` on missing `:id`, and historical read after `product` soft-delete.
+- **E2E integration suite (`apps/api/test/integration/batches.spec.ts`).**
+  - `POST /api/v1/batches`: happy path (`in_stock` and `near_expiry` against dynamic `FarmSettings`), `Idempotency-Key` replay (`201` identical `batchCode`) and payload mismatch (`422`), client-supplied `batchCode` rejection (`400`), season status gates (`planning`/`completed` returning `422`), soft-deleted product (`404`), inactive product (`201`), negative/zero/3-decimal quantities (`400`), past expiry (`422`), RBAC matrix (`farm_staff`/`admin`/`super_admin` pass; `sales`/`customer`/unauthenticated fail), and post-commit negative trace cache clearing.
+  - `GET /api/v1/batches` and `GET /api/v1/batches/:id`: `productId`, `seasonId`, `status`, `search` (including wildcard escaping), `sort`, pagination, unknown query key (`400`), `404` on missing `:id`, and historical read after `product` soft-delete.
   - DB `CHECK` constraint integration assertions verifying raw invalid inserts (`initial_quantity <= 0`, `available_quantity > initial_quantity`, `expiration_date <= harvest_date`) fail with `23514`.
-- **Verification commands**:
+- **Verification commands.**
   - Run `bun run types:sync`, `bun run check`, `bun run test`, and `bun run test:e2e`.
 
-## Risks & Rollback
+## Risks and rollback
 
-- **Downstream contract & sibling synchronization (`#81`, `#34`, `#45`, `#47`)**:
-  - `#81` (`GET /products` live stock) and `#34` (`@Cron("0 0 * * *")` expiry scanner & near-expiry listing) can now compare `batches.expiration_date > NOW()` directly against `timestamptz` without calendar-timezone conversion hacks.
-  - `#45` (`SF-03` TraceView) must format ISO datetime strings returned by `TraceRecordDto.batch.harvestDate` and `expirationDate`, and `#47` (`BO-03`) must send ISO-8601 `harvestDate` with offset + `Idempotency-Key` UUID header.
-- **Rollback**:
-  - Revert `InventoryModule` routes/services, `@greenroots/shared` additions, `TraceService`/`TraceRecordDto` date-string restoration, and re-run `bun run types:sync`. Because column type alteration (`date -> timestamptz`) is forward-only under `docs/standards/database-and-migrations.md` §5, rolling back the schema requires a compensating forward migration casting `timestamptz` back via `AT TIME ZONE 'Asia/Ho_Chi_Minh'`.
+- **Downstream contract and sibling synchronization (`#81`, `#34`, `#45`, `#47`).**
+  - `#81` (`GET /products` live stock) and `#34` (`@Cron("0 0 * * *")` expiry scanner and near-expiry listing) can now compare `batches.expiration_date > NOW()` directly against `timestamptz` without calendar-timezone conversion hacks.
+  - `#45` (`SF-03` TraceView) must format ISO datetime strings returned by `TraceRecordDto.batch.harvestDate` and `expirationDate`, and `#47` (`BO-03`) must send ISO-8601 `harvestDate` with offset and `Idempotency-Key` UUID header.
+- **Rollback.**
+  - Revert `InventoryModule` routes and services, `@greenroots/shared` additions, `TraceService` and `TraceRecordDto` date-string restoration, and re-run `bun run types:sync`. Because column type alteration (`date -> timestamptz`) is forward-only under `docs/standards/database-and-migrations.md` §5, rolling back the schema requires a compensating forward migration casting `timestamptz` back via `AT TIME ZONE 'Asia/Ho_Chi_Minh'`.

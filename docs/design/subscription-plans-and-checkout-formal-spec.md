@@ -7,19 +7,19 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Subscription Plans CRUD & Prepaid Snapshot Checkout Formal Specification
+# Subscription plans CRUD & prepaid snapshot checkout formal specification
 
-## Overview & Context
+## Overview & context
 
 This specification defines the domain contracts, RBAC boundaries, database invariants, and operational workflows for the split children of `#30` (Epic `#12`), recorded in `ADR-0041` (extending `ADR-0005`, `ADR-0008`, `ADR-0018`, `ADR-0030`, `ADR-0034`, and `ADR-0038`).
 
 ### Goals
 
-- **Child A — Subscription Plans CRUD**: Provide public active-plan listing (`GET /api/v1/subscription-plans`), admin full listing (`GET /api/v1/subscription-plans/admin`), and admin plan creation/update/soft-retirement (`POST /api/v1/subscription-plans`, `PATCH /api/v1/subscription-plans/:id`) with `isActive = false` retirement and unique active `slug` enforcement.
-- **Child B — Prepaid Subscription Checkout & Customer Reads**: Extend `SubscriptionStatus` with `PENDING_PAYMENT`, snapshot `receiverName` and `receiverPhone` alongside plan and shipping-quote snapshots in `subscriptions`, collect `plan.price + totalDeliveries * shippingFeePerDelivery` atomically via `payments` (`PaymentsModule`), and expose customer-owned read endpoints (`GET /api/v1/subscriptions/me`, `GET /api/v1/subscriptions/:id`).
+- **Child A: Subscription plans CRUD.** Provide public active-plan listing (`GET /api/v1/subscription-plans`), admin full listing (`GET /api/v1/subscription-plans/admin`), and admin plan creation/update/soft-retirement (`POST /api/v1/subscription-plans`, `PATCH /api/v1/subscription-plans/:id`) with `isActive = false` retirement and unique active `slug` enforcement.
+- **Child B: Prepaid subscription checkout & customer reads.** Extend `SubscriptionStatus` with `PENDING_PAYMENT`, snapshot `receiverName` and `receiverPhone` alongside plan and shipping-quote snapshots in `subscriptions`, collect `plan.price + totalDeliveries * shippingFeePerDelivery` atomically via `payments` (`PaymentsModule`), and expose customer-owned read endpoints (`GET /api/v1/subscriptions/me`, `GET /api/v1/subscriptions/:id`).
 - Sync generated OpenAPI contracts via `bun run types:sync` after each child's API surface lands.
 
-### Non-Goals
+### Non-goals
 
 - 04:00 Tuesday/Friday cron child-order generation, shortage alerts, and customer pause/resume/cancel endpoints (`#31`).
 - PayOS driver adapter and HMAC webhook handler implementation (`#242`, `#243`).
@@ -52,16 +52,16 @@ graph TD
     SubSvc --> PG
 ```
 
-## Operational Flow
+## Operational flow
 
-### 1. Subscription Plans CRUD (Child A)
+### 1. Subscription plans CRUD (Child A)
 
 1. `GET /api/v1/subscription-plans`: Public endpoint returning `subscription_plans` where `isActive = true` and `deletedAt IS NULL`, ordered deterministically.
 2. `GET /api/v1/subscription-plans/admin`: `@ApiAuth(UserRole.ADMIN, UserRole.SUPER_ADMIN)` returning all non-deleted plans including `isActive = false`.
 3. `POST /api/v1/subscription-plans`: `@ApiAuth(UserRole.ADMIN, UserRole.SUPER_ADMIN)` validates positive `priceVnd`, `totalDeliveries`, and `weightPerDeliveryKg`, auto-generates kebab-case `slug` from `name` when omitted, and maps PostgreSQL `23505` on `subscription_plans_slug_uidx` to `409 SUBSCRIPTION_PLAN_SLUG_CONFLICT`.
 4. `PATCH /api/v1/subscription-plans/:id`: `@ApiAuth(UserRole.ADMIN, UserRole.SUPER_ADMIN)` updates mutable plan fields or soft-retires via `isActive = false` without affecting existing `subscriptions` snapshots. Missing or soft-deleted plan returns `404 SUBSCRIPTION_PLAN_NOT_FOUND`.
 
-### 2. Prepaid Subscription Checkout & Webhook Settlement (Child B)
+### 2. Prepaid subscription checkout & webhook settlement (Child B)
 
 ```mermaid
 sequenceDiagram
@@ -98,19 +98,19 @@ sequenceDiagram
 
 When PayOS delivers `POST /api/v1/payments/payos/webhook`, `PaymentsWebhookService` verifies HMAC-SHA256, locks `subscriptions -> payments` (`FOR UPDATE`), enforces idempotency (`PAID` / `referenceCode`) and `amountVnd === payment.amount` (`422`), refuses to resurrect `CANCELLED` subscriptions (recording `rawPayload` + `paidAt` with an error log), and transitions `PENDING_PAYMENT -> ACTIVE` (`reservationExpiresAt = null`).
 
-### 3. Customer Read Projection (Child B)
+### 3. Customer read projection (Child B)
 
 1. `GET /api/v1/subscriptions/me` (`@Get("me")` registered before `@Get(":id")`): Paginated (`page`, `limit`) list of `customerId = sub` subscriptions ordered by `createdAt DESC, id DESC`.
 2. `GET /api/v1/subscriptions/:id`: Validates UUIDv7 (`400 INVALID_UUID`) and queries `id = :id AND customerId = sub`; returns `404 SUBSCRIPTION_NOT_FOUND` for both missing and foreign rows. Projects `subscriptionCode`, snapshots, `remainingDeliveries`, `status`, `startDate`, `endDate`, `reservationExpiresAt`, and `paymentUrl` (populated strictly when `status === PENDING_PAYMENT`, otherwise `null`), omitting `payments.rawPayload`, `payments.referenceCode`, and `payments.verifiedBy`.
 
-## Security & Reliability
+## Security & reliability
 
 - **RBAC Isolation**: Plan mutations (`POST`/`PATCH`) and `/admin` listing require `UserRole.ADMIN` or `UserRole.SUPER_ADMIN` (`UserRole.STAFF` receives `403`). Subscription checkout and `/me` / `:id` reads require `UserRole.CUSTOMER`.
 - **Anti-Enumeration & Redirect Safety**: `GET /api/v1/subscriptions/:id` and `addressId` resolution return `404` regardless of whether the resource is absent or owned by another customer. `returnUrl`/`cancelUrl` are derived server-side from `env.STOREFRONT_URL`.
 - **Idempotency, Lock-Free Gateway I/O & Concurrency**: `POST /api/v1/subscriptions` enforces a user/route-scoped `Idempotency-Key` (`ADR-0008`, `ADR-0031`), serializes the `3` `PENDING_PAYMENT` cap on `users ... FOR UPDATE`, commits TX1 before calling `PaymentDriver.createPaymentLink`, and runs compensating cancellation on gateway errors (`ADR-0042`).
 - **Fail-Closed Payment Activation**: `subscriptions` never enter `ACTIVE` until `PaymentsWebhookService` verifies HMAC-SHA256 settlement (`#258`). Unpaid `PENDING_PAYMENT` rows carry `reservationExpiresAt = now + 15m` (`BUSINESS_RULES.ORDER_PAYMENT_TIMEOUT_MINUTES`) for expiry sweep (`#244`).
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | ID          | Name                               | Invariant Statement                                                                                                                                                                                                                                     | Enforcement Layer                                                         | Verification Target                                                                                                                      |
 | :---------- | :--------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------- |

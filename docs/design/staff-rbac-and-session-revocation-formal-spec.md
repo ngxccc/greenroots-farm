@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "2.0.0"
 ---
 
-# Staff RBAC & Session Revocation Formal Specification
+# Staff RBAC & session revocation formal specification
 
-## Overview & Context
+## Overview & context
 
 This document specifies the staff lifecycle defined by UC-05 and introduced by #77 (split from #18), with Backoffice consumption in #41. Authorization and audit decisions are recorded in ADR-0019; column-scoped write orchestration follows ADR-0020; session and cryptography mechanics follow ADR-0014, ADR-0015, ADR-0016, and ADR-0017.
 
@@ -26,7 +26,7 @@ This document specifies the staff lifecycle defined by UC-05 and introduced by #
 - Revoke all `refresh_tokens` in the same transaction and trigger Redis `revokeUser(userId, 900)` whenever a user is suspended/deactivated, changes role, or has credentials reset.
 - Record every effective staff mutation in an append-only `staff_audit_logs` table protected by a PostgreSQL trigger.
 
-### Non-Goals
+### Non-goals
 
 - Deleting users or transferring ownership of orders or logs.
 - Managing or promoting `customer` / `guest` accounts through `/api/v1/admin/users`.
@@ -74,9 +74,9 @@ Symbols and module layout:
 - `MailService` in `apps/api/src/modules/mail/mail.service.ts` adds `sendStaffInvitationEmail(to, fullName, token)` and `sendStaffCredentialResetEmail(to, fullName, token)` linking to `env.BACKOFFICE_URL/reset-password?token=...` with 24-hour copy.
 - `STAFF_ROLES` and `StaffAuditAction` / `StaffAuditSnapshot` live in `packages/shared` (`domain.enums.ts`, `business.constants.ts`, `jsonb-contracts.type.ts`) alongside the four new `API_ERROR_CODES`.
 
-## Operational Flow
+## Operational flow
 
-### 1. Invite Staff & Complete Activation
+### 1. Invite staff & complete activation
 
 ```mermaid
 sequenceDiagram
@@ -123,7 +123,7 @@ sequenceDiagram
     end
 ```
 
-### 2. Update Staff Profile, Role, or Status
+### 2. Update staff profile, role, or status
 
 ```mermaid
 sequenceDiagram
@@ -178,7 +178,7 @@ sequenceDiagram
     end
 ```
 
-### 3. Trigger Credential Reset (`super_admin`)
+### 3. Trigger credential reset (`super_admin`)
 
 ```mermaid
 sequenceDiagram
@@ -216,7 +216,7 @@ sequenceDiagram
     end
 ```
 
-### 4. Last-Super-Admin Concurrency Guard
+### 4. Last-super-admin concurrency guard
 
 ```mermaid
 sequenceDiagram
@@ -233,21 +233,21 @@ sequenceDiagram
     R2-->>R2: Count <= 1 and target is SA #2 -> ROLLBACK -> 422 LAST_SUPER_ADMIN
 ```
 
-## API Contract
+## API contract
 
 ### Endpoints
 
 All `/api/v1/admin/users*` endpoints live on `StaffController` (`version: "1"`), inherit class-level `@ApiBadRequestResponseRfc9457()` and `@ApiInternalServerErrorResponseRfc9457()`, and require JWT authentication via `@ApiAuth(...)`:
 
-| Method & Path                                      | Allowed Roles          | Success                                         | Additional RFC 9457 Errors                                                                                               | Notes                                                                       |
-| :------------------------------------------------- | :--------------------- | :---------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
-| `GET /api/v1/admin/users`                          | `admin`, `super_admin` | `200` `PaginatedApiResponseDto<StaffMemberDto>` | `401`, `403`, `422` (`STAFF_ROLE_INVALID` if `role` is `customer`/`guest`)                                               | Strict staff filter (`farm_staff`, `sales`, `admin`, `super_admin`)         |
-| `POST /api/v1/admin/users`                         | `super_admin`          | `201` `ApiResponseDto<StaffMemberDto>`          | `401`, `403`, `409` (`AUTH_EMAIL_ALREADY_EXISTS`), `422` (`STAFF_ROLE_INVALID`)                                          | Unusable password hash + 24h reset token + `staff.create` audit             |
-| `PATCH /api/v1/admin/users/:id`                    | `admin`, `super_admin` | `200` `ApiResponseDto<StaffMemberDto>`          | `401`, `403`, `404` (`STAFF_NOT_FOUND`), `422` (`STAFF_ROLE_INVALID`, `SELF_MODIFICATION_FORBIDDEN`, `LAST_SUPER_ADMIN`) | `admin` may only send `fullName`/`phone`; `role`/`status` by `admin` -> 403 |
-| `POST /api/v1/admin/users/:id/reset-credentials`   | `super_admin`          | `200` `ApiResponseDto<null>`                    | `401`, `403`, `404` (`STAFF_NOT_FOUND`), `422` (`SELF_MODIFICATION_FORBIDDEN`, `UNPROCESSABLE_ENTITY`)                   | Revokes sessions, issues 24h reset token, writes `staff.reset_credentials`  |
-| `POST /api/v1/auth/reset-password` (existing auth) | `@Public()`            | `200` `ApiResponseDto<null>`                    | `400` (`AUTH_RESET_TOKEN_INVALID`), `403` (`AUTH_ACCOUNT_SUSPENDED`)                                                     | Now sets `emailVerified = true` and rejects `suspended`/`inactive` users    |
+| Method & Path                                      | Allowed Roles          | Success                                         | Additional RFC 9457 Errors                                                                                               | Notes                                                                              |
+| :------------------------------------------------- | :--------------------- | :---------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| `GET /api/v1/admin/users`                          | `admin`, `super_admin` | `200` `PaginatedApiResponseDto<StaffMemberDto>` | `401`, `403`, `422` (`STAFF_ROLE_INVALID` if `role` is `customer`/`guest`)                                               | Strict staff filter (`farm_staff`, `sales`, `admin`, `super_admin`)                |
+| `POST /api/v1/admin/users`                         | `super_admin`          | `201` `ApiResponseDto<StaffMemberDto>`          | `401`, `403`, `409` (`AUTH_EMAIL_ALREADY_EXISTS`), `422` (`STAFF_ROLE_INVALID`)                                          | Unusable password hash + 24h reset token + `staff.create` audit                    |
+| `PATCH /api/v1/admin/users/:id`                    | `admin`, `super_admin` | `200` `ApiResponseDto<StaffMemberDto>`          | `401`, `403`, `404` (`STAFF_NOT_FOUND`), `422` (`STAFF_ROLE_INVALID`, `SELF_MODIFICATION_FORBIDDEN`, `LAST_SUPER_ADMIN`) | `admin` may only send `fullName`/`phone`; `role`/`status` by `admin` returns `403` |
+| `POST /api/v1/admin/users/:id/reset-credentials`   | `super_admin`          | `200` `ApiResponseDto<null>`                    | `401`, `403`, `404` (`STAFF_NOT_FOUND`), `422` (`SELF_MODIFICATION_FORBIDDEN`, `UNPROCESSABLE_ENTITY`)                   | Revokes sessions, issues 24h reset token, writes `staff.reset_credentials`         |
+| `POST /api/v1/auth/reset-password` (existing auth) | `@Public()`            | `200` `ApiResponseDto<null>`                    | `400` (`AUTH_RESET_TOKEN_INVALID`), `403` (`AUTH_ACCOUNT_SUSPENDED`)                                                     | Now sets `emailVerified = true` and rejects `suspended`/`inactive` users           |
 
-### DTOs & Projections
+### DTOs & projections
 
 `StaffMemberDto` closed projection (`STAFF_COLUMNS` in `apps/api/src/modules/users/staff.service.ts`), omitting `password`, `verificationToken`, `verificationExpiresAt`, `resetPasswordToken`, `resetPasswordExpiresAt`, `deletedAt`, and `rewardPoints`:
 
@@ -255,7 +255,7 @@ All `/api/v1/admin/users*` endpoints live on `StaffController` (`version: "1"`),
 | :-------------- | :--------------- | :-------------------- | :----------------------------------------- |
 | `id`            | UUIDv7 string    | `users.id`            | No                                         |
 | `email`         | string           | `users.email`         | Create only (normalized lowercase trimmed) |
-| `fullName`      | string, 1–100    | `users.fullName`      | Create / Update (`admin`, `super_admin`)   |
+| `fullName`      | string, 1 to 100 | `users.fullName`      | Create / Update (`admin`, `super_admin`)   |
 | `phone`         | string or `null` | `users.phone`         | Create / Update (`admin`, `super_admin`)   |
 | `role`          | `UserRole`       | `users.role`          | Create / Update (`super_admin` only)       |
 | `status`        | `UserStatus`     | `users.status`        | Update (`super_admin` only)                |
@@ -272,11 +272,11 @@ Input validation rules:
   - `page`: `zNumericString({ integer: true, min: 1 }).default(1)`.
   - `limit`: `zNumericString({ integer: true, min: 1, max: 100 }).default(20)`.
   - `sort`: whitelist enum `createdAt:desc` (default), `createdAt:asc`, `fullName:asc`, `fullName:desc`, `email:asc`, `email:desc`; always appends deterministic tie-breaker `id DESC`. Unknown query keys or unlisted `sort` values return `400 VALIDATION_FAILED`.
-- `CreateStaffDto` (`.strict()`): `email` (`zEmail()`), `fullName` (`zFullName()`), `phone` (`zPhoneNumber().nullable().optional()`), `role` (`z.enum(UserRole)` — `customer`/`guest` mapped to `422 STAFF_ROLE_INVALID`).
+- `CreateStaffDto` (`.strict()`): `email` (`zEmail()`), `fullName` (`zFullName()`), `phone` (`zPhoneNumber().nullable().optional()`), `role` (`z.enum(UserRole)`; `customer` and `guest` map to `422 STAFF_ROLE_INVALID`).
 - `UpdateStaffDto` (`.strict()`): optional `fullName` (`zFullName()`), `phone` (`zPhoneNumber().nullable()`), `role` (`z.enum(UserRole)`), `status` (`z.enum(UserStatus)`), with `.refine()` requiring at least one defined key (`MESSAGES.VALIDATION.AT_LEAST_ONE_FIELD` or staff-specific message). Unknown fields fail with `400 UNRECOGNIZED_KEYS`.
 - `:id` route parameter: validated via `ZodValidationPipe(zUuidV7())`, rejecting malformed UUIDs with `400 INVALID_UUID`.
 
-### Shared Contracts & Error Codes (`@greenroots/shared`)
+### Shared contracts & error codes (`@greenroots/shared`)
 
 Register in `packages/shared`:
 
@@ -288,33 +288,33 @@ Register in `packages/shared`:
   - `LAST_SUPER_ADMIN` (`422`)
   - `SELF_MODIFICATION_FORBIDDEN` (`422`)
   - `STAFF_ROLE_INVALID` (`422`)
-- `MESSAGES.STAFF` English developer details in `apps/api/src/common/constants/messages.constant.ts`, and `STAFF_AUDIT_LOG_IMMUTABLE` handling in `GlobalExceptionFilter` (`P0001` -> `403`, matching `FARMING_LOG_IMMUTABLE` precedent).
+- `MESSAGES.STAFF` English developer details in `apps/api/src/common/constants/messages.constant.ts`, and `STAFF_AUDIT_LOG_IMMUTABLE` handling in `GlobalExceptionFilter` (`P0001` maps to `403`, matching `FARMING_LOG_IMMUTABLE` precedent).
 
-### Schema & Migration (`database-and-migrations.md` §5)
+### Schema & migration (`database-and-migrations.md` §5)
 
 1. **Enums**: `staffAuditActionEnum` in `apps/api/src/database/schemas/enums.schema.ts` backed by `StaffAuditAction` from `@greenroots/shared`.
-2. **Table `staff_audit_logs`**: defined in `apps/api/src/database/schemas/user.schema.ts` (and registered in `relations.ts`) with `primaryKeyUuid`, `actorId` (`uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT`), `targetUserId` (`uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT`), `action` (`staff_audit_action NOT NULL`), `before` (`jsonb.$type<StaffAuditSnapshot | null>()`), `after` (`jsonb.$type<StaffAuditSnapshot | null>()`), `createdAt` (`timestamptz NOT NULL DEFAULT now()` — no `updatedAt`), plus composite B-tree indexes `(target_user_id, created_at)` and `(actor_id, created_at)`.
+2. **Table `staff_audit_logs`**: defined in `apps/api/src/database/schemas/user.schema.ts` (and registered in `relations.ts`) with `primaryKeyUuid`, `actorId` (`uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT`), `targetUserId` (`uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT`), `action` (`staff_audit_action NOT NULL`), `before` (`jsonb.$type<StaffAuditSnapshot | null>()`), `after` (`jsonb.$type<StaffAuditSnapshot | null>()`), `createdAt` (`timestamptz NOT NULL DEFAULT now()`, with no `updatedAt`), plus composite B-tree indexes `(target_user_id, created_at)` and `(actor_id, created_at)`.
 3. **Immutability trigger**: forward-only Drizzle custom SQL migration installs `prevent_staff_audit_log_mutation()` and `trg_immutable_staff_audit_logs` (`BEFORE UPDATE OR DELETE ON staff_audit_logs FOR EACH ROW`, raising `STAFF_AUDIT_LOG_IMMUTABLE`), matching `20261113020004_immutable_farming_logs`. Note: PostgreSQL row triggers do not fire on `TRUNCATE`, so `truncateAllTables()` in test cleanup remains unaffected.
 
-## Security & Reliability
+## Security & reliability
 
-### Role Matrix
+### Role matrix
 
 | Action                                    | `guest` / `customer` | `farm_staff` | `sales` | `admin` | `super_admin` |
 | :---------------------------------------- | :------------------: | :----------: | :-----: | :-----: | :-----------: |
-| Read staff directory (`GET /admin/users`) |          —           |      —       |    —    |   Yes   |      Yes      |
-| Edit `fullName` / `phone` (`PATCH`)       |          —           |      —       |    —    |   Yes   |      Yes      |
-| Create staff account (`POST`)             |          —           |      —       |    —    |    —    |      Yes      |
-| Change `role` (`PATCH`)                   |          —           |      —       |    —    |    —    |      Yes      |
-| Change `status` (`PATCH`)                 |          —           |      —       |    —    |    —    |      Yes      |
-| Trigger credential reset (`POST`)         |          —           |      —       |    —    |    —    |      Yes      |
-| Change own `role`/`status` or self-reset  |          —           |      —       |    —    |   No    |      No       |
+| Read staff directory (`GET /admin/users`) |          No          |      No      |   No    |   Yes   |      Yes      |
+| Edit `fullName` / `phone` (`PATCH`)       |          No          |      No      |   No    |   Yes   |      Yes      |
+| Create staff account (`POST`)             |          No          |      No      |   No    |   No    |      Yes      |
+| Change `role` (`PATCH`)                   |          No          |      No      |   No    |   No    |      Yes      |
+| Change `status` (`PATCH`)                 |          No          |      No      |   No    |   No    |      Yes      |
+| Trigger credential reset (`POST`)         |          No          |      No      |   No    |   No    |      Yes      |
+| Change own `role`/`status` or self-reset  |          No          |      No      |   No    |   No    |      No       |
 
 ### Controls
 
 - **Authorization & strict boundary**: `RolesGuard` rejects callers outside `@ApiAuth(...)` with `403 FORBIDDEN`. Inside `StaffService.updateStaff`, an `admin` supplying `role` or `status` is rejected with `403 FORBIDDEN` before reading/mutating the target. Non-staff targets (`customer`/`guest`) return `404 STAFF_NOT_FOUND` so customer existence cannot be probed via `/admin/users`.
 - **Write-ownership & projection safety**: Writes follow ADR-0020's tx-scoped collaborator rule (`AuthService` owns identity/reset tokens, `ProfileService` owns `fullName`/`phone`, `StaffService` owns `role`/`status`). Every read and `RETURNING` clause uses closed `STAFF_COLUMNS`; `select *` is forbidden.
-- **Invitation & reset secrecy**: Tokens are 32 random bytes (`64` hex chars), stored solely as SHA-256 digests with a 24-hour TTL (`STAFF_INVITE_TOKEN_TTL_SECONDS = 86400`). They are never returned in HTTP responses, stored in `staff_audit_logs`, or logged.
+- **Invitation & reset secrecy**: Tokens are 32 random bytes (`64` hex chars), stored only as SHA-256 digests with a 24-hour TTL (`STAFF_INVITE_TOKEN_TTL_SECONDS = 86400`). They are never returned in HTTP responses, stored in `staff_audit_logs`, or logged.
 - **Self-modification**: `actorId === targetId` rejects any `role` or `status` modification and any `POST .../reset-credentials` call with `422 SELF_MODIFICATION_FORBIDDEN`, while allowing an `admin`/`super_admin` to edit their own `fullName`/`phone`.
 - **Lock ordering & last super admin**: Any `PATCH` that could reduce the active `super_admin` count acquires `FOR UPDATE` on active `super_admin` rows ordered by `id ASC` before acquiring `FOR UPDATE` on `targetId` (consistent lock order on `users` rows by `id ASC` or parent-set-before-target prevents deadlocks under `READ COMMITTED`).
 - **Session termination & 15-minute residual window**: Suspending, deactivating, changing `role`, or resetting credentials deletes all `refresh_tokens` for `targetId` inside the database transaction and calls `redisService.revokeUser(targetId, 900)` after commit. Because `revokeUser` is fail-open (ADR-0016), database deletion is authoritative for refresh and login/password-reset paths, while stateless JWT access tokens carry a **worst-case 15-minute residual window** during a Redis outage (`ACCESS_TOKEN_TTL_SECONDS = 900`).
@@ -322,19 +322,19 @@ Register in `packages/shared`:
 - **Failure behaviour**: Expensive scrypt hashing (`POST /admin/users`) and token generation run _before_ opening the DB transaction (`database-and-migrations.md` §4). A BullMQ/Redis outage after `POST /admin/users` commit logs an error and still returns `201` because the 24-hour token is persisted and resendable via `POST .../reset-credentials`. Conversely, `POST .../reset-credentials` propagates mail enqueue errors so an admin knows the reset link was not queued.
 - **Rate limiting**: Admin routes use `CustomThrottlerGuard` (`default` tier: `100 req / 60s`); `POST /auth/reset-password` keeps the `auth` tier (`5 req / 60s`).
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
-| Invariant     | Name                   | Formal Statement                                                                                                                                                             | Enforcement Seam                                                    | Verification Test                                                                     |
-| :------------ | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------------------------------ |
-| `INV-STAFF-1` | Last Active SuperAdmin | $\forall t: \lvert\{u : u.\text{role} = \text{super\_admin} \land u.\text{status} = \text{active} \land u.\text{deletedAt} = \text{null}\}\rvert \ge 1$                      | `StaffService.updateStaff` `FOR UPDATE` lock + transaction          | Demoting/suspending last super admin -> `422 LAST_SUPER_ADMIN`                        |
-| `INV-STAFF-2` | No Self-Modification   | $(\text{Update}(a, a, \Delta) \land (\Delta.\text{role} \lor \Delta.\text{status})) \lor \text{ResetCreds}(a, a) \implies \bot$                                              | `StaffService` actor vs target check                                | Self role/status change or self reset -> `422 SELF_MODIFICATION_FORBIDDEN`            |
-| `INV-STAFF-3` | Session Revocation     | $(\Delta.\text{status} \in \{\text{suspended}, \text{inactive}\} \lor \Delta.\text{role} \lor \text{ResetCreds}) \implies \lvert\text{RefreshTokens}(u)\rvert = 0$ at commit | Transaction deletes `refresh_tokens`; `revokeUser(id, 900)` post-tx | Refresh -> `401`; access token -> `401` (with Redis up)                               |
-| `INV-STAFF-4` | Audit Completeness     | Every effective create, profile edit, role change, status change, combined update, or credential reset writes 1 `staff_audit_logs` row in-tx                                 | `AuditService.record(tx)` inside mutation transaction               | Failed audit insert rolls back `users` write                                          |
-| `INV-STAFF-5` | Audit Immutability     | $\nexists$ successful `UPDATE` or `DELETE` on `staff_audit_logs`                                                                                                             | `trg_immutable_staff_audit_logs` DB trigger                         | Direct SQL `UPDATE`/`DELETE` fails with `STAFF_AUDIT_LOG_IMMUTABLE`                   |
-| `INV-STAFF-6` | Invitation Secrecy     | Raw reset token $\notin$ HTTP response $\land$ $\notin$ `staff_audit_logs` $\land$ $\notin$ logs; only `sha256(token)` stored                                                | `AuthService` tx helpers + closed `STAFF_COLUMNS`                   | Response & audit JSONB exclude password/token fields                                  |
-| `INV-STAFF-7` | Staff-Only Boundary    | Directory reads and admin mutations only target $u.\text{role} \in \text{STAFF\_ROLES}$; assigning `customer`/`guest` is forbidden                                           | `StaffService` filter & role validation                             | Customer target -> `404 STAFF_NOT_FOUND`; `customer` role -> `422 STAFF_ROLE_INVALID` |
+| Invariant     | Name                   | Formal Statement                                                                                                                                                             | Enforcement Seam                                                    | Verification Test                                                                               |
+| :------------ | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------- |
+| `INV-STAFF-1` | Last Active SuperAdmin | $\forall t: \lvert\{u : u.\text{role} = \text{super\_admin} \land u.\text{status} = \text{active} \land u.\text{deletedAt} = \text{null}\}\rvert \ge 1$                      | `StaffService.updateStaff` `FOR UPDATE` lock + transaction          | Demoting/suspending last super admin returns `422 LAST_SUPER_ADMIN`                             |
+| `INV-STAFF-2` | No Self-Modification   | $(\text{Update}(a, a, \Delta) \land (\Delta.\text{role} \lor \Delta.\text{status})) \lor \text{ResetCreds}(a, a) \implies \bot$                                              | `StaffService` actor vs target check                                | Self role/status change or self reset returns `422 SELF_MODIFICATION_FORBIDDEN`                 |
+| `INV-STAFF-3` | Session Revocation     | $(\Delta.\text{status} \in \{\text{suspended}, \text{inactive}\} \lor \Delta.\text{role} \lor \text{ResetCreds}) \implies \lvert\text{RefreshTokens}(u)\rvert = 0$ at commit | Transaction deletes `refresh_tokens`; `revokeUser(id, 900)` post-tx | Refresh returns `401`; access token returns `401` (with Redis up)                               |
+| `INV-STAFF-4` | Audit Completeness     | Every effective create, profile edit, role change, status change, combined update, or credential reset writes 1 `staff_audit_logs` row in-tx                                 | `AuditService.record(tx)` inside mutation transaction               | Failed audit insert rolls back `users` write                                                    |
+| `INV-STAFF-5` | Audit Immutability     | $\nexists$ successful `UPDATE` or `DELETE` on `staff_audit_logs`                                                                                                             | `trg_immutable_staff_audit_logs` DB trigger                         | Direct SQL `UPDATE`/`DELETE` fails with `STAFF_AUDIT_LOG_IMMUTABLE`                             |
+| `INV-STAFF-6` | Invitation Secrecy     | Raw reset token $\notin$ HTTP response $\land$ $\notin$ `staff_audit_logs` $\land$ $\notin$ logs; only `sha256(token)` stored                                                | `AuthService` tx helpers + closed `STAFF_COLUMNS`                   | Response & audit JSONB exclude password/token fields                                            |
+| `INV-STAFF-7` | Staff-Only Boundary    | Directory reads and admin mutations only target $u.\text{role} \in \text{STAFF\_ROLES}$; assigning `customer`/`guest` is forbidden                                           | `StaffService` filter & role validation                             | Customer target returns `404 STAFF_NOT_FOUND`; `customer` role returns `422 STAFF_ROLE_INVALID` |
 
-### Edge Cases (`EDGE-1..18`)
+### Edge cases (`EDGE-1..18`)
 
 | ID        | Case                                                                                  | Expected Behaviour                                                            |
 | :-------- | :------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------- |
@@ -344,7 +344,7 @@ Register in `packages/shared`:
 | `EDGE-4`  | `POST /admin/users` with unknown fields (`password`, `emailVerified`, `rewardPoints`) | `400 VALIDATION_FAILED` (`UNRECOGNIZED_KEYS`)                                 |
 | `EDGE-5`  | `POST /admin/users` when BullMQ/Redis fails after commit                              | Logs error, returns `201`; admin can resend via `reset-credentials`           |
 | `EDGE-6`  | `GET /admin/users?role=customer` or `role=guest`                                      | `422 STAFF_ROLE_INVALID`                                                      |
-| `EDGE-7`  | `GET /admin/users?q=50%` (SQL wildcard characters in `q`)                             | `%` and `_` escaped; matches literal substring safely                         |
+| `EDGE-7`  | `GET /admin/users?q=50%` (SQL wildcard characters in `q`)                             | `%` and `_` escaped; matches literal substring                                |
 | `EDGE-8`  | `GET /admin/users?sort=password:asc` or unknown query key                             | `400 VALIDATION_FAILED`                                                       |
 | `EDGE-9`  | `PATCH /admin/users/:id` with `{}` (empty body)                                       | `400 VALIDATION_FAILED`                                                       |
 | `EDGE-10` | `PATCH /admin/users/:id` called by `admin` with `role` or `status`                    | `403 FORBIDDEN`                                                               |
@@ -357,17 +357,17 @@ Register in `packages/shared`:
 | `EDGE-17` | `POST /auth/reset-password` with valid invite token when staff was later `suspended`  | `403 AUTH_ACCOUNT_SUSPENDED`; password unchanged, `emailVerified` stays false |
 | `EDGE-18` | `POST /auth/reset-password` with valid 24h invite token on active invited staff       | `200 OK`; sets `password`, sets `emailVerified = true`, staff can login       |
 
-### Concurrency & Adversarial Matrix (`ADV-1..5`)
+### Concurrency & adversarial matrix (`ADV-1..5`)
 
 | ID      | Scenario                                                                       | Expected Behaviour                                                                                                     |
 | :------ | :----------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
 | `ADV-1` | Two concurrent requests demoting/suspending the last two active `super_admin`s | Serialized by `FOR UPDATE` on active `super_admin` rows; one commits (`200`), second gets `422 LAST_SUPER_ADMIN`       |
-| `ADV-2` | Two concurrent `POST /admin/users` requests with the exact same email          | One commits (`201`), second hits `users_email_uidx` (`23505`) -> mapped to `409 AUTH_EMAIL_ALREADY_EXISTS`             |
-| `ADV-3` | Suspended or demoted staff sends requests with cached JWT while Redis is up    | `JwtAuthGuard` sees `auth:revoked:user:<id>` -> `401` immediately; refresh fails `401`                                 |
+| `ADV-2` | Two concurrent `POST /admin/users` requests with the exact same email          | One commits (`201`), second hits `users_email_uidx` (`23505`), which maps to `409 AUTH_EMAIL_ALREADY_EXISTS`           |
+| `ADV-3` | Suspended or demoted staff sends requests with cached JWT while Redis is up    | `JwtAuthGuard` sees `auth:revoked:user:<id>` and returns `401` immediately; refresh fails with `401`                   |
 | `ADV-4` | Suspended or demoted staff sends requests with cached JWT while Redis is down  | `JwtAuthGuard` fails open (max 15m residual window); `POST /auth/refresh` and `POST /auth/login` reject via PostgreSQL |
-| `ADV-5` | Privileged SQL or ORM attempt to `UPDATE` or `DELETE` `staff_audit_logs`       | Trigger raises `P0001` (`STAFF_AUDIT_LOG_IMMUTABLE`) -> transaction aborts, `GlobalExceptionFilter` returns `403`      |
+| `ADV-5` | Privileged SQL or ORM attempt to `UPDATE` or `DELETE` `staff_audit_logs`       | Trigger raises `P0001` (`STAFF_AUDIT_LOG_IMMUTABLE`), transaction aborts, and `GlobalExceptionFilter` returns `403`    |
 
-## Test Matrix
+## Test matrix
 
 - **Helper upgrade (`apps/api/test/helpers/auth.helper.ts`)**: Keep `createAuthenticatedAdmin(db, jwtService, overrides)` backward-compatible (default `UserRole.SUPER_ADMIN`) and support explicit role invocation (e.g., `createAuthenticatedStaff(db, jwtService, role, overrides)` or explicit `role` parameter) plus `captureMailTokens(app)` spying on `sendStaffInvitationEmail` and `sendStaffCredentialResetEmail`.
 - **Unit specs**:
@@ -376,7 +376,7 @@ Register in `packages/shared`:
 - **E2E Integration suite (`apps/api/test/integration/staff.spec.ts`)**:
   - Full RBAC matrix across `customer`, `farm_staff`, `sales`, `admin`, `super_admin`, and unauthenticated calls on all 4 `/api/v1/admin/users*` endpoints.
   - `GET /api/v1/admin/users`: filters (`role`, `status`, `q` including wildcard escaping), sorting, pagination envelope (`PaginatedApiResponseDto`), customer/guest exclusion, closed projection verification.
-  - `POST /api/v1/admin/users`: `201` creation, unusable password cannot log in, captured raw token works on `POST /auth/reset-password` -> sets `emailVerified = true` -> staff logs in; rejects `customer`/`guest` (`422 STAFF_ROLE_INVALID`) and duplicate emails (`409`).
+  - `POST /api/v1/admin/users`: `201` creation, unusable password cannot log in, captured raw token works on `POST /auth/reset-password` (setting `emailVerified = true` so staff can log in); rejects `customer`/`guest` (`422 STAFF_ROLE_INVALID`) and duplicate emails (`409`).
   - `PATCH /api/v1/admin/users/:id`: `admin` profile edit (`200`), `admin` role/status attempt (`403`), `super_admin` role/status change (`200`), self-modification (`422 SELF_MODIFICATION_FORBIDDEN`), last super admin (`422 LAST_SUPER_ADMIN`), customer target (`404 STAFF_NOT_FOUND`), no-op skip.
   - `POST /api/v1/admin/users/:id/reset-credentials`: `200`, revokes active refresh + Redis session, sends Backoffice reset email, rejects self (`422`) and `suspended`/`inactive` (`422`).
   - Session revocation (`INV-STAFF-3`): suspending, deactivating, or demoting revokes `refresh_tokens` in DB and triggers `401` on cached access token and refresh attempt.
@@ -384,9 +384,9 @@ Register in `packages/shared`:
   - Concurrency (`Promise.all`): concurrent last-super-admin demotions (`ADV-1`) and duplicate staff creation (`ADV-2`).
 - **Contract propagation**: run `bun run types:sync` after route/DTO changes and commit updated `apps/api/openapi.json` and generated client/test contracts.
 
-## Risks & Rollback
+## Risks & rollback
 
-- **Lock contention on `super_admin` mutations**: Locking active `super_admin` rows serializes concurrent role/status changes on super admins. Acceptable given low administrative mutation frequency; lock order (`active super_admin rows ordered by id ASC` -> `targetId`) prevents deadlocks.
+- **Lock contention on `super_admin` mutations**: Locking active `super_admin` rows serializes concurrent role/status changes on super admins. Acceptable given low administrative mutation frequency; lock order (`active super_admin rows ordered by id ASC` before `targetId`) prevents deadlocks.
 - **Residual access-token window during Redis outage**: Documented 15-minute bound (`ACCESS_TOKEN_TTL_SECONDS = 900`); refresh and login remain immediately authoritative in PostgreSQL.
 - **Unbounded audit table growth**: `staff_audit_logs` grows monotonically; future archival must add a deliberate retention ADR and partition/detach strategy rather than relaxing the immutability trigger.
 - **Rollback**: Revert the application PR and re-run `bun run types:sync`. If rolling back the database schema in a non-production environment, run a forward compensating migration dropping `trg_immutable_staff_audit_logs`, `prevent_staff_audit_log_mutation()`, `staff_audit_logs`, and `staff_audit_action`.

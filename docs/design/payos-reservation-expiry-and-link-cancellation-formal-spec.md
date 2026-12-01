@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# PayOS Reservation Expiry Sweep and Upstream Link Cancellation Formal Specification
+# PayOS reservation expiry sweep and upstream link cancellation formal specification
 
-## Overview & Context
+## Overview and context
 
 This specification defines the 15-minute `PENDING_PAYMENT` reservation expiry sweep and post-commit upstream PayOS link cancellation for both retail orders and prepaid subscriptions under issue `#244` (parent epic `#11`, split from `#29`).
 
@@ -32,7 +32,7 @@ This spec closes the remaining gaps:
 - Wire `SubscriptionsModule` into `OrdersModule` and update `OrdersExpiryService.runSweep` to execute order and subscription sweeps in independent `try/catch` blocks.
 - Cover all expiry and cancellation paths (including `cancelPaymentLink` failure/timeout resilience) in unit and integration tests (`orders-expiry.service.spec.ts`, `orders-payos-checkout.spec.ts`, `subscriptions.service.spec.ts`).
 
-### Non-Goals
+### Non-goals
 
 - Adding a separate BullMQ `order-queue` or a second `setInterval` timer for subscriptions (`ADR-0038`).
 - Staff payment ledger or manual refund reconciliation endpoints (`#245`).
@@ -60,9 +60,9 @@ graph TD
     Driver -->|"10s AbortSignal timeout"| PayOS
 ```
 
-## Operational Flow
+## Operational flow
 
-### 1. Expiry Sweep (`OrdersExpiryService.runSweep`)
+### 1. Expiry sweep (`OrdersExpiryService.runSweep`)
 
 ```mermaid
 sequenceDiagram
@@ -104,22 +104,22 @@ sequenceDiagram
     Cron-->>Cron: Return expiredOrderCount + expiredSubscriptionCount
 ```
 
-### 2. Customer Self-Cancel & Staff Cancel (`PENDING_PAYMENT` Orders)
+### 2. Customer self-cancel and staff cancel (`PENDING_PAYMENT` orders)
 
 When `OrdersService.cancelMyOrder` or `OrdersService.updateOrderStatus(..., OrderStatus.CANCELLED)` cancels an order:
 
 1. Inside `db.transaction`, `cancelOrderWithinTx` updates `orders` and any `PENDING` `PAYMENT` row in `payments`, returning the cancelled `orderCode` (when `paymentMethod === PaymentMethod.PAYOS` and `orderCode !== null`).
-2. Strictly **after** `db.transaction` resolves, the service invokes `cancelPaymentLinksBestEffort` for that `orderCode` so an active VietQR link does not remain scannable on PayOS for the remainder of the 15-minute window.
+2. Strictly after `db.transaction` resolves, the service invokes `cancelPaymentLinksBestEffort` for that `orderCode` so an active VietQR link does not remain scannable on PayOS for the remainder of the 15-minute window.
 
-## Security & Reliability
+## Security and reliability
 
-- **Zero network I/O inside `FOR UPDATE` transactions (`ADR-0042`)**: `PaymentDriver.cancelPaymentLink` is never called inside `db.transaction`. Perishable FEFO `batch_allocations`, `users.rewardPoints`, and `PENDING_PAYMENT` caps are released immediately upon DB commit regardless of PayOS availability.
-- **No head-of-line blocking under PayOS outage**: `expireStaleReservations` commits all DB cancellations in the batch (both `COD` and `PAYOS`) before running `cancelPaymentLinksBestEffort`. With `PAYOS_REQUEST_TIMEOUT_MS = 10_000` and bounded concurrency (e.g., `5`), even a full outage across `50` expired links does not block COD expirations or hold DB locks.
-- **Best-effort upstream cancellation**: If `cancelPaymentLink` throws (gateway timeout, 5xx, or link already cancelled/paid on PayOS), `cancelPaymentLinksBestEffort` logs a warning/error with `orderCode` and continues without rolling back local DB state. Any rare late payment arriving after local `CANCELLED` commit is caught fail-closed by `PaymentsWebhookService` (`ADR-0041`, `ADR-0042`).
-- **Domain fault isolation**: `OrdersExpiryService.runSweep` wraps order expiry and subscription expiry in separate `try/catch` blocks so an unexpected failure in one sweep never starves the other.
-- **No circular module dependency**: `OrdersModule` imports `SubscriptionsModule` (which imports `UsersModule`, `FarmsModule`, `ShippingModule`, `PaymentsModule` and does not import `OrdersModule`).
+- **Zero network I/O inside `FOR UPDATE` transactions (`ADR-0042`).** `PaymentDriver.cancelPaymentLink` is never called inside `db.transaction`. Perishable FEFO `batch_allocations`, `users.rewardPoints`, and `PENDING_PAYMENT` caps are released immediately upon DB commit regardless of PayOS availability.
+- **No head-of-line blocking under PayOS outage.** `expireStaleReservations` commits all DB cancellations in the batch (both `COD` and `PAYOS`) before running `cancelPaymentLinksBestEffort`. With `PAYOS_REQUEST_TIMEOUT_MS = 10_000` and bounded concurrency (for example, `5`), even a full outage across `50` expired links does not block COD expirations or hold DB locks.
+- **Best-effort upstream cancellation.** If `cancelPaymentLink` throws (gateway timeout, 5xx, or link already cancelled or paid on PayOS), `cancelPaymentLinksBestEffort` logs a warning or error with `orderCode` and continues without rolling back local DB state. Any late payment arriving after local `CANCELLED` commit is caught fail-closed by `PaymentsWebhookService` (`ADR-0041`, `ADR-0042`).
+- **Domain fault isolation.** `OrdersExpiryService.runSweep` wraps order expiry and subscription expiry in separate `try/catch` blocks so an unexpected failure in one sweep never starves the other.
+- **No circular module dependency.** `OrdersModule` imports `SubscriptionsModule` (which imports `UsersModule`, `FarmsModule`, `ShippingModule`, `PaymentsModule` and does not import `OrdersModule`).
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | ID          | Invariant                                                                                                                                                                   | Enforcement Point                                             | Verification                                                                     |
 | :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------------- |
@@ -129,7 +129,7 @@ When `OrdersService.cancelMyOrder` or `OrdersService.updateOrderStatus(..., Orde
 | `INV-EXP-4` | `OrdersExpiryService.runSweep` isolates order sweep errors from subscription sweep errors and returns the combined expired count.                                           | `OrdersExpiryService.runSweep`                                | Unit tests in `orders-expiry.service.spec.ts`                                    |
 | `INV-EXP-5` | `COD` orders (`PENDING_CONFIRMATION`) never trigger `PaymentDriver.cancelPaymentLink` upon expiry or cancellation.                                                          | `OrdersService.cancelOrderWithinTx` (`PaymentMethod.PAYOS`)   | Integration tests in `orders-checkout.spec.ts` / `orders-payos-checkout.spec.ts` |
 
-## Edge Cases & Adversarial Matrix
+## Edge cases and adversarial matrix
 
 | ID       | Scenario / Class                                                                                            | Expected Behavior                                                                                                                  |
 | :------- | :---------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |

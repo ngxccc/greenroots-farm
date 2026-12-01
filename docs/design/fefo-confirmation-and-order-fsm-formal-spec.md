@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# FEFO Order Confirmation and Order Status FSM Formal Specification
+# FEFO order confirmation and order status FSM formal specification
 
-## Overview & Context
+## Overview and context
 
 This specification defines `POST /api/v1/orders/:id/confirm` (atomic First-Expired-First-Out batch allocation) and `PATCH /api/v1/orders/:id/status` (finite state machine transitions, cancellation stock release, batch status restoration, and loyalty refund) in `apps/api/src/modules/orders/*` for `#86` (split from `#27`, parent epic `#10`, sibling `#87`, backoffice consumer `#51` `BO-04`).
 
@@ -23,7 +23,7 @@ Architectural decisions are recorded in `ADR-0033` (reconciling `#86` with `Orde
 - Implement `PATCH /api/v1/orders/:id/status` (`200 OK`, `sales | admin | super_admin`) enforcing the 8-state `OrderStatus` FSM, forbidding direct transitions into `confirmed`, blocking cancellation of `PAID` or non-COD orders (`422`), soft-releasing `batch_allocations` (`released_at = NOW()`), restoring `batches.availableQuantity` and `batches.status` (`EXPIRED` / `NEAR_EXPIRY` / `IN_STOCK`), cancelling `PENDING` COD `payments`, and refunding `loyaltyPointsUsed` to `users.rewardPoints`.
 - Expose closed staff DTOs (`StaffOrderDto`, `StaffOrderItemDto`, `BatchAllocationSummaryDto`, `UpdateOrderStatusRequestDto`) separate from customer `OrderDto` (`ADR-0032`) and run `bun run types:sync`.
 
-### Non-Goals
+### Non-goals
 
 - Pick-list read endpoint `GET /api/v1/orders/:id/pick-list` (`#87`).
 - PayOS payment initiation, webhook capture, or online payment refunds (`#28`).
@@ -63,9 +63,9 @@ Symbols and module layout:
 - `OrdersService.confirmOrder` and `OrdersService.updateOrderStatus` in `apps/api/src/modules/orders/orders.service.ts` (consuming `FarmSettingsService` already imported via `FarmsModule` in `OrdersModule`).
 - `OrdersController.confirmOrder` and `OrdersController.updateOrderStatus` in `apps/api/src/modules/orders/orders.controller.ts` (note: `@ApiAuth(UserRole.CUSTOMER)` moves from controller class-level to customer methods, or staff endpoints override `@Roles(...)` explicitly so `customer` is rejected with `403 FORBIDDEN` on staff routes and staff roles remain rejected with `403 FORBIDDEN` on customer routes).
 
-## Operational Flow
+## Operational flow
 
-### 1. FEFO Order Confirmation (`POST /api/v1/orders/:id/confirm`)
+### 1. FEFO order confirmation (`POST /api/v1/orders/:id/confirm`)
 
 ```mermaid
 sequenceDiagram
@@ -107,7 +107,7 @@ sequenceDiagram
     end
 ```
 
-### 2. Order Status Transition & Cancellation (`PATCH /api/v1/orders/:id/status`)
+### 2. Order status transition and cancellation (`PATCH /api/v1/orders/:id/status`)
 
 ```mermaid
 sequenceDiagram
@@ -155,12 +155,12 @@ sequenceDiagram
     end
 ```
 
-### 3. OrderStatus Transition Matrix
+### 3. OrderStatus transition matrix
 
 | Current Status         | Allowed Next Statuses (via `PATCH /status`) | Allowed via `POST /confirm` | Terminal | Active Allocations Required  |
 | :--------------------- | :------------------------------------------ | :-------------------------- | :------- | :--------------------------- |
 | `pending_payment`      | `cancelled`                                 | No (`409`)                  | No       | No                           |
-| `pending_confirmation` | `cancelled`                                 | Yes -> `confirmed`          | No       | No                           |
+| `pending_confirmation` | `cancelled`                                 | Yes (to `confirmed`)        | No       | No                           |
 | `confirmed`            | `packing`, `cancelled`                      | Idempotent `200`            | No       | Yes (`released_at IS NULL`)  |
 | `packing`              | `shipping`, `cancelled`                     | No (`409`)                  | No       | Yes (`released_at IS NULL`)  |
 | `shipping`             | `delivered`                                 | No (`409`)                  | No       | Yes (`released_at IS NULL`)  |
@@ -168,54 +168,54 @@ sequenceDiagram
 | `completed`            | None (`422`)                                | No (`409`)                  | Yes      | Audit only                   |
 | `cancelled`            | None (`422`)                                | No (`409`)                  | Yes      | Soft-released (`releasedAt`) |
 
-_Note_: `pending_payment -> confirmed` is reserved exclusively for `#28` (PayOS webhook settlement paired with FEFO allocation) and is rejected on both `#86` endpoints.
+`pending_payment -> confirmed` is reserved exclusively for `#28` (PayOS webhook settlement paired with FEFO allocation) and is rejected on both `#86` endpoints.
 
-### 4. FEFO Allocation & Batch Restoration Arithmetic
+### 4. FEFO allocation and batch restoration arithmetic
 
 1. **Integer-cent quantity precision**: All batch `availableQuantity` and `order_items.quantity` (`numeric(10, 2)`) arithmetic executes in integer cents (`Math.round(Number(val) * 100)`) and serializes back via `(cents / 100).toFixed(2)` to eliminate IEEE-754 rounding drift.
 2. **Deterministic FEFO ordering**: Within each product, locked sellable batches (`status IN ('in_stock', 'near_expiry') AND expiration_date > NOW() AND available_quantity > 0`) are sorted by `expirationDate.getTime() ASC`, breaking identical expiration timestamps deterministically by `batch.id ASC` (UUIDv7).
-3. **Partial consumption & depletion**: Each item splits greedily across sorted batches (`takeCents = Math.min(remainingCents, batchRemainingCents)`). In-memory `batchRemainingCents` tracks consumption across multiple items only if duplicate `productId` lines ever exist on legacy rows; `batch_allocations` inserts one row per `(orderItemId, batchId)` pair. Any batch ending at `0` cents transitions to `BatchStatus.SOLD_OUT`.
+3. **Partial consumption and depletion**: Each item splits greedily across sorted batches (`takeCents = Math.min(remainingCents, batchRemainingCents)`). In-memory `batchRemainingCents` tracks consumption across multiple items only if duplicate `productId` lines ever exist on legacy rows; `batch_allocations` inserts one row per `(orderItemId, batchId)` pair. Any batch ending at `0` cents transitions to `BatchStatus.SOLD_OUT`.
 4. **Batch status restoration on cancellation**: When restoring `restoredCents` onto a locked batch (`newAvailableCents = currentAvailableCents + restoredCents > 0`), status is re-evaluated against `now` (`new Date()`):
-   - If `batch.expirationDate <= now` -> `BatchStatus.EXPIRED` (prevents expired stock from returning to sellable listings).
-   - Else if `batch.expirationDate.getTime() - now.getTime() < hoursThreshold * TIME_IN_MS.HOUR` -> `BatchStatus.NEAR_EXPIRY`.
-   - Else -> `BatchStatus.IN_STOCK`.
+   - If `batch.expirationDate <= now`, status becomes `BatchStatus.EXPIRED` (prevents expired stock from returning to sellable listings).
+   - Else if `batch.expirationDate.getTime() - now.getTime() < hoursThreshold * TIME_IN_MS.HOUR`, status becomes `BatchStatus.NEAR_EXPIRY`.
+   - Else, status becomes `BatchStatus.IN_STOCK`.
 
-## API Contract
+## API contract
 
 ### Endpoints
 
 - `POST /api/v1/orders/:id/confirm`
-  - **Auth & RBAC**: `@ApiAuth(UserRole.SALES, UserRole.ADMIN, UserRole.SUPER_ADMIN)` — `customer`, `farm_staff`, and `guest` receive `403 FORBIDDEN`; unauthenticated requests receive `401`.
+  - **Auth and RBAC**: `@ApiAuth(UserRole.SALES, UserRole.ADMIN, UserRole.SUPER_ADMIN)`. `customer`, `farm_staff`, and `guest` receive `403 FORBIDDEN`; unauthenticated requests receive `401`.
   - **Path Param**: `:id` validated via `ZodValidationPipe(zUuidV7())` (`400 VALIDATION_FAILED`).
   - **Request Body**: None (reject any unexpected route structure; standard empty POST).
   - **HTTP Status**: `200 OK` (`@HttpCode(HttpStatus.OK)`), returning `ApiResponseDto<StaffOrderDto>`.
   - **Errors**: `400 VALIDATION_FAILED`, `401 AUTH_TOKEN_INVALID_OR_EXPIRED`, `403 FORBIDDEN`, `404 ORDER_NOT_FOUND`, `409 ORDER_INVALID_STATUS_TRANSITION` (order not in `pending_confirmation` or `confirmed`), `409 INSUFFICIENT_STOCK` (`invalidParams[]` per short SKU with `{ productId, requested, available }`), `429 TOO_MANY_REQUESTS`, `500 INTERNAL_SERVER_ERROR`.
 - `PATCH /api/v1/orders/:id/status`
-  - **Auth & RBAC**: `@ApiAuth(UserRole.SALES, UserRole.ADMIN, UserRole.SUPER_ADMIN)`.
+  - **Auth and RBAC**: `@ApiAuth(UserRole.SALES, UserRole.ADMIN, UserRole.SUPER_ADMIN)`.
   - **Path Param**: `:id` validated via `ZodValidationPipe(zUuidV7())`.
   - **Request Body (`UpdateOrderStatusRequestDto`, `.strict()`)**: `{ status: z.enum(OrderStatus) }`.
   - **HTTP Status**: `200 OK`, returning `ApiResponseDto<StaffOrderDto>`.
   - **Errors**: `400 VALIDATION_FAILED` (invalid UUIDv7, invalid `OrderStatus`, unknown payload keys), `401 AUTH_TOKEN_INVALID_OR_EXPIRED`, `403 FORBIDDEN`, `404 ORDER_NOT_FOUND`, `404 FARM_NOT_FOUND` (prod only if `farms` unseeded during `confirmed`/`packing` cancellation), `422 ORDER_INVALID_STATUS_TRANSITION` (disallowed FSM transition, same-status no-op, or direct jump into `confirmed`), `422 ORDER_PAID_CANCELLATION_FORBIDDEN` (cancelling `PAID` or non-COD order), `429 TOO_MANY_REQUESTS`, `500 INTERNAL_SERVER_ERROR`.
 
-### DTOs & Projections
+### DTOs and projections
 
 - `BatchAllocationSummaryDto` (`apps/api/src/modules/orders/dto/staff-order.dto.ts`): `id`, `batchId`, `batchCode`, `expirationDate` (ISO-8601 datetime), `allocatedQuantity` (positive number), `releasedAt` (`z.iso.datetime().nullable()`).
 - `StaffOrderItemDto`: extends `OrderItemDto` fields (`id`, `productId`, `productName`, `productSlug`, `productImageUrl`, `unit`, `quantity`, `unitPriceVnd`, `lineTotalVnd`) with `allocations: z.array(BatchAllocationSummaryDto)`.
-- `StaffOrderDto`: mirrors `OrderDto` header fields plus `customerId` (`zUuidV7()`) and `items: z.array(StaffOrderItemDto)`, while still omitting raw `payments.rawPayload` and cost fields. (Customer `OrderDto` on `GET /orders/me`, `GET /orders/:id`, and `POST /orders/checkout` remains strictly unchanged.)
+- `StaffOrderDto`: mirrors `OrderDto` header fields plus `customerId` (`zUuidV7()`) and `items: z.array(StaffOrderItemDto)`, while omitting raw `payments.rawPayload` and cost fields. Customer `OrderDto` on `GET /orders/me`, `GET /orders/:id`, and `POST /orders/checkout` remains unchanged.
 - `UpdateOrderStatusRequestDto`: `.strict()` Zod DTO with `status: z.enum(OrderStatus)`.
 
-## Security & Reliability
+## Security and reliability
 
-- **RBAC isolation on shared `OrdersController`**: Replace controller-wide `@ApiAuth(UserRole.CUSTOMER)` with per-method `@ApiAuth(...)` decorators (`UserRole.CUSTOMER` on `listMyOrders`, `getMyOrderById`, `validateCart`, `checkout`; `UserRole.SALES, UserRole.ADMIN, UserRole.SUPER_ADMIN` on `confirmOrder`, `updateOrderStatus`), ensuring customers and `farm_staff` receive `403 FORBIDDEN` on staff fulfillment endpoints while staff roles continue receiving `403 FORBIDDEN` on customer endpoints.
-- **Deadlock-free global lock ordering**:
-  - `confirmOrder` locks `orders` (`FOR UPDATE`) -> candidate `batches` in **one** `ORDER BY batches.id ASC FOR UPDATE` query.
-  - `updateOrderStatus` (`cancelled`) locks `orders` (`FOR UPDATE`) -> allocated `batches` in **one** `ORDER BY batches.id ASC FOR UPDATE` query -> `users` (`FOR UPDATE`, only if `loyaltyPointsUsed > 0`).
-  - Because `checkoutCod` (`ADR-0031`) locks only `users` for a brand-new order and `WasteLogsService.approveWasteLog` (`ADR-0029`) locks `waste_logs -> batches`, lock acquisition forms a strict DAG with zero cycle paths.
-  - PostgreSQL lock timeout / `40P01` serialization traps (if any external writer ever contends) map via `GlobalExceptionFilter` to `409 CONCURRENCY_CONFLICT`, never `500`.
-- **Transaction brevity**: `FarmSettingsService.getSettings()` is awaited before opening `db.transaction` on cancellation, keeping Redis/network calls outside DB row locks (`docs/standards/database-and-migrations.md` §4).
-- **Rate limiting**: Inherits `CustomThrottlerGuard` `default` tier (`100 req / 60s`).
+- **RBAC isolation on shared `OrdersController`.** Replace controller-wide `@ApiAuth(UserRole.CUSTOMER)` with per-method `@ApiAuth(...)` decorators (`UserRole.CUSTOMER` on `listMyOrders`, `getMyOrderById`, `validateCart`, `checkout`; `UserRole.SALES, UserRole.ADMIN, UserRole.SUPER_ADMIN` on `confirmOrder`, `updateOrderStatus`), so customers and `farm_staff` receive `403 FORBIDDEN` on staff fulfillment endpoints while staff roles continue receiving `403 FORBIDDEN` on customer endpoints.
+- **Deadlock-free global lock ordering.**
+  - `confirmOrder` locks `orders` (`FOR UPDATE`), then candidate `batches` in one `ORDER BY batches.id ASC FOR UPDATE` query.
+  - `updateOrderStatus` (`cancelled`) locks `orders` (`FOR UPDATE`), then allocated `batches` in one `ORDER BY batches.id ASC FOR UPDATE` query, then `users` (`FOR UPDATE`, only if `loyaltyPointsUsed > 0`).
+  - Because `checkoutCod` (`ADR-0031`) locks only `users` for a brand-new order and `WasteLogsService.approveWasteLog` (`ADR-0029`) locks `waste_logs` then `batches`, lock acquisition forms a strict DAG with zero cycle paths.
+  - PostgreSQL lock timeout and `40P01` serialization traps (if any external writer ever contends) map via `GlobalExceptionFilter` to `409 CONCURRENCY_CONFLICT`, never `500`.
+- **Transaction brevity.** `FarmSettingsService.getSettings()` is awaited before opening `db.transaction` on cancellation, keeping Redis and network calls outside DB row locks (`docs/standards/database-and-migrations.md` §4).
+- **Rate limiting.** Inherits `CustomThrottlerGuard` `default` tier (`100 req / 60s`).
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 Continuing `OrdersDomainInvariants` from `docs/design/customer-order-history-formal-spec.md` (`INV-ORD-7..10`):
 
@@ -228,7 +228,7 @@ Continuing `OrdersDomainInvariants` from `docs/design/customer-order-history-for
 | `INV-ORD-15` | Paid-Order Guard & Unpaid Side Effects     | `PATCH /api/v1/orders/:id/status` rejects cancelling `PAID` or `SUBSCRIPTION` orders (`422 ORDER_PAID_CANCELLATION_FORBIDDEN`), marks unpaid `orders.paymentStatus` and `payments.status` as `PaymentStatus.CANCELLED`, and atomically refunds `orders.loyaltyPointsUsed` to `users.rewardPoints` under `FOR UPDATE`.                                                                                          | `OrdersService.updateOrderStatus` + `ADR-0020` / `ADR-0031`                                     | Cancelling a `PAID` PayOS or `SUBSCRIPTION` order returns `422`; cancelling an unpaid order with `loyaltyPointsUsed = 50_000` restores `users.rewardPoints` |
 | `INV-ORD-16` | Fulfillment Staff RBAC & DTO Boundary      | Both `POST /api/v1/orders/:id/confirm` and `PATCH /api/v1/orders/:id/status` allow only `sales`, `admin`, and `super_admin` (`403` for `customer`, `farm_staff`, `guest`), while returning `StaffOrderDto` without exposing `allocations` on customer `OrderDto` routes.                                                                                                                                       | `@ApiAuth(SALES, ADMIN, SUPER_ADMIN)` + `StaffOrderDto`                                         | RBAC matrix passes for `sales`/`admin`/`super_admin` and returns `403` for `customer`/`farm_staff`/`guest`                                                  |
 
-### Edge Cases (`EDGE-1..12`)
+### Edge cases (`EDGE-1..12`)
 
 | ID        | Case                                                                                                                            | Expected Behaviour                                                                                                                                               |
 | :-------- | :------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -245,7 +245,7 @@ Continuing `OrdersDomainInvariants` from `docs/design/customer-order-history-for
 | `EDGE-11` | `PATCH /orders/:id/status` cancelling `pending_confirmation` COD order with `loyaltyPointsUsed > 0`                             | Succeeds `200 OK`; refunds `loyaltyPointsUsed` to `users.rewardPoints`, sets `paymentStatus = cancelled` and `payments.status = cancelled`, zero batch work      |
 | `EDGE-12` | `PATCH /orders/:id/status` cancelling a `PAID` PayOS or `SUBSCRIPTION` order                                                    | `422 ORDER_PAID_CANCELLATION_FORBIDDEN`                                                                                                                          |
 
-### Concurrency & Adversarial Matrix (`ADV-1..5`)
+### Concurrency and adversarial matrix (`ADV-1..5`)
 
 | ID      | Scenario                                                                                                                                    | Expected Behaviour                                                                                                                                                        |
 | :------ | :------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -255,27 +255,27 @@ Continuing `OrdersDomainInvariants` from `docs/design/customer-order-history-for
 | `ADV-4` | Concurrent `POST /orders/:id/confirm` and `POST /waste-logs/:id/approve` targeting the same batch                                           | Both lock `batches` (`FOR UPDATE`): winner takes stock (`availableQuantity >= 0`), loser fails cleanly with `409 INSUFFICIENT_STOCK`                                      |
 | `ADV-5` | `customer`, `farm_staff`, or `guest` calls `/orders/:id/confirm` or `/orders/:id/status`                                                    | Rejected by `RolesGuard` with `403 FORBIDDEN`                                                                                                                             |
 
-## Test Matrix
+## Test matrix
 
-1. **Shared Unit Tests (`packages/shared/src/error-dictionary.spec.ts`)**:
+1. **Shared unit tests (`packages/shared/src/error-dictionary.spec.ts`)**:
    - Verify `OrderStatus.CONFIRMED`, `PaymentStatus.CANCELLED`, `ORDER_STATUS_LABELS[OrderStatus.CONFIRMED]`, `ORDER_INVALID_STATUS_TRANSITION`, and `ORDER_PAID_CANCELLATION_FORBIDDEN`.
-2. **API Unit Tests (`apps/api/src/modules/orders/orders.service.spec.ts`)**:
+2. **API unit tests (`apps/api/src/modules/orders/orders.service.spec.ts`)**:
    - FEFO sorting across multiple batches (including `near_expiry` before `in_stock`, identical `expirationDate` tie-broken by `id ASC`, and fractional decimal cent arithmetic).
    - Batch status transition to `sold_out` on exact depletion and restoration (`in_stock` / `near_expiry` / `expired`) on cancellation.
    - `ORDER_STATUS_TRANSITIONS` valid/invalid paths and `ORDER_PAID_CANCELLATION_FORBIDDEN` guard.
-3. **API Integration & Concurrency Tests (`apps/api/test/integration/orders-fulfillment.spec.ts`)**:
+3. **API integration and concurrency tests (`apps/api/test/integration/orders-fulfillment.spec.ts`)**:
    - Following `docs/standards/testing-and-fixtures.md` (`api-schema.d.ts` response typing, `// Invariant: INV-ORD-N` comments):
    - Happy-path multi-batch FEFO confirmation (`200 OK`, `confirmed`, `batch_allocations` rows persisted, `batches.availableQuantity` decremented, `sold_out` when depleted).
    - `409 INSUFFICIENT_STOCK` multi-item rollback (partial first-item stock remains unallocated) and expired-timestamp exclusion (`expirationDate <= NOW()`).
-   - **Concurrency suite**: (a) `Promise.all` of 10 parallel `POST /orders/:id/confirm` calls for the same order (1 allocation set, 0 double-decrements); (b) `Promise.all` of 10 parallel crossed-item `POST /orders/:id/confirm` calls (0 `500` errors, 0 `40P01` deadlocks, no negative batch `availableQuantity`); (c) concurrent `confirm` vs `cancel` on the same order.
+   - **Concurrency suite**: (a) `Promise.all` of 10 parallel `POST /orders/:id/confirm` calls for the same order (1 allocation set, 0 double-decrements); (b) `Promise.all` of 10 parallel crossed-item `POST /orders/:id/confirm` calls (0 `500` errors, 0 `40P01` deadlocks, no negative batch `availableQuantity`); (c) concurrent `confirm` versus `cancel` on the same order.
    - Full `OrderStatus` FSM traversal (`confirmed -> packing -> shipping -> delivered -> completed`), `422` invalid transitions (including `pending_confirmation -> confirmed` via `PATCH`, backward moves, terminal states), and `409` on `POST /confirm` outside `pending_confirmation`/`confirmed`.
-   - Cancellation from `pending_payment`, `pending_confirmation`, `confirmed`, and `packing`: soft-release `released_at !== null`, exact batch stock restoration, `sold_out -> in_stock / near_expiry / expired` recovery, `PaymentStatus.CANCELLED` on order + payment, `loyaltyPointsUsed` refund to `users.rewardPoints`, and `422 ORDER_PAID_CANCELLATION_FORBIDDEN` on `PAID`/non-COD orders.
+   - Cancellation from `pending_payment`, `pending_confirmation`, `confirmed`, and `packing`: soft-release `released_at !== null`, exact batch stock restoration, `sold_out -> in_stock / near_expiry / expired` recovery, `PaymentStatus.CANCELLED` on order and payment, `loyaltyPointsUsed` refund to `users.rewardPoints`, and `422 ORDER_PAID_CANCELLATION_FORBIDDEN` on `PAID` or non-COD orders.
    - RBAC matrix: `sales`, `admin`, `super_admin` succeed; `customer`, `farm_staff`, `guest` receive `403`; unauthenticated receives `401`.
-4. **Contract Sync**:
-   - `drizzle-kit generate` creates forward-only enum + `batch_allocations` migration cleanly.
-   - `bun run types:sync` executed cleanly and generated OpenAPI/client contracts committed.
+4. **Contract sync**:
+   - `drizzle-kit generate` creates forward-only enum and `batch_allocations` migration.
+   - `bun run types:sync` executed and generated OpenAPI/client contracts committed.
 
-## Risks & Rollback
+## Risks and rollback
 
 - **PostgreSQL enum migration & `BO-04`/`#87` alignment**: Adding `OrderStatus.CONFIRMED` and `PaymentStatus.CANCELLED` alters `order_status` and `payment_status` enums; `#87` (pick-list) and `#51` (`BO-04`) must use real `OrderStatus` values (`confirmed`, `packing`, `shipping`) and filter `batch_allocations.released_at IS NULL`.
 - **Legacy operational seed fixture**: `tier3-operational.seeder.ts` seeds `orderRetail` as `PENDING_CONFIRMATION` alongside sample `batchAllocations`; fulfillment tests must create fresh unallocated orders rather than relying on `orderRetail` having empty allocations.

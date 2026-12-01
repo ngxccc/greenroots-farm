@@ -7,9 +7,9 @@ author: "ngxccc"
 version: "1.0.0"
 ---
 
-# Two-Step Waste Write-Off Proposal and Approval Formal Specification
+# Two-step waste write-off proposal and approval formal specification
 
-## Overview & Context
+## Overview & context
 
 This specification defines the two-step inventory waste write-off endpoints (`POST /api/v1/waste-logs`, `GET /api/v1/waste-logs`, `GET /api/v1/waste-logs/:id`, `POST /api/v1/waste-logs/:id/approve`, `POST /api/v1/waste-logs/:id/reject`), schema evolution on `waste_logs`, and image-only `waste_logs` media boundary introduced for #24 (`UC-27`, `UC-28`; parent epic #9; Backoffice consumer #48 `BO-03`/`BO-06`; analytics consumer #35; E2E consumer #37) in `apps/api/src/modules/inventory`.
 
@@ -25,7 +25,7 @@ Architectural commitments are recorded in ADR-0029; database invariants follow A
 - Expose `POST /api/v1/waste-logs/:id/approve` and `POST /api/v1/waste-logs/:id/reject` (`@Idempotent({ required: true })`, `admin` | `super_admin`) returning `200 OK`, enforcing 4-eyes non-self-review (`403 WASTE_LOG_SELF_REVIEW_FORBIDDEN`), terminal state conflict checks (`409 WASTE_LOG_ALREADY_REVIEWED`), `waste_logs -> batches` `FOR UPDATE` lock ordering, atomic `batches.available_quantity` deduction (`409 INSUFFICIENT_STOCK` on concurrent stock depletion), and `BatchStatus.SOLD_OUT` transition when sellable batches reach `0.00` (keeping `expired` unchanged).
 - Restrict `waste_logs` folder in `IMAGE_ONLY_MEDIA_FOLDERS` (`apps/api/src/modules/media/media.interface.ts`), align `tier2-catalog.seeder.ts` proof URLs, register new RFC 9457 codes in `@greenroots/shared`, and run `bun run types:sync`.
 
-### Non-Goals
+### Non-goals
 
 - Adding a `discarded_quantity` column to `batches` (`waste_logs` remains the SSOT for discarded quantities).
 - Deleting, editing, or reopening `waste_logs` after submission or terminal review (`approved` / `rejected`).
@@ -68,9 +68,9 @@ Symbols and module layout:
 - `apps/api/src/database/schemas/catalog.schema.ts` and `relations.ts` update `wasteLogs` (`reviewedBy`, `reviewedAt`, `rejectionReason`, `check()` constraints) with one generated forward-only migration in `apps/api/drizzle/`.
 - `@greenroots/shared` (`packages/shared/src/error-dictionary.ts` and `packages/shared/GLOSSARY.md`) registers new RFC 9457 waste-log error codes and sharpens `Waste Log` vocabulary.
 
-## Operational Flow
+## Operational flow
 
-### 1. Waste Proposal (`POST /api/v1/waste-logs`) & Review (`approve` / `reject`)
+### 1. Waste proposal (`POST /api/v1/waste-logs`) & review (`approve` / `reject`)
 
 ```mermaid
 sequenceDiagram
@@ -125,14 +125,14 @@ sequenceDiagram
     end
 ```
 
-### 2. Rejection & `WasteLogStatus` State Machine
+### 2. Rejection & `WasteLogStatus` state machine
 
 - `WasteLogStatus` permits only two single-step transitions from `pending_approval`:
   - `pending_approval -> approved` via `POST /api/v1/waste-logs/:id/approve` (sets `reviewedBy`, `reviewedAt`, leaves `rejectionReason = null`, deducts `batches.availableQuantity`).
   - `pending_approval -> rejected` via `POST /api/v1/waste-logs/:id/reject` (sets `reviewedBy`, `reviewedAt`, `rejectionReason`, leaves `batches.availableQuantity` untouched).
 - Both `approved` and `rejected` are terminal. Any subsequent `approve` or `reject` call with a fresh `Idempotency-Key` returns `409 WASTE_LOG_ALREADY_REVIEWED`.
 
-## API Contract
+## API contract
 
 ### Endpoints
 
@@ -144,7 +144,7 @@ sequenceDiagram
 | `POST /api/v1/waste-logs/:id/approve` | `admin`, `super_admin`               | `default` (`100 req / 60s`) | Required UUID key | `200` `ApiResponseDto<WasteLogDto>`          | `400`, `401`, `403` (`WASTE_LOG_SELF_REVIEW_FORBIDDEN`), `404` (`WASTE_LOG_NOT_FOUND`), `409` (`WASTE_LOG_ALREADY_REVIEWED`, `INSUFFICIENT_STOCK`), `429`, `503`             |
 | `POST /api/v1/waste-logs/:id/reject`  | `admin`, `super_admin`               | `default` (`100 req / 60s`) | Required UUID key | `200` `ApiResponseDto<WasteLogDto>`          | `400`, `401`, `403` (`WASTE_LOG_SELF_REVIEW_FORBIDDEN`), `404` (`WASTE_LOG_NOT_FOUND`), `409` (`WASTE_LOG_ALREADY_REVIEWED`), `429`, `503`                                   |
 
-### DTOs, Projections & Validation Rules
+### DTOs, projections & validation rules
 
 1. **`CreateWasteLogDto` (`createWasteLogSchema`, `.strict()`)**:
    - `batchId`: `zUuidV7()`.
@@ -173,9 +173,9 @@ sequenceDiagram
    - `WASTE_LOG_SELF_REVIEW_FORBIDDEN` (`403`)
    - Reuse existing `INSUFFICIENT_STOCK` (`409`) and `BATCH_NOT_FOUND` (`404`).
 
-## Security & Reliability
+## Security & reliability
 
-### Access & Exposure Matrix
+### Access & exposure matrix
 
 | Route / Operation                     | `customer` / `guest` / `sales` | `farm_staff`                   | `admin` / `super_admin`        |
 | :------------------------------------ | :----------------------------: | :----------------------------- | :----------------------------- |
@@ -185,14 +185,14 @@ sequenceDiagram
 | `POST /api/v1/waste-logs/:id/approve` |             `403`              | `403`                          | Non-reporter only (`403` self) |
 | `POST /api/v1/waste-logs/:id/reject`  |             `403`              | `403`                          | Non-reporter only (`403` self) |
 
-### Controls Across Baseline Domains
+### Controls across baseline domains
 
 - **Security & Trust Boundary**: `CustomThrottlerGuard -> JwtAuthGuard -> RolesGuard` plus service-layer ownership (`farm_staff` read scoping) and 4-eyes segregation (`reportedBy !== actor.sub` on `approve`/`reject`). `reason` and `rejectionReason` pass `zSanitizedString`, `mediaUrls` strictly enforce HTTPS `res.cloudinary.com/<cloudName>/image/upload/.../waste_logs/...` (rejecting path traversal, transforms, queries, and videos), and `reportedBy` / `reviewedBy` always derive from verified JWT claims (`@CurrentUser()`).
 - **Reliability & Concurrency**: Every write command enforces `@Idempotent({ required: true })` (fail-closed `503` if Redis is down, `409` if in-flight, replay within 24h per ADR-0008). Transactions run at `READ COMMITTED` with deterministic row lock ordering: `batches FOR UPDATE` on create; `waste_logs FOR UPDATE` then `batches FOR UPDATE` on approve (no other code path acquires `batches` before `waste_logs`, avoiding lock inversion deadlocks). PostgreSQL `CHECK` constraints (`batches_available_quantity_non_negative`, `batches_available_lte_initial`, `waste_logs_discarded_quantity_positive`, `waste_logs_review_state_consistent`) act as final authority.
 - **Performance & Scalability**: `GET /api/v1/waste-logs` uses `waste_logs_status_idx` and `waste_logs_batch_id_idx` with closed column projections and bounded pagination (`limit <= 100`). Live catalog stock (`ProductsService`, ADR-0027) requires zero extra cache invalidation because `pending_approval` never deducts `batches.available_quantity` and `approve` commits the deduction directly.
-- **Maintainability & Observability**: `WasteLogsController` and `WasteLogsService` isolate waste write-off workflows cleanly inside `InventoryModule` alongside `BatchesService`. All errors surface as structured RFC 9457 responses via `GlobalExceptionFilter` without leaking SQL details or reviewer PII beyond `{ id, fullName }`.
+- **Maintainability & Observability**: `WasteLogsController` and `WasteLogsService` isolate waste write-off workflows inside `InventoryModule` alongside `BatchesService`. All errors surface as structured RFC 9457 responses via `GlobalExceptionFilter` without leaking SQL details or reviewer PII beyond `{ id, fullName }`.
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | Invariant     | Name                                   | Formal Statement                                                                                                                                                              | Enforcement Seam                                                            | Verification Test                                                                                                   |
 | :------------ | :------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------ |
@@ -202,7 +202,7 @@ sequenceDiagram
 | `INV-WASTE-4` | Terminal Single-Transition Review FSM  | Only `pending_approval` logs can transition to `approved` or `rejected`; terminal logs reject re-review with `409` and persist consistent `reviewed_at` / `rejection_reason`  | `WasteLogsService.approveWasteLog` / `rejectWasteLog` + `waste_logs` CHECK  | Parallel `approve`+`approve` & `approve`+`reject` tests verifying single transition and `409` on loser              |
 | `INV-WASTE-5` | Image-Only `waste_logs` Media Boundary | Upload signatures for `waste_logs` reject `video`, and `POST /waste-logs` requires `1..3` unique Cloudinary HTTPS `image` URLs inside `waste_logs`                            | `IMAGE_ONLY_MEDIA_FOLDERS` + `createWasteLogSchema` (`zCloudinaryMediaUrl`) | Unit/integration tests rejecting video signatures, `0`/`4` URLs, duplicates, and wrong folders (`400`/`422`)        |
 
-### Edge Cases (`EDGE-1..9`)
+### Edge cases (`EDGE-1..9`)
 
 | ID       | Case                                                                                                     | Expected Behaviour                                                                                             |
 | :------- | :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
@@ -216,7 +216,7 @@ sequenceDiagram
 | `EDGE-8` | `farm_staff` requests `GET /waste-logs/:id` created by another staff member                              | Rejected with `403 FORBIDDEN`                                                                                  |
 | `EDGE-9` | Reviewer user row is deleted later (`ON DELETE SET NULL` sets `reviewed_by = NULL`)                      | `WasteLogDto.reviewer` serializes as `null` while `status`, `reviewedAt`, and `rejectionReason` remain valid   |
 
-### Concurrency & Adversarial Matrix (`ADV-1..5`)
+### Concurrency & adversarial matrix (`ADV-1..5`)
 
 | ID      | Scenario                                                                                               | Expected Behaviour                                                                                                              |
 | :------ | :----------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
@@ -226,7 +226,7 @@ sequenceDiagram
 | `ADV-4` | `admin` creates a waste log via `POST /waste-logs` and attempts to `approve` or `reject` it themselves | Rejected with `403 WASTE_LOG_SELF_REVIEW_FORBIDDEN`                                                                             |
 | `ADV-5` | Client submits forged video URL, `products/` URL, or Cloudinary transform URL in `mediaUrls`           | `createWasteLogSchema` (`zCloudinaryMediaUrl`) rejects at HTTP boundary with `400`                                              |
 
-## Test Matrix
+## Test matrix
 
 - **Unit specs**:
   - `apps/api/src/modules/media/cloudinary.service.spec.ts`: verify `waste_logs` permits `image` (`<= 5MB`) and rejects `video` (`400`) via `IMAGE_ONLY_MEDIA_FOLDERS`.
@@ -241,11 +241,11 @@ sequenceDiagram
   - `bun run test`
   - `bun run test:e2e`
 
-## Risks & Rollback
+## Risks & rollback
 
 - **Downstream Coordination**:
   - `#48` (`BO-03`/`BO-06`) consumes `WasteLogDto` and generated `Idempotency-Key` headers from OpenAPI types (`apps/backoffice/src/types/api-schema.d.ts`).
   - `#35` (`GET /api/v1/analytics/operations`) aggregates `waste_logs WHERE status = 'approved'` against `batches.initial_quantity`.
-  - `#37` exercises the full 2-step Playwright flow (`farm_staff` create -> `admin` list & approve).
+  - `#37` exercises the full 2-step Playwright flow (`farm_staff` creates, then `admin` lists and approves).
 - **Rollback**:
   - Revert `WasteLogsController`, `WasteLogsService`, `waste_logs` DTOs, `IMAGE_ONLY_MEDIA_FOLDERS` entry, and revert the Drizzle migration via a new compensating forward migration if already applied to a shared environment; re-run `bun run types:sync`.

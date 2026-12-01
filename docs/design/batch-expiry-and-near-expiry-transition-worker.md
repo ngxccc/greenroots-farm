@@ -9,27 +9,27 @@ version: "1.0.0"
 
 # Batch Expiry and Near-Expiry Transition Worker
 
-## Overview & Context
+## Overview and context
 
 Issue `#248` (split from `#34`, parent epic `#14`) automates the time-driven lifecycle transitions of harvested inventory batches in `apps/api/src/modules/inventory`:
 
-1. **Expired transition**: `IN_STOCK` and `NEAR_EXPIRY` batches whose `expirationDate <= now` transition to `BatchStatus.EXPIRED`.
-2. **Near-expiry transition**: `IN_STOCK` batches whose remaining shelf life enters the farm's configured flash-sale window (`now < expirationDate < now + hoursThreshold * 1h`) transition monotonically to `BatchStatus.NEAR_EXPIRY`.
+1. **Expired transition.** `IN_STOCK` and `NEAR_EXPIRY` batches whose `expirationDate <= now` transition to `BatchStatus.EXPIRED`.
+2. **Near-expiry transition.** `IN_STOCK` batches whose remaining shelf life enters the farm's configured flash-sale window (`now < expirationDate < now + hoursThreshold * 1h`) transition monotonically to `BatchStatus.NEAR_EXPIRY`.
 
 During design review of `#248` against `ADR-0026` (`timestamptz` batch timestamps) and the live codebase, three adjustments from `#34`'s original wording were resolved:
 
-- **Periodic interval sweep over `@Cron("0 0 * * *")`**: `@nestjs/schedule` is not installed in `apps/api/package.json`, and `batches.expirationDate` is a second-precision `timestamptz` (`ADR-0026`), not a calendar `date`. A once-daily `00:00` cron would leave daytime-expiring batches in `IN_STOCK`/`NEAR_EXPIRY` for up to 24 hours (missing nearly half of the 48-hour Rescue Flash Sale window) and miss runs on midnight restarts. The worker instead follows `OrdersExpiryService` (`apps/api/src/modules/orders/orders-expiry.service.ts`) using `setInterval` (`5m` cadence, `.unref()`, skipped in `NODE_ENV === "test"`, `isRunning` guard) and exposes `runSweep(now)` for deterministic testing.
-- **Include `IN_STOCK -> NEAR_EXPIRY` in `#248`**: Without this pass, batches created with shelf life `>= hoursThreshold` would never automatically enter `BatchStatus.NEAR_EXPIRY` for `#249` (near-expiry query/flash-sale toggle) or `ProductsService.toRescueProgress`.
-- **Two-pass ordering & failure isolation**: Pass 1 (`-> EXPIRED`) runs before Pass 2 (`IN_STOCK -> NEAR_EXPIRY`) so already-expired `IN_STOCK` batches transition directly to `EXPIRED` in one update, and Pass 1 never depends on `FarmSettingsService`.
+- **Periodic interval sweep over `@Cron("0 0 * * *")`.** `@nestjs/schedule` is not installed in `apps/api/package.json`, and `batches.expirationDate` is a second-precision `timestamptz` (`ADR-0026`), not a calendar `date`. A once-daily `00:00` cron would leave daytime-expiring batches in `IN_STOCK` or `NEAR_EXPIRY` for up to 24 hours, missing nearly half of the 48-hour Rescue Flash Sale window, and miss runs on midnight restarts. The worker instead follows `OrdersExpiryService` (`apps/api/src/modules/orders/orders-expiry.service.ts`) using `setInterval` (`5m` cadence, `.unref()`, skipped in `NODE_ENV === "test"`, `isRunning` guard) and exposes `runSweep(now)` for deterministic testing.
+- **Include `IN_STOCK -> NEAR_EXPIRY` in `#248`.** Without this pass, batches created with shelf life `>= hoursThreshold` would never automatically enter `BatchStatus.NEAR_EXPIRY` for `#249`, which adds the near-expiry query and flash-sale toggle, or for `ProductsService.toRescueProgress`.
+- **Two-pass ordering and failure isolation.** Pass 1 (`-> EXPIRED`) runs before Pass 2 (`IN_STOCK -> NEAR_EXPIRY`) so already-expired `IN_STOCK` batches transition directly to `EXPIRED` in one update, and Pass 1 never depends on `FarmSettingsService`.
 
 ### Goals
 
 - Transition `IN_STOCK` and `NEAR_EXPIRY` batches with `expirationDate <= now` to `BatchStatus.EXPIRED` idempotently.
 - Transition `IN_STOCK` batches with `now < expirationDate < now + hoursThreshold * 1h` to `BatchStatus.NEAR_EXPIRY` monotonically and idempotently.
 - Prevent cross-module lock deadlocks (`INV-ORD-19`) via chunked `ORDER BY batches.id ASC FOR UPDATE SKIP LOCKED` transactions.
-- Invalidate public QR trace projections via `TraceCacheService.invalidateByBatchCodes` strictly after each chunk transaction commits.
+- Invalidate public QR trace projections via `TraceCacheService.invalidateByBatchCodes` after each chunk transaction commits.
 
-### Non-Goals
+### Non-goals
 
 - Implementing `GET /api/v1/inventory/near-expiry` or `PATCH /api/v1/batches/:id/flash-sale` (`#249`).
 - Modifying `WasteLogsService` write-off workflows (`ADR-0029`) or `OrdersService` FEFO allocation (`ADR-0033`, `ADR-0038`).
@@ -50,18 +50,18 @@ flowchart LR
   Worker -->|"Post-commit UNLINK + invalidatedAt"| Redis[("Redis: TraceCacheService")]
 ```
 
-### Module & Symbol Mapping
+### Module and symbol mapping
 
-- **Worker service**: `BatchesExpiryService` in `apps/api/src/modules/inventory/batches-expiry.service.ts` (registered in `InventoryModule` providers/exports, implementing `OnModuleInit` and `OnModuleDestroy`).
-- **Constants**: `BATCH_EXPIRY_SWEEP_INTERVAL_MS` (`5 * TIME_IN_MS.MINUTE`) and `BATCH_EXPIRY_SWEEP_BATCH_SIZE` (`500`) in `apps/api/src/modules/inventory/inventory.constant.ts`.
-- **Threshold resolution**: `FarmSettingsService.getSettings()` (`apps/api/src/modules/farms/farm-settings.service.ts`), mirroring `BatchesService.resolveHoursThreshold()` (`ADR-0026` production fail-closed vs. non-production fallback to `BUSINESS_RULES.FLASH_SALE_HOURS_THRESHOLD`).
-- **Cache invalidation**: `TraceCacheService.invalidateByBatchCodes()` (`apps/api/src/modules/farms/trace-cache.service.ts`).
+- **Worker service.** `BatchesExpiryService` in `apps/api/src/modules/inventory/batches-expiry.service.ts` (registered in `InventoryModule` providers and exports, implementing `OnModuleInit` and `OnModuleDestroy`).
+- **Constants.** `BATCH_EXPIRY_SWEEP_INTERVAL_MS` (`5 * TIME_IN_MS.MINUTE`) and `BATCH_EXPIRY_SWEEP_BATCH_SIZE` (`500`) in `apps/api/src/modules/inventory/inventory.constant.ts`.
+- **Threshold resolution.** `FarmSettingsService.getSettings()` (`apps/api/src/modules/farms/farm-settings.service.ts`), mirroring `BatchesService.resolveHoursThreshold()` (`ADR-0026` production fail-closed vs. non-production fallback to `BUSINESS_RULES.FLASH_SALE_HOURS_THRESHOLD`).
+- **Cache invalidation.** `TraceCacheService.invalidateByBatchCodes()` (`apps/api/src/modules/farms/trace-cache.service.ts`).
 
 ---
 
-## Operational Flow
+## Operational flow
 
-### Batch Lifecycle State Transitions
+### Batch lifecycle state transitions
 
 ```mermaid
 stateDiagram-v2
@@ -76,7 +76,7 @@ stateDiagram-v2
   sold_out --> expired: "Order cancel/expiry restore (<= now)"
 ```
 
-### Sweep Execution Sequence
+### Sweep execution sequence
 
 ```mermaid
 sequenceDiagram
@@ -125,17 +125,17 @@ sequenceDiagram
 
 ---
 
-## Security & Reliability
+## Security and reliability
 
-- **Concurrency & Deadlock Prevention (`INV-ORD-19`)**: Both passes lock candidate rows in ascending `batches.id` order using `FOR UPDATE SKIP LOCKED` (`LIMIT 500`). If `OrdersService` (checkout, confirm, cancel, reservation expiry) or `WasteLogsService` (approve) currently holds a row lock on a batch, the worker skips it cleanly without blocking or deadlocking and picks it up on the next sweep if still eligible.
-- **Multi-Replica Safety**: `FOR UPDATE SKIP LOCKED` prevents two API replicas running `setInterval` simultaneously from double-updating the same batch rows or issuing duplicate `UPDATE`s.
-- **Pass Isolation & Fail-Closed Threshold**: Pass 1 (`-> EXPIRED`) has zero external dependencies and runs inside its own `try/catch`. Pass 2 (`IN_STOCK -> NEAR_EXPIRY`) runs in a separate `try/catch` and honors `ADR-0026`: in `NODE_ENV === "production"`, missing `FarmSettings` or non-positive `hoursThreshold` logs an error and skips Pass 2 rather than guessing `48h`; in `development`/`test`, `NotFoundException` falls back to `BUSINESS_RULES.FLASH_SALE_HOURS_THRESHOLD` with a warning.
-- **Post-Commit Fail-Open Cache Invalidation (`ADR-0024`)**: `TraceCacheService.invalidateByBatchCodes` is invoked only after each chunk transaction commits so concurrent `GET /api/v1/trace/:batchCode` requests cannot read pre-commit DB state and backfill stale Redis entries. Redis failures inside `TraceCacheService` are caught and logged without rolling back or failing the sweep.
-- **Overlap & Test Safety**: `isRunning` prevents overlapping in-process sweeps if a pass takes longer than `BATCH_EXPIRY_SWEEP_INTERVAL_MS`. `onModuleInit` skips `setInterval` registration when `env.NODE_ENV === "test"`, and `timer.unref()` ensures the interval never blocks graceful shutdown.
+- **Concurrency and deadlock prevention (`INV-ORD-19`).** Both passes lock candidate rows in ascending `batches.id` order using `FOR UPDATE SKIP LOCKED` (`LIMIT 500`). If `OrdersService` (checkout, confirm, cancel, reservation expiry) or `WasteLogsService` (approve) currently holds a row lock on a batch, the worker skips it without blocking or deadlocking and picks it up on the next sweep if still eligible.
+- **Multi-replica safety.** `FOR UPDATE SKIP LOCKED` prevents two API replicas running `setInterval` simultaneously from double-updating the same batch rows or issuing duplicate `UPDATE`s.
+- **Pass isolation and fail-closed threshold.** Pass 1 (`-> EXPIRED`) has zero external dependencies and runs inside its own `try/catch`. Pass 2 (`IN_STOCK -> NEAR_EXPIRY`) runs in a separate `try/catch` and honors `ADR-0026`: in `NODE_ENV === "production"`, missing `FarmSettings` or non-positive `hoursThreshold` logs an error and skips Pass 2 rather than guessing `48h`; in `development` and `test`, `NotFoundException` falls back to `BUSINESS_RULES.FLASH_SALE_HOURS_THRESHOLD` with a warning.
+- **Post-commit fail-open cache invalidation (`ADR-0024`).** `TraceCacheService.invalidateByBatchCodes` is invoked only after each chunk transaction commits so concurrent `GET /api/v1/trace/:batchCode` requests cannot read pre-commit DB state and backfill stale Redis entries. Redis failures inside `TraceCacheService` are caught and logged without rolling back or failing the sweep.
+- **Overlap and test safety.** `isRunning` prevents overlapping in-process sweeps if a pass takes longer than `BATCH_EXPIRY_SWEEP_INTERVAL_MS`. `onModuleInit` skips `setInterval` registration when `env.NODE_ENV === "test"`, and `timer.unref()` ensures the interval never blocks graceful shutdown.
 
 ---
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | ID           | Invariant                                                                                                                                                                                                | Enforcement Mechanism                                                                                        | Verification                                                             |
 | :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------- |

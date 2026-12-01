@@ -9,36 +9,36 @@ version: "1.1.0"
 
 # Address Book & Delivery Fee Formal Specification
 
-## Overview & Context
+## Overview and context
 
-This document specifies the customer address book and the delivery-fee trust boundary introduced by #76 (split from #18, epic #7, storefront consumer #42) and recorded in ADR-0018.
+This document specifies the customer address book and the delivery-fee trust boundary introduced by #76, split from #18 under epic #7 for storefront consumer #42, and recorded in ADR-0018.
 
 The core problem is coordinate provenance and write concurrency. `user_addresses` currently carries a free-text `district` alongside nullable `latitude` and `longitude`, plus a non-unique `(user_id, is_default)` index. Accepting coordinates from a client would allow fabricating proximity to appear inside `MAX_RADIUS_KM = 25` or to reduce `estimateDeliveryQuote()` fees. Without serialization and a partial unique index, concurrent requests can also breach the 10-address cap or commit multiple default addresses.
 
 Version `1.1.0` corrects five defects identified during design review against the codebase:
 
-1. **Serialization under `READ COMMITTED`**: Replaces unguarded `SELECT count(*)` and unserialized `setDefault` updates with a parent-row lock (`SELECT id FROM users WHERE id = :sub AND deleted_at IS NULL FOR UPDATE`) so concurrent creates, deletes, and default switches cannot exceed 10 rows or trigger `23505` collisions.
-2. **Validation status boundary**: Because `ZodValidationPipe` always throws `400`, request DTOs validate `districtCode` syntax only and `AddressService` validates membership in `HCMC_DISTRICTS` to return `422 DISTRICT_CODE_INVALID`.
-3. **REST & DTO closure**: Aligns `DELETE` to `204 No Content` per `docs/standards/api-design-and-error-handling.md` §5, removes `isDefault` from `PATCH /:id`, omits internal cached `latitude`/`longitude` from `AddressDto`, and enforces `:id` UUIDv7 validation.
-4. **Live-subject parity**: Matches `ProfileService` (`401 AUTH_TOKEN_INVALID_OR_EXPIRED` when the `users` row is missing or soft-deleted).
-5. **Migration & seed accuracy**: Attributes expand/contract to `docs/standards/database-and-migrations.md` §5 (instead of ADR-0003) and aligns `tier3-operational.seeder.ts` (`latitude: "10.72960000"`) with the `quan-7` centroid (`10.73400000`).
+1. **Serialization under `READ COMMITTED`.** Replaces unguarded `SELECT count(*)` and unserialized `setDefault` updates with a parent-row lock (`SELECT id FROM users WHERE id = :sub AND deleted_at IS NULL FOR UPDATE`) so concurrent creates, deletes, and default switches cannot exceed 10 rows or trigger `23505` collisions.
+2. **Validation status boundary.** Because `ZodValidationPipe` always throws `400`, request DTOs validate `districtCode` syntax only and `AddressService` validates membership in `HCMC_DISTRICTS` to return `422 DISTRICT_CODE_INVALID`.
+3. **REST and DTO closure.** Aligns `DELETE` to `204 No Content` per `docs/standards/api-design-and-error-handling.md` §5, removes `isDefault` from `PATCH /:id`, omits internal cached `latitude`/`longitude` from `AddressDto`, and enforces `:id` UUIDv7 validation.
+4. **Live-subject parity.** Matches `ProfileService`, returning `401 AUTH_TOKEN_INVALID_OR_EXPIRED` when the `users` row is missing or soft-deleted.
+5. **Migration and seed accuracy.** Attributes expand/contract to `docs/standards/database-and-migrations.md` §5, instead of ADR-0003, and aligns `tier3-operational.seeder.ts` (`latitude: "10.72960000"`) with the `quan-7` centroid (`10.73400000`).
 
 ### Goals
 
 - Make `districtCode` the single geographic input, validated against `HCMC_DISTRICTS` (`422 DISTRICT_CODE_INVALID`).
 - Derive `district`, `city = "TP. Hồ Chí Minh"`, and centroid coordinates on the server; reject `latitude`, `longitude`, `city`, and unknown keys on input (`400 UNRECOGNIZED_KEYS`); omit cached coordinates from customer `AddressDto` responses.
-- Guarantee exactly one default address per user with saved addresses via a `users` `FOR UPDATE` lock root + unique partial index on `(user_id) WHERE is_default`.
-- Cap each user at 10 addresses (`422 ADDRESS_LIMIT_REACHED`), enforce `404 ADDRESS_NOT_FOUND` on foreign/missing UUIDs, and verify live subject (`401`).
+- Guarantee exactly one default address per user with saved addresses via a `users` `FOR UPDATE` lock root and a unique partial index on `(user_id) WHERE is_default`.
+- Cap each user at 10 addresses (`422 ADDRESS_LIMIT_REACHED`), enforce `404 ADDRESS_NOT_FOUND` on foreign or missing UUIDs, and verify the live subject (`401`).
 - Preserve historical order and subscription addresses through immutable snapshots after hard delete.
 
-### Non-Goals
+### Non-goals
 
 - Street-level geocoding, map pickers, or third-party address validation.
 - Client-editable coordinates or delivery-fee overrides.
 - Admin address management or cross-user address access.
-- Soft delete for `user_addresses` (per ADR-0003, only five tables use `deleted_at`).
+- Soft delete for `user_addresses`. Per ADR-0003, only five tables use `deleted_at`.
 - Multi-city or multi-province delivery outside Ho Chi Minh City.
-- Subscription-specific address snapshot mutations (owned by the subscription issue).
+- Subscription-specific address snapshot mutations, which are owned by the subscription issue.
 
 ## Architecture
 
@@ -69,12 +69,12 @@ Symbols and their locations:
 - `CreateAddressDto`, `UpdateAddressDto`, and `AddressDto` in `apps/api/src/modules/users/dto/` are Zod-backed DTOs per ADR-0011.
 - `UsersModule` in `apps/api/src/modules/users/users.module.ts` registers `AddressController` and exports `AddressService` for future Checkout and Subscription modules.
 - `userAddresses` in `apps/api/src/database/schemas/user.schema.ts` adds `districtCode` (`varchar(50)` not null) and replaces `user_addresses_default_idx` with unique partial index `user_addresses_default_uidx`.
-- `HCMC_DISTRICTS` and `estimateDeliveryQuote()` in `packages/shared/src/haversine.ts` serve as the geographic and pricing Single Source of Truth.
+- `HCMC_DISTRICTS` and `estimateDeliveryQuote()` in `packages/shared/src/haversine.ts` are the geographic and pricing Single Source of Truth.
 - `API_ERROR_CODES` and `API_ERROR_DICTIONARY` in `packages/shared/src/error-dictionary.ts` register `ADDRESS_NOT_FOUND`, `ADDRESS_LIMIT_REACHED`, and `DISTRICT_CODE_INVALID`.
 
-## Operational Flow
+## Operational flow
 
-### 1. Create Address
+### 1. Create address
 
 ```mermaid
 sequenceDiagram
@@ -119,7 +119,7 @@ sequenceDiagram
     end
 ```
 
-### 2. List & Update Address
+### 2. List and update address
 
 ```mermaid
 sequenceDiagram
@@ -162,7 +162,7 @@ sequenceDiagram
     end
 ```
 
-### 3. Set Default & Delete Address
+### 3. Set default and delete address
 
 ```mermaid
 sequenceDiagram
@@ -220,7 +220,7 @@ sequenceDiagram
     end
 ```
 
-### 4. Delivery Quote (Downstream Consumer Flow)
+### 4. Delivery quote for downstream consumers
 
 ```mermaid
 sequenceDiagram
@@ -244,13 +244,13 @@ sequenceDiagram
 
 The fee formula is owned by `estimateDeliveryQuote()` and `BUSINESS_RULES.SHIPPING` in `@greenroots/shared`; this spec does not duplicate numeric constants beyond referencing those symbols.
 
-## API Contract
+## API contract
 
 ### Endpoints
 
 All endpoints require `@ApiAuth(UserRole.CUSTOMER)` (strictly `UserRole.CUSTOMER`, acting on JWT `sub`; non-customer roles `guest`, `farm_staff`, `sales`, `admin`, and `super_admin` receive `403 FORBIDDEN`, with `@ApiUnauthorizedResponseRfc9457()` and `@ApiForbiddenResponseRfc9457()` provided by `@ApiAuth`) and inherit class-level `@ApiBadRequestResponseRfc9457()` and `@ApiInternalServerErrorResponseRfc9457()`:
 
-| Method & Path                                  | Success                              | Additional RFC 9457 Errors                                          | Notes                                                                        |
+| Method and Path                                | Success                              | Additional RFC 9457 Errors                                          | Notes                                                                        |
 | :--------------------------------------------- | :----------------------------------- | :------------------------------------------------------------------ | :--------------------------------------------------------------------------- |
 | `GET /api/v1/users/me/addresses`               | `200` `ApiResponseDto<AddressDto[]>` | `401`                                                               | Ordered `isDefault DESC, createdAt DESC`; max 10 items, no `meta` pagination |
 | `POST /api/v1/users/me/addresses`              | `201` `ApiResponseDto<AddressDto>`   | `401`, `422` (`DISTRICT_CODE_INVALID`, `ADDRESS_LIMIT_REACHED`)     | First address forces `isDefault = true`                                      |
@@ -258,16 +258,16 @@ All endpoints require `@ApiAuth(UserRole.CUSTOMER)` (strictly `UserRole.CUSTOMER
 | `PATCH /api/v1/users/me/addresses/:id/default` | `200` `ApiResponseDto<AddressDto>`   | `401`, `404` (`ADDRESS_NOT_FOUND`)                                  | Sets target as sole default in one transaction                               |
 | `DELETE /api/v1/users/me/addresses/:id`        | `204` empty body                     | `401`, `404` (`ADDRESS_NOT_FOUND`)                                  | Hard delete; promotes newest remaining row if default                        |
 
-### DTOs & Projections
+### DTOs and projections
 
 `AddressDto` closed projection (`ADDRESS_COLUMNS`, omitting `userId`, `latitude`, and `longitude`):
 
 | Field           | Type                         | Source                               | Writable                          |
 | :-------------- | :--------------------------- | :----------------------------------- | :-------------------------------- |
 | `id`            | UUIDv7 string                | `userAddresses.id`                   | No                                |
-| `receiverName`  | string, 1–100                | `userAddresses.receiverName`         | Create / Update                   |
+| `receiverName`  | string, 1 to 100             | `userAddresses.receiverName`         | Create / Update                   |
 | `phoneNumber`   | 10-digit VN phone            | `userAddresses.phoneNumber`          | Create / Update                   |
-| `streetAddress` | string, 1–500                | `userAddresses.streetAddress`        | Create / Update                   |
+| `streetAddress` | string, 1 to 500             | `userAddresses.streetAddress`        | Create / Update                   |
 | `districtCode`  | string                       | `userAddresses.districtCode`         | Create / Update                   |
 | `district`      | string                       | Server-derived from `HCMC_DISTRICTS` | Derived                           |
 | `city`          | string (`"TP. Hồ Chí Minh"`) | Fixed server-side                    | Derived                           |
@@ -281,7 +281,7 @@ Input validation rules:
 - `UpdateAddressDto`: `.strict()` partial object of `{ receiverName, phoneNumber, streetAddress, districtCode }` with refinement requiring at least one defined field (`MESSAGES.VALIDATION.AT_LEAST_ONE_ADDRESS_FIELD`). Forbids `isDefault`, `city`, `latitude`, `longitude`, and any unknown field (`400 UNRECOGNIZED_KEYS`).
 - `:id` route parameter: validated via `ZodValidationPipe(zUuidV7())` so malformed IDs return `400 VALIDATION_FAILED` (`INVALID_UUID`) instead of reaching PostgreSQL (`22P02`).
 
-### Shared Error Codes (`@greenroots/shared`)
+### Shared error codes (`@greenroots/shared`)
 
 Register in `API_ERROR_CODES` and `API_ERROR_DICTIONARY`:
 
@@ -289,30 +289,30 @@ Register in `API_ERROR_CODES` and `API_ERROR_DICTIONARY`:
 - `ADDRESS_LIMIT_REACHED` (`422`): customer-facing Vietnamese copy referencing the 10-address maximum, English developer detail in `MESSAGES.ADDRESS.LIMIT_REACHED`.
 - `DISTRICT_CODE_INVALID` (`422`): customer-facing Vietnamese copy stating the district is outside the Ho Chi Minh City delivery table, English developer detail in `MESSAGES.ADDRESS.DISTRICT_CODE_INVALID`.
 
-### Schema & Migration (`database-and-migrations.md` §5)
+### Schema and migration (`database-and-migrations.md` §5)
 
-Because no production traffic or `AddressController` exists yet, one forward-only Drizzle migration executes the expand-backfill-constrain sequence cleanly (correcting Issue #76's citation of ADR-0003, which governs soft-delete scope rather than expand/contract):
+Because no production traffic or `AddressController` exists yet, one forward-only Drizzle migration executes the expand-backfill-constrain sequence cleanly, correcting Issue #76's citation of ADR-0003, which governs soft-delete scope rather than expand/contract:
 
-1. **Expand**: `ALTER TABLE "user_addresses" ADD COLUMN "district_code" varchar(50);` (nullable).
-2. **Backfill**: `UPDATE "user_addresses" SET "district_code" = 'quan-7', "latitude" = '10.73400000', "longitude" = '106.72180000' WHERE "district" = 'Quận 7';` (matching `HCMC_DISTRICTS` `quan-7` centroid).
-3. **Constrain**: `ALTER TABLE "user_addresses" ALTER COLUMN "district_code" SET NOT NULL;` (fails safely if any unmapped row exists).
-4. **Index Swap**: `DROP INDEX "user_addresses_default_idx";` and `CREATE UNIQUE INDEX "user_addresses_default_uidx" ON "user_addresses" ("user_id") WHERE "is_default" = true;`
+1. **Expand.** `ALTER TABLE "user_addresses" ADD COLUMN "district_code" varchar(50);` (nullable).
+2. **Backfill.** `UPDATE "user_addresses" SET "district_code" = 'quan-7', "latitude" = '10.73400000', "longitude" = '106.72180000' WHERE "district" = 'Quận 7';` (matching `HCMC_DISTRICTS` `quan-7` centroid).
+3. **Constrain.** `ALTER TABLE "user_addresses" ALTER COLUMN "district_code" SET NOT NULL;` (fails safely if any unmapped row exists).
+4. **Index swap.** `DROP INDEX "user_addresses_default_idx";` and `CREATE UNIQUE INDEX "user_addresses_default_uidx" ON "user_addresses" ("user_id") WHERE "is_default" = true;`
 
 Update `tier3-operational.seeder.ts` to seed `districtCode: "quan-7"` and `latitude: "10.73400000"`, `longitude: "106.72180000"` so fresh seeds match `HCMC_DISTRICTS`.
 
-## Security & Reliability
+## Security and reliability
 
-- **Trust boundary & input sanitization**: `receiverName` and `streetAddress` pass through `zSanitizedString`, stripping HTML and collapsing whitespace; `phoneNumber` enforces `VN_PHONE_REGEX`. Unknown fields (`latitude`, `longitude`, `city`, `userId`, `id`, and `isDefault` on `PATCH /:id`) fail at `ZodValidationPipe` with `400 UNRECOGNIZED_KEYS`.
-- **Ownership & anti-enumeration**: Every address query scopes by `userId = sub` from the verified JWT. A missing or foreign UUIDv7 returns `404 ADDRESS_NOT_FOUND` (never `403`) so address IDs cannot be enumerated across accounts.
-- **Live subject check**: Every read and write checks `users.id = sub AND users.deleted_at IS NULL`; missing or soft-deleted subjects receive `401 AUTH_TOKEN_INVALID_OR_EXPIRED`. Account suspension follows ADR-0016 (enforced at login/refresh and via Redis revocation on suspension).
-- **Concurrency & lock ordering**: Every mutation begins by locking the parent row (`SELECT id FROM users WHERE id = sub AND deleted_at IS NULL FOR UPDATE`) under `READ COMMITTED`, establishing strict lock order `users -> user_addresses` per `docs/standards/concurrency-and-locking.md` §2. This serializes concurrent creates (eliminating the 11-row phantom-insert race and first-address `23505`), concurrent `setDefault` calls, and concurrent `delete` promotions. The unique partial index `user_addresses_default_uidx` remains the final database authority.
-- **Fail-closed semantics**: An unknown `districtCode` or invalid centroid lookup fails closed with `422 DISTRICT_CODE_INVALID` before any lock or write; `AddressService` never falls back to client coordinates or old `district` strings.
-- **PII & logging**: `receiverName`, `phoneNumber`, and `streetAddress` are PII per `docs/standards/security-and-cryptography.md` §7 and are never logged by `AddressService`.
-- **Rate limiting & abuse**: Routes inherit `CustomThrottlerGuard` (`default` tier: `100 req / 60s`), and storage per user is hard-bounded to 10 rows.
-- **Deletion & snapshot safety**: Hard delete with `ON DELETE CASCADE` from `users`. `subscriptions.user_address_id` uses `ON DELETE SET NULL` while `orders.shippingAddress` and `subscriptions.shippingAddress` preserve immutable text snapshots.
-- **Contract propagation**: `bun run types:sync` updates `apps/api/openapi.json`, client type schemas, and `apps/api/test/generated/api-schema.d.ts`.
+- **Trust boundary and input sanitization.** `receiverName` and `streetAddress` pass through `zSanitizedString`, stripping HTML and collapsing whitespace; `phoneNumber` enforces `VN_PHONE_REGEX`. Unknown fields (`latitude`, `longitude`, `city`, `userId`, `id`, and `isDefault` on `PATCH /:id`) fail at `ZodValidationPipe` with `400 UNRECOGNIZED_KEYS`.
+- **Ownership and anti-enumeration.** Every address query scopes by `userId = sub` from the verified JWT. A missing or foreign UUIDv7 returns `404 ADDRESS_NOT_FOUND`, never `403`, so address IDs cannot be enumerated across accounts.
+- **Live subject check.** Every read and write checks `users.id = sub AND users.deleted_at IS NULL`; missing or soft-deleted subjects receive `401 AUTH_TOKEN_INVALID_OR_EXPIRED`. Account suspension follows ADR-0016, enforced at login/refresh and via Redis revocation on suspension.
+- **Concurrency and lock ordering.** Every mutation begins by locking the parent row (`SELECT id FROM users WHERE id = sub AND deleted_at IS NULL FOR UPDATE`) under `READ COMMITTED`, establishing strict lock order `users -> user_addresses` per `docs/standards/concurrency-and-locking.md` §2. This serializes concurrent creates (eliminating the 11-row phantom-insert race and first-address `23505`), concurrent `setDefault` calls, and concurrent `delete` promotions. The unique partial index `user_addresses_default_uidx` remains the final database authority.
+- **Fail-closed semantics.** An unknown `districtCode` or invalid centroid lookup fails closed with `422 DISTRICT_CODE_INVALID` before any lock or write; `AddressService` never falls back to client coordinates or old `district` strings.
+- **PII and logging.** `receiverName`, `phoneNumber`, and `streetAddress` are PII per `docs/standards/security-and-cryptography.md` §7 and are never logged by `AddressService`.
+- **Rate limiting and abuse.** Routes inherit `CustomThrottlerGuard` (`default` tier: `100 req / 60s`), and storage per user is hard-bounded to 10 rows.
+- **Deletion and snapshot safety.** Hard delete with `ON DELETE CASCADE` from `users`. `subscriptions.user_address_id` uses `ON DELETE SET NULL` while `orders.shippingAddress` and `subscriptions.shippingAddress` preserve immutable text snapshots.
+- **Contract propagation.** `bun run types:sync` updates `apps/api/openapi.json`, client type schemas, and `apps/api/test/generated/api-schema.d.ts`.
 
-## Domain Invariant Taxonomy
+## Domain invariant taxonomy
 
 | Invariant    | Name                | Formal Statement                                                                                   | Enforcement Seam                                                              | Verification Test                                                                                   |
 | :----------- | :------------------ | :------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- |
@@ -326,7 +326,7 @@ Update `tier3-operational.seeder.ts` to seed `districtCode: "quan-7"` and `latit
 | `INV-ADDR-8` | Projection Closure  | `AddressDto` exposes only `ADDRESS_COLUMNS` and never exposes `userId`, `latitude`, or `longitude` | Closed `ADDRESS_COLUMNS` projection in `AddressService`                       | Response keys match contract list exactly                                                           |
 | `INV-ADDR-9` | Role Isolation      | Only `UserRole.CUSTOMER` can access `/api/v1/users/me/addresses`                                   | `@ApiAuth(UserRole.CUSTOMER)` + `RolesGuard`                                  | Non-customer roles (`guest`, `farm_staff`, `sales`, `admin`, `super_admin`) receive `403 FORBIDDEN` |
 
-### Edge Cases (`EDGE-1..15`)
+### Edge cases (`EDGE-1..15`)
 
 | ID        | Case                                                                                                  | Expected Behaviour                                                              |
 | :-------- | :---------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
@@ -346,17 +346,17 @@ Update `tier3-operational.seeder.ts` to seed `districtCode: "quan-7"` and `latit
 | `EDGE-14` | Soft-deleted `users` row calling any address endpoint with valid JWT                                  | `401 AUTH_TOKEN_INVALID_OR_EXPIRED`                                             |
 | `EDGE-15` | Non-customer role (`farm_staff`, `sales`, `admin`, `super_admin`, `guest`) calls any address endpoint | `403 FORBIDDEN` from `RolesGuard`                                               |
 
-### Concurrency & Adversarial Matrix (`ADV-1..5`)
+### Concurrency and adversarial matrix (`ADV-1..5`)
 
 | ID      | Scenario                                                                                | Expected Behaviour                                                                                                                                                    |
 | :------ | :-------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ADV-1` | Two concurrent `POST` requests when user has 0 addresses                                | Serialized via `users FOR UPDATE`; first gets `isDefault = true`, second gets `isDefault = false` (or replaces default if requested), both `201`, zero `23505` errors |
 | `ADV-2` | Two concurrent `POST` requests when user has 9 addresses                                | Serialized via `users FOR UPDATE`; one succeeds (`201`, total 10), one fails (`422 ADDRESS_LIMIT_REACHED`), total never exceeds 10                                    |
 | `ADV-3` | Two concurrent `PATCH .../default` requests for addresses A and B                       | Serialized via `users FOR UPDATE`; both return `200`, final DB state has exactly 1 default (later commit)                                                             |
-| `ADV-4` | Concurrent `DELETE` of default address + `PATCH .../default` on another address         | Serialized via `users FOR UPDATE`; `INV-ADDR-2` holds regardless of commit order                                                                                      |
+| `ADV-4` | Concurrent `DELETE` of default address and `PATCH .../default` on another address       | Serialized via `users FOR UPDATE`; `INV-ADDR-2` holds regardless of commit order                                                                                      |
 | `ADV-5` | Client attempts `latitude`/`longitude` injection or `userId` override on `POST`/`PATCH` | Rejected at `ZodValidationPipe` (`400 UNRECOGNIZED_KEYS`) before service execution                                                                                    |
 
-## Test Matrix
+## Test matrix
 
 Integration tests in `apps/api/test/integration/users.spec.ts` (or `addresses.spec.ts`) using `createAuthenticatedUser()` and typed contracts from `apps/api/test/generated/api-schema.d.ts`:
 
@@ -368,8 +368,8 @@ Integration tests in `apps/api/test/integration/users.spec.ts` (or `addresses.sp
 - Concurrency (`Promise.all`): concurrent first creates, concurrent 10th/11th creates at count=9, and concurrent `PATCH .../default` requests preserve `INV-ADDR-2` and `INV-ADDR-3` with zero `500` or `409` errors.
 - Contract sync: `bun run types:sync` executed and generated OpenAPI/schema diffs verified.
 
-## Risks & Rollback
+## Risks and rollback
 
-- **Per-user lock contention**: `SELECT ... FOR UPDATE` on `users` serializes concurrent address mutations for the same account. Acceptable because an account holds at most 10 addresses and mutations are infrequent user actions. Future features locking both `users` and `user_addresses` must lock `users` first.
-- **Unmapped existing rows during migration**: If a local developer database contains manual non-seed `user_addresses` rows whose `district` is not `"Quận 7"`, `SET NOT NULL` will abort the migration safely before corrupting data; resetting or seeding fixes local state.
-- **Rollback**: Revert the application PR, re-run `bun run types:sync`, and if needed execute a compensating forward migration dropping `district_code` and `user_addresses_default_uidx` and restoring `user_addresses_default_idx`.
+- **Per-user lock contention.** `SELECT ... FOR UPDATE` on `users` serializes concurrent address mutations for the same account. This is acceptable because an account holds at most 10 addresses and mutations are infrequent user actions. Future features locking both `users` and `user_addresses` must lock `users` first.
+- **Unmapped existing rows during migration.** If a local developer database contains manual non-seed `user_addresses` rows whose `district` is not `"Quận 7"`, `SET NOT NULL` will abort the migration safely before corrupting data; resetting or seeding fixes local state.
+- **Rollback.** Revert the application PR, re-run `bun run types:sync`, and if needed execute a compensating forward migration dropping `district_code` and `user_addresses_default_uidx` and restoring `user_addresses_default_idx`.
