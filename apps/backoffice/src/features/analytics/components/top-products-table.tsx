@@ -75,7 +75,6 @@ export function TopProductsTable({
   products,
   isLoading,
 }: TopProductsTableProps) {
-  // oxlint-disable-next-line react/incompatible-library
   const table = useTable({
     features: coreTableFeatures,
     data: products,

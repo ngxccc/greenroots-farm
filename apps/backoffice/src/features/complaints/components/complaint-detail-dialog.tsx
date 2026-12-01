@@ -180,7 +180,6 @@ export function ComplaintDetailDialog({
           </DialogHeader>
 
           <div className="divide-y divide-border-subtle text-sm">
-            {/* Order & Customer Summary */}
             <div className="grid grid-cols-1 gap-4 py-4 sm:grid-cols-2">
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-gray-500 uppercase">
@@ -209,7 +208,6 @@ export function ComplaintDetailDialog({
               </div>
             </div>
 
-            {/* Customer Note & Affected Items */}
             <div className="space-y-3 py-4">
               <div>
                 <p className="mb-1 text-xs font-semibold text-gray-500 uppercase">
@@ -254,7 +252,6 @@ export function ComplaintDetailDialog({
               </div>
             </div>
 
-            {/* Proof Media Viewer */}
             <div className="space-y-3 py-4">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-gray-500 uppercase">
@@ -359,7 +356,6 @@ export function ComplaintDetailDialog({
               ) : null}
             </div>
 
-            {/* Triage & Resolution Audit History */}
             {complaint.triagedAt || complaint.resolvedAt ? (
               <div className="space-y-2 py-4">
                 <p className="text-xs font-semibold text-gray-500 uppercase">
@@ -405,7 +401,6 @@ export function ComplaintDetailDialog({
               </div>
             ) : null}
 
-            {/* Triage Action Form (Pending or Admin Override on Triaged) */}
             {triageGuard.canTriage || triageGuard.canReject ? (
               <div className="space-y-3 py-4">
                 <Label htmlFor="triage-note">
@@ -459,7 +454,6 @@ export function ComplaintDetailDialog({
               </div>
             ) : null}
 
-            {/* RBAC Notice for Sales on Triaged Complaints */}
             {complaint.status === ComplaintStatus.TRIAGED &&
             !resolveGuard.canResolve &&
             resolveGuard.reason ? (

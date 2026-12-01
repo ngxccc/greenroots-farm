@@ -379,7 +379,6 @@ function OrdersFefoPage() {
 
   const orders = ordersQuery.data?.items ?? [];
 
-  // oxlint-disable-next-line react/incompatible-library
   const table = useTable({
     features: coreTableFeatures,
     data: orders,

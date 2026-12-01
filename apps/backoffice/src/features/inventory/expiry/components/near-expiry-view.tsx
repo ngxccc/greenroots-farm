@@ -318,7 +318,6 @@ export function NearExpiryView() {
     [togglingBatchId, quickToggleMutation],
   );
 
-  // oxlint-disable-next-line react/incompatible-library
   const table = useTable({
     features: coreTableFeatures,
     data: filteredItems,
