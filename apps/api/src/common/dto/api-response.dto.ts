@@ -44,15 +44,14 @@ export class PaginationMetaDto {
 /**
  * Standard successful single-resource API response DTO envelope.
  */
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
-export class ApiResponseDto<T> {
+export class ApiResponseDto {
   @ApiProperty({
     description: "Operation success status flag",
     example: true,
   })
   success!: boolean;
 
-  data!: T;
+  data!: unknown;
 }
 
 /**

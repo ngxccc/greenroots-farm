@@ -117,7 +117,6 @@ describe("Authentication Integration", () => {
     return cached;
   }
 
-  // Helper function to seed an active, email-verified user
   async function seedVerifiedUser(
     email: string,
     password = "Password123!",
@@ -141,7 +140,6 @@ describe("Authentication Integration", () => {
     return user;
   }
 
-  // Helper function to seed an unverified user with verification token
   async function seedUnverifiedUser(
     email: string,
     password = "Password123!",
@@ -167,7 +165,6 @@ describe("Authentication Integration", () => {
     return { user, rawToken };
   }
 
-  // Helper to seed a refresh token record
   async function seedRefreshTokenRecord(
     userId: string,
     rawRefreshToken: string,
@@ -184,10 +181,6 @@ describe("Authentication Integration", () => {
     });
   }
 
-  // =========================================================================
-  // TIER 1: Feature Coverage (Category-Partition) — 45 Test Cases
-  // =========================================================================
-  // 1. POST /api/v1/auth/register (5 tests)
   describe("POST /api/v1/auth/register", () => {
     it("registers customer with valid fields", async () => {
       const payload = {
@@ -338,7 +331,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 2. POST /api/v1/auth/verify-email (5 tests)
   describe("POST /api/v1/auth/verify-email", () => {
     it("verifies email with valid 32-byte hex token", async () => {
       const { rawToken } = await seedUnverifiedUser(
@@ -438,7 +430,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 3. POST /api/v1/auth/resend-verification (5 tests)
   describe("POST /api/v1/auth/resend-verification", () => {
     it("resends verification for unverified user", async () => {
       const email = "resend.happy@greenroots.farm";
@@ -563,7 +554,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 4. POST /api/v1/auth/customer/login (5 tests)
   describe("POST /api/v1/auth/customer/login", () => {
     it("logs in with valid verified credentials", async () => {
       const email = "login.success@greenroots.farm";
@@ -710,7 +700,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 5. POST /api/v1/auth/customer/refresh (5 tests)
   describe("POST /api/v1/auth/customer/refresh", () => {
     it("rotates refresh token and issues new token pair", async () => {
       const user = await seedVerifiedUser("refresh.happy@greenroots.farm");
@@ -826,7 +815,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 6. POST /api/v1/auth/logout (5 tests)
   describe("POST /api/v1/auth/logout", () => {
     it("performs single logout with valid refresh and access token", async () => {
       const user = await seedVerifiedUser("logout.happy@greenroots.farm");
@@ -938,7 +926,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 7. POST /api/v1/auth/logout-all (5 tests)
   describe("POST /api/v1/auth/logout-all", () => {
     it("performs global logout with valid Bearer token", async () => {
       const user = await seedVerifiedUser("logoutall.happy@greenroots.farm");
@@ -1056,7 +1043,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 8. POST /api/v1/auth/forgot-password (5 tests)
   describe("POST /api/v1/auth/forgot-password", () => {
     it("returns success for valid registered email", async () => {
       const email = "forgot.happy@greenroots.farm";
@@ -1161,7 +1147,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 9. POST /api/v1/auth/reset-password (5 tests)
   describe("POST /api/v1/auth/reset-password", () => {
     it("resets password with valid token and strong password", async () => {
       const email = "reset.happy@greenroots.farm";
@@ -1309,10 +1294,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // =========================================================================
-  // TIER 2: Boundary & Corner Cases (Boundary Value Analysis) — 45 Test Cases
-  // =========================================================================
-  // 1. Registration Boundaries & Sanitization (5 tests)
   describe("Registration Boundaries & Sanitization", () => {
     it("strips HTML/XSS tags and collapses whitespace in fullName", async () => {
       const email = "xss.clean@greenroots.farm";
@@ -1527,7 +1508,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 2. Email Verification Boundaries (5 tests)
   describe("Email Verification Boundaries", () => {
     it("rejects expired verification token", async () => {
       const rawToken = randomBytes(32).toString("hex");
@@ -1603,7 +1583,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 3. Resend Verification Boundaries (5 tests)
   describe("Resend Verification Boundaries", () => {
     it("succeeds silently without dispatching email for non-existent email", async () => {
       mailTokens.clear();
@@ -1673,7 +1652,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 4. Login Boundaries (5 tests)
   describe("Login Boundaries", () => {
     it("rejects non-existent email with generic unauthorized error", async () => {
       const res = await request(getHttpServer())
@@ -1763,7 +1741,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 5. Refresh Boundaries (5 tests)
   describe("Refresh Boundaries", () => {
     it("rejects expired refresh token", async () => {
       const user = await seedVerifiedUser("refresh.expired@greenroots.farm");
@@ -1831,7 +1808,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 6. Logout Boundaries (5 tests)
   describe("Logout Boundaries", () => {
     it("returns success idempotently when refresh token is unknown or already deleted", async () => {
       const res = await request(getHttpServer())
@@ -1916,7 +1892,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 7. Logout-All Boundaries (5 tests)
   describe("Logout-All Boundaries", () => {
     it("rejects request when Authorization header is missing", async () => {
       const res = await request(getHttpServer()).post(
@@ -1994,7 +1969,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 8. Forgot Password Boundaries (5 tests)
   describe("Forgot Password Boundaries", () => {
     it("succeeds silently without dispatching email for non-existent email", async () => {
       mailTokens.clear();
@@ -2060,7 +2034,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // 9. Reset Password Boundaries (5 tests)
   describe("Reset Password Boundaries", () => {
     it("rejects expired reset password token", async () => {
       const email = "rst.expired@greenroots.farm";
@@ -2164,9 +2137,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // =========================================================================
-  // TIER 3: Cross-Feature Combinations & Invariants — 10 Test Cases
-  // =========================================================================
   describe("Concurrency & Domain Invariants", () => {
     // Invariant: INV-AUTH-1 (Unique Active Email)
     it("enforces unique active email constraint while allowing re-registration after soft delete", async () => {
@@ -2518,9 +2488,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // =========================================================================
-  // TIER 4: Real-World Workload Scenarios — 4 Comprehensive Scenarios
-  // =========================================================================
   describe("End-to-End Scenarios", () => {
     it("completes customer onboarding journey from registration to verified login", async () => {
       const email = "scenario1.customer@greenroots.farm";
@@ -2775,9 +2742,6 @@ describe("Authentication Integration", () => {
     });
   });
 
-  // =========================================================================
-  // 12. Surface-Scoped Login & Refresh Isolation
-  // =========================================================================
   describe("Surface-Scoped Login & Refresh", () => {
     it("rejects staff roles on customer login even when unverified or suspended", async () => {
       const password = "StaffPassword123!";
