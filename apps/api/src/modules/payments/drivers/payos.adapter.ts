@@ -213,7 +213,7 @@ export class PayOSAdapter implements PaymentDriver {
    * @param payload Raw webhook payload.
    * @returns Verified payment transaction data.
    */
-  verifyWebhook(
+  async verifyWebhook(
     payload: PayosWebhookPayload,
   ): Promise<VerifiedPaymentWebhookData> {
     return Promise.resolve().then(() => {
