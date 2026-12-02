@@ -2,24 +2,20 @@
 
 Code tells you how; comments tell you why. Expressive names replace explanatory comments.
 
-| Tier | Form                                | Scope                                                                    | Rule                                          |
-| :--- | :---------------------------------- | :----------------------------------------------------------------------- | :-------------------------------------------- |
-| 1    | `/** ... */` TSDoc                  | Exported APIs, utilities, shared test helpers, domain services, adapters | Document intent, params, and returns          |
-| 2    | `//` prose                          | Non-obvious rationale, security, concurrency, third-party workarounds    | Only when the reason is invisible in the code |
-| 3    | `// TODO(<ticket-or-context>): ...` | Tracked technical debt                                                   | Name the issue, condition, or trigger         |
-| 4    | None                                | Echoing code, dead code, changelog tags, non-English text, decoration    | Never                                         |
+| Tier | Form                        | Scope                                                                                    | Rule                                                                       |
+| :--- | :-------------------------- | :--------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| 1    | `/** ... */` TSDoc          | Public contract exports (module facades, shared packages, shared test helpers/factories) | Document only invariants, side effects, or edge cases types cannot express |
+| 2    | `//` prose                  | Non-obvious rationale, security, concurrency, third-party workarounds                    | Only when the reason is invisible in the code                              |
+| 3    | `// TODO(<ticket-id>): ...` | Tracked technical debt                                                                   | Name a real issue/ticket ID and trigger                                    |
+| 4    | None                        | Echoing comments, echoing `@param`/`@returns`, dead code, changelog tags, decoration     | Never                                                                      |
 
 ## Tier 1
 
-Every exported function, class, and type carries TSDoc, including `test/helpers/`, `test/factories/`, and `test/mothers/`:
+Reserve TSDoc for public contract boundaries where callers need invariants, failure modes, or side effects that TypeScript types cannot express. Module-private `internal/` files and self-explanatory helpers omit TSDoc; never emit mechanical `@param` or `@returns` lines that repeat parameter names or types:
 
 ```ts
 /**
- * Calculates the delivery fee for an order using the farm as the origin.
- *
- * @param distanceKm Road distance from the farm to the customer address.
- * @param subtotalVnd Order subtotal in integer VND.
- * @returns Delivery fee in integer VND; zero when the free-distance threshold is met.
+ * Calculates the delivery fee from the farm hub; returns `0` when the free-distance threshold is met.
  */
 export function calculateShippingFee(
   distanceKm: number,
