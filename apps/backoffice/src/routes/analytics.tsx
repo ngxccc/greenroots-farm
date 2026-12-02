@@ -11,8 +11,7 @@ export const Route = createFileRoute("/analytics")({
   beforeLoad: () => {
     const role = useAuthStore.getState().user?.role;
     if (role && !canAccessOperationsAnalytics(role)) {
-      // oxlint-disable-next-line typescript/only-throw-error
-      throw redirect({ to: getDefaultRouteForRole(role) });
+      redirect({ to: getDefaultRouteForRole(role), throw: true });
     }
   },
   component: OperationsAnalyticsPage,
