@@ -15,9 +15,6 @@ export interface FetchBatchesParams {
   readonly status?: BatchStatus;
 }
 
-/**
- * Fetches inventory batches with optional search and status filters.
- */
 export async function fetchBatches(
   params: FetchBatchesParams = {},
 ): Promise<BatchDto[]> {
@@ -41,9 +38,6 @@ export async function fetchBatches(
   return data.data;
 }
 
-/**
- * Creates a harvested inventory batch with an `Idempotency-Key` header.
- */
 export async function createBatch(
   body: CreateBatchDto,
   idempotencyKey: string,
@@ -66,9 +60,6 @@ export async function createBatch(
   return data.data;
 }
 
-/**
- * Fetches the deterministic thermal QR label payload for an existing batch.
- */
 export async function fetchBatchQrLabel(
   batchId: string,
 ): Promise<BatchQrLabelDto> {
@@ -85,9 +76,6 @@ export async function fetchBatchQrLabel(
   return data.data;
 }
 
-/**
- * Fetches waste write-off proposals visible to the current staff member.
- */
 export async function fetchWasteLogs(): Promise<WasteLogDto[]> {
   const { data, error } = await api.GET("/api/v1/waste-logs", {
     params: {
@@ -107,9 +95,6 @@ export async function fetchWasteLogs(): Promise<WasteLogDto[]> {
   return data.data;
 }
 
-/**
- * Submits a pending waste write-off proposal with an `Idempotency-Key` header.
- */
 export async function createWasteLog(
   body: CreateWasteLogDto,
   idempotencyKey: string,
@@ -132,9 +117,6 @@ export async function createWasteLog(
   return data.data;
 }
 
-/**
- * Fetches active catalog products for batch harvest intake selection.
- */
 export async function fetchActiveProducts(): Promise<ProductDto[]> {
   const { data, error } = await api.GET("/api/v1/products", {
     params: {
@@ -154,9 +136,6 @@ export async function fetchActiveProducts(): Promise<ProductDto[]> {
   return data.data;
 }
 
-/**
- * Fetches cultivation seasons eligible for harvest batch intake (`active` or `harvested`).
- */
 export async function fetchIntakeSeasons(): Promise<SeasonDto[]> {
   const { data, error } = await api.GET("/api/v1/seasons", {
     params: {

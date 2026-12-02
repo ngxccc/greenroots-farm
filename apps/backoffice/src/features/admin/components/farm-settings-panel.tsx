@@ -45,10 +45,6 @@ import {
 
 const FARM_SETTINGS_QUERY_KEY = ["farms", "settings"] as const;
 
-/**
- * Farm operational profile, shipping invariants (ADR-0034), flash sale, payment toggles,
- * and VietGAP certificate upload panel (BO-10 #130).
- */
 export function FarmSettingsPanel() {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement | null>(null);

@@ -5,27 +5,17 @@ import type {
   ToggleBatchFlashSaleDto,
 } from "./expiry-utils";
 
-/** TanStack Query cache keys for near-expiry batch monitoring and Flash Sale. */
 export const EXPIRY_QUERY_KEYS = {
   all: ["inventory", "near-expiry"] as const,
   list: (params: NearExpiryQueryParams) =>
     ["inventory", "near-expiry", "list", params] as const,
 };
 
-/**
- * Query parameters supported by `GET /api/v1/inventory/near-expiry`.
- */
 export interface NearExpiryQueryParams {
   readonly page?: number;
   readonly limit?: number;
 }
 
-/**
- * Fetches paginated FEFO-ordered near-expiry batches within the farm's threshold.
- *
- * @param params Pagination parameters (`page`, `limit`).
- * @returns Paginated near-expiry batch list and metadata.
- */
 export async function fetchNearExpiryBatches(
   params: NearExpiryQueryParams,
 ): Promise<{
@@ -57,13 +47,6 @@ export async function fetchNearExpiryBatches(
   };
 }
 
-/**
- * Toggles Rescue Flash Sale status and discount percentage on a batch.
- *
- * @param id Batch UUIDv7 identifier.
- * @param payload Flash Sale toggle state and optional integer discount percent (1-90).
- * @returns Updated batch DTO.
- */
 export async function toggleBatchFlashSale(
   id: string,
   payload: ToggleBatchFlashSaleDto,

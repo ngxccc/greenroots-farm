@@ -28,9 +28,6 @@ interface PlanStatusDialogProps {
   readonly onCompleted: (message: string) => void;
 }
 
-/**
- * Confirmation dialog for soft-retiring or reactivating a seasonal subscription plan.
- */
 export function PlanStatusDialog({
   plan,
   onOpenChange,

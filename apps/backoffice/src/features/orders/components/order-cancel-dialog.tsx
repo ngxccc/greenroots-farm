@@ -26,9 +26,6 @@ export interface OrderCancelDialogProps {
   readonly onCancelled?: (updated: StaffOrderDto) => void;
 }
 
-/**
- * Confirmation dialog explaining FEFO stock release before cancelling an order.
- */
 export function OrderCancelDialog({
   order,
   open,

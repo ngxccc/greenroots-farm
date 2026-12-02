@@ -2,7 +2,6 @@ import type { WasteLogStatus } from "@greenroots/shared";
 import { api, extractApiErrorMessage } from "@/lib/api-client";
 import type { RejectWasteLogDto, WasteLogDto } from "./waste-utils";
 
-/** TanStack Query cache keys for waste write-off review. */
 export const WASTE_QUERY_KEYS = {
   all: ["inventory", "waste-logs"] as const,
   list: (params: WasteLogsQueryParams) =>
@@ -10,9 +9,6 @@ export const WASTE_QUERY_KEYS = {
   detail: (id: string) => ["inventory", "waste-logs", "detail", id] as const,
 };
 
-/**
- * Query parameters supported by `GET /api/v1/waste-logs`.
- */
 export interface WasteLogsQueryParams {
   readonly status?: WasteLogStatus;
   readonly search?: string;
@@ -25,9 +21,6 @@ export interface WasteLogsQueryParams {
     | "discardedQuantity:asc";
 }
 
-/**
- * Fetches paginated waste write-off proposals for review.
- */
 export async function fetchWasteLogs(params: WasteLogsQueryParams): Promise<{
   readonly items: WasteLogDto[];
   readonly total: number;
@@ -60,9 +53,6 @@ export async function fetchWasteLogs(params: WasteLogsQueryParams): Promise<{
   };
 }
 
-/**
- * Atomically approves a pending waste write-off proposal and deducts batch stock.
- */
 export async function approveWasteLog(
   id: string,
   idempotencyKey: string,
@@ -83,9 +73,6 @@ export async function approveWasteLog(
   return data.data;
 }
 
-/**
- * Atomically rejects a pending waste write-off proposal with a mandatory reason.
- */
 export async function rejectWasteLog(
   id: string,
   payload: RejectWasteLogDto,

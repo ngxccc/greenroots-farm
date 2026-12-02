@@ -48,11 +48,6 @@ interface WasteDetailDialogProps {
   readonly onReviewed: (message: string) => void;
 }
 
-/**
- * Detail and 2-step review dialog for a waste write-off proposal.
- * Enforces 4-eyes non-self-review, proof media URL validation,
- * approve impact confirmation, and mandatory rejection reason entry.
- */
 export function WasteDetailDialog({
   wasteLog,
   open,

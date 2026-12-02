@@ -22,9 +22,6 @@ export const ALLOWED_VIDEO_MIME_TYPES = [
   "video/webm",
 ] as const;
 
-/**
- * Result returned after a validated direct upload to Cloudinary.
- */
 export interface UploadedMediaResult {
   readonly secureUrl: string;
   readonly publicId: string;
@@ -32,13 +29,6 @@ export interface UploadedMediaResult {
   readonly folder: MediaFolder;
 }
 
-/**
- * Validates file size and MIME type against the backend media boundary.
- *
- * @param file File selected by the operator.
- * @param resourceType Expected media type (`image` or `video`).
- * @returns Localized Vietnamese error message, or `null` when valid.
- */
 export function validateMediaFile(
   file: Pick<File, "size" | "type">,
   resourceType: MediaResourceType = "image",
@@ -74,12 +64,6 @@ export function validateMediaFile(
   return null;
 }
 
-/**
- * Builds the multipart FormData payload required by Cloudinary's signed upload endpoint.
- *
- * @param file File to upload.
- * @param signed Signed credential payload from `/api/v1/media/upload-signature`.
- */
 export function buildCloudinaryFormData(
   file: Blob,
   signed: SignedUploadResponseDto,
@@ -93,12 +77,6 @@ export function buildCloudinaryFormData(
   return formData;
 }
 
-/**
- * Creates a validated `blob:` object URL for local image preview before upload.
- *
- * @param file Validated image file selected by the user.
- * @throws Error when the browser returns a non-`blob:` URL.
- */
 export function createSafeBlobPreviewUrl(file: File): string {
   const url = URL.createObjectURL(file);
   if (!url.startsWith("blob:")) {
@@ -108,14 +86,6 @@ export function createSafeBlobPreviewUrl(file: File): string {
   return encodeURI(url);
 }
 
-/**
- * Requests a short-lived HMAC signature from the API and uploads the file directly to Cloudinary.
- *
- * @param file Browser `File` to upload.
- * @param folder Target Cloudinary folder authorized for the operator's role.
- * @param resourceType Expected media type (`image` by default).
- * @throws Error with a localized Vietnamese message when validation, signing, or upload fails.
- */
 export async function uploadSignedMedia(
   file: File,
   folder: MediaFolder,

@@ -80,36 +80,16 @@ export interface ValidationResult {
   readonly error: string | null;
 }
 
-/**
- * Checks whether the current staff role is permitted to delete plots or seasons.
- * Backend controllers restrict DELETE /plots/:id and DELETE /seasons/:id to admin and super_admin.
- *
- * @param role Active staff role from the auth store.
- * @returns True when the role can perform delete actions.
- */
 export function canDeletePlotOrSeason(role: UserRole | undefined): boolean {
   return role === "admin" || role === "super_admin";
 }
 
-/**
- * Resolves the next linear lifecycle status for a cultivation season.
- *
- * @param current Current season status.
- * @returns Next valid status in the linear lifecycle, or null when already completed.
- */
 export function getNextSeasonStatus(
   current: SeasonStatus,
 ): SeasonStatus | null {
   return LINEAR_SEASON_TRANSITIONS[current] ?? null;
 }
 
-/**
- * Validates whether a season can transition directly from `from` to `to`.
- *
- * @param from Current season status.
- * @param to Target season status.
- * @returns True only for the immediate next step in planning -> active -> harvested -> completed.
- */
 export function canTransitionSeasonStatus(
   from: SeasonStatus,
   to: SeasonStatus,
@@ -117,14 +97,6 @@ export function canTransitionSeasonStatus(
   return getNextSeasonStatus(from) === to;
 }
 
-/**
- * Determines whether a cultivation plot can be soft-deleted based on its linked seasons.
- * Mirrors backend guard: plots with planning or active seasons cannot be deleted.
- *
- * @param plotId Target plot ID.
- * @param seasons Known cultivation seasons.
- * @returns Guard decision with a Vietnamese explanation when blocked.
- */
 export function canDeletePlot(
   plotId: string,
   seasons: readonly Pick<SeasonDto, "plotId" | "status" | "seasonName">[],
@@ -146,24 +118,10 @@ export function canDeletePlot(
   return { allowed: true, reason: null };
 }
 
-/**
- * Determines whether a season can be hard-deleted.
- * Backend only permits deleting seasons still in `planning` status.
- *
- * @param season Target season.
- * @returns True when the season is in `planning` status.
- */
 export function canDeleteSeason(season: Pick<SeasonDto, "status">): boolean {
   return season.status === SeasonStatus.PLANNING;
 }
 
-/**
- * Returns the primary ongoing season for a plot, preferring `active` over `planning`.
- *
- * @param plotId Target plot ID.
- * @param seasons List of cultivation seasons.
- * @returns Matching active or planning season, or null if none exists.
- */
 export function getActiveSeasonForPlot(
   plotId: string,
   seasons: readonly SeasonDto[],
@@ -180,12 +138,6 @@ function isValidNonNegativeNumber(value: number | null): value is number {
   return value !== null && Number.isFinite(value) && value >= 0;
 }
 
-/**
- * Validates plot creation/update form fields and optional lab test drafts before submitting.
- *
- * @param input Plot form fields and optional soil/water test drafts.
- * @returns Validation status with a Vietnamese error message when invalid.
- */
 export function validatePlotInput(input: {
   readonly plotCode: string;
   readonly name: string;
@@ -244,12 +196,6 @@ export function validatePlotInput(input: {
   return { valid: true, error: null };
 }
 
-/**
- * Validates season creation/update form fields before submitting to the API.
- *
- * @param input Season form fields.
- * @returns Validation status with a Vietnamese error message when invalid.
- */
 export function validateSeasonInput(input: {
   readonly plotId: string;
   readonly seasonName: string;
@@ -277,12 +223,6 @@ export function validateSeasonInput(input: {
   return { valid: true, error: null };
 }
 
-/**
- * Formats an ISO date string (`YYYY-MM-DD` or ISO timestamp) into `DD/MM/YYYY` for Vietnamese UI.
- *
- * @param isoDate Date string from the API.
- * @returns Formatted date string, or the original value if unparseable.
- */
 export function formatDisplayDate(isoDate: string): string {
   const datePart = isoDate.slice(0, 10);
   const parts = datePart.split("-");

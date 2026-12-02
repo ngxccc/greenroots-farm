@@ -7,23 +7,15 @@ export type UpdateCategoryDto = components["schemas"]["UpdateCategoryDto"];
 export type CreateProductDto = components["schemas"]["CreateProductDto"];
 export type UpdateProductDto = components["schemas"]["UpdateProductDto"];
 
-/** Maximum number of product images allowed per product. */
 export const MAX_PRODUCT_IMAGES = 5;
 
-/** Kebab-case slug pattern accepted by the catalog API. */
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/**
- * Node in the two-level category hierarchy tree.
- */
 export interface CategoryTreeNode {
   readonly category: CategoryDto;
   readonly children: readonly CategoryDto[];
 }
 
-/**
- * Lock evaluation describing whether a category can be soft-deleted.
- */
 export interface CategoryDeleteLockState {
   readonly locked: boolean;
   readonly childCount: number;
@@ -31,22 +23,10 @@ export interface CategoryDeleteLockState {
   readonly reason: string | null;
 }
 
-/**
- * Formats an integer VND amount with `vi-VN` grouping and `đ` suffix.
- *
- * @param amount Price in integer VND.
- * @returns Formatted VND string.
- */
 export function formatVnd(amount: number): string {
   return `${Math.round(amount).toLocaleString("vi-VN")}đ`;
 }
 
-/**
- * Converts a Vietnamese display name into a URL-safe kebab-case slug.
- *
- * @param input Raw category or product name.
- * @returns Lowercase ASCII kebab-case slug.
- */
 export function slugifyVietnamese(input: string): string {
   return input
     .normalize("NFD")
@@ -59,13 +39,6 @@ export function slugifyVietnamese(input: string): string {
     .replaceAll(/^-+|-+$/g, "");
 }
 
-/**
- * Validates product base and optional sale prices in integer VND.
- *
- * @param basePriceVnd Regular product price in VND.
- * @param salePriceVnd Optional promotional price in VND (`null` when unset).
- * @returns Localized Vietnamese error message, or `null` when valid.
- */
 export function validateProductPrices(
   basePriceVnd: number,
   salePriceVnd: number | null,
@@ -89,12 +62,6 @@ export function validateProductPrices(
   return null;
 }
 
-/**
- * Validates product image list against the maximum allowed image count.
- *
- * @param imageUrls Current or candidate image URLs.
- * @returns Localized Vietnamese error message, or `null` when within limits.
- */
 export function validateProductImages(
   imageUrls: readonly string[],
 ): string | null {
@@ -104,12 +71,6 @@ export function validateProductImages(
   return null;
 }
 
-/**
- * Groups flat categories into a sorted two-level tree (root categories and their children).
- *
- * @param categories Flat list of categories from the API.
- * @returns Ordered root nodes with nested children.
- */
 export function buildCategoryTree(
   categories: readonly CategoryDto[],
 ): CategoryTreeNode[] {
@@ -132,12 +93,6 @@ export function buildCategoryTree(
   }));
 }
 
-/**
- * Counts how many products reference each category ID.
- *
- * @param products Loaded catalog products.
- * @returns Map from `categoryId` to product count.
- */
 export function countProductsByCategory(
   products: readonly ProductDto[],
 ): ReadonlyMap<string, number> {
@@ -148,14 +103,6 @@ export function countProductsByCategory(
   return counts;
 }
 
-/**
- * Determines whether a category is locked from deletion due to subcategories or products.
- *
- * @param categoryId Target category ID.
- * @param categories All non-deleted categories.
- * @param productCountByCategory Product count map keyed by `categoryId`.
- * @returns Lock state with counts and localized Vietnamese hint.
- */
 export function getCategoryDeleteLockState(
   categoryId: string,
   categories: readonly CategoryDto[],
@@ -199,13 +146,6 @@ export function getCategoryDeleteLockState(
   };
 }
 
-/**
- * Formats a product's two-level category breadcrumb label (e.g. `Rau ăn lá > Cải xanh`).
- *
- * @param product Product DTO containing category summary.
- * @param categoriesById Lookup map of all categories by ID.
- * @returns Human-readable category path in Vietnamese.
- */
 export function formatProductCategoryPath(
   product: ProductDto,
   categoriesById: ReadonlyMap<string, CategoryDto>,

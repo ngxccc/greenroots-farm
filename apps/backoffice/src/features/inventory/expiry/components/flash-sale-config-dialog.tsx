@@ -38,10 +38,6 @@ interface FlashSaleConfigDialogProps {
   readonly onSaved: (message: string) => void;
 }
 
-/**
- * Dialog for configuring Rescue Flash Sale status and integer discount percentage (1-90%)
- * on a near-expiry batch.
- */
 export function FlashSaleConfigDialog({
   batch,
   open,

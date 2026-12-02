@@ -12,19 +12,14 @@ export type TriageComplaintDto = components["schemas"]["TriageComplaintDto"];
 export type ResolveComplaintDto = components["schemas"]["ResolveComplaintDto"];
 export type ComplaintOrderDetailDto = components["schemas"]["OrderDto"];
 
-/** Filter values supported by the complaint status tabs. */
 export type ComplaintStatusFilter = ComplaintStatus | "all";
 
-/** Minimum length required for a rejection rationale in `TriageComplaintDto.triageNote`. */
 export const TRIAGE_REJECT_NOTE_MIN_LENGTH = 5;
 
-/** Maximum length permitted for `triageNote` and `resolutionNote`. */
 export const COMPLAINT_NOTE_MAX_LENGTH = 500;
 
-/** Maximum length permitted for `ResolveComplaintDto.referenceCode`. */
 export const REFUND_REFERENCE_MAX_LENGTH = 100;
 
-/** Status filter tabs displayed above the complaints table. */
 export const COMPLAINT_STATUS_TABS: readonly {
   readonly value: ComplaintStatusFilter;
   readonly label: string;
@@ -41,7 +36,6 @@ export interface ComplaintStatusMeta {
   readonly badgeClassName: string;
 }
 
-/** Display metadata for each `ComplaintStatus` value. */
 export const COMPLAINT_STATUS_META: Record<
   ComplaintStatus,
   ComplaintStatusMeta
@@ -64,7 +58,6 @@ export const COMPLAINT_STATUS_META: Record<
   },
 };
 
-/** Vietnamese labels for `ComplaintCategory`. */
 export const COMPLAINT_CATEGORY_LABELS: Record<ComplaintCategory, string> = {
   [ComplaintCategory.DAMAGED_WILTED]: "Hư hỏng / Dập nát",
   [ComplaintCategory.MISSING_ITEM]: "Thiếu sản phẩm",
@@ -73,14 +66,12 @@ export const COMPLAINT_CATEGORY_LABELS: Record<ComplaintCategory, string> = {
   [ComplaintCategory.OTHER]: "Vấn đề khác",
 };
 
-/** Vietnamese labels for `ComplaintResolution`. */
 export const COMPLAINT_RESOLUTION_LABELS: Record<ComplaintResolution, string> =
   {
     [ComplaintResolution.REFUND]: "Hoàn tiền",
     [ComplaintResolution.REPLACEMENT]: "Đơn bù 0đ (FEFO)",
   };
 
-/** Vietnamese labels for `ComplaintRefundChannel`. */
 export const COMPLAINT_REFUND_CHANNEL_LABELS: Record<
   ComplaintRefundChannel,
   string
@@ -89,11 +80,6 @@ export const COMPLAINT_REFUND_CHANNEL_LABELS: Record<
   [ComplaintRefundChannel.LOYALTY_POINTS]: "Cộng điểm tích lũy",
 };
 
-/**
- * Returns `true` when the staff role is allowed to view and triage customer complaints.
- *
- * @param role Active staff role from `useAuthStore`.
- */
 export function canViewAndTriageComplaints(
   role: UserRole | null | undefined,
 ): boolean {
@@ -104,11 +90,6 @@ export function canViewAndTriageComplaints(
   );
 }
 
-/**
- * Returns `true` when the staff role is allowed to resolve complaints with refund or replacement.
- *
- * @param role Active staff role from `useAuthStore`.
- */
 export function canResolveComplaints(
   role: UserRole | null | undefined,
 ): boolean {
@@ -122,12 +103,6 @@ export interface ComplaintTriageGuardResult {
   readonly reason: string | null;
 }
 
-/**
- * Evaluates whether the current staff role can triage or reject a complaint in its current status.
- *
- * @param status Current complaint status.
- * @param role Active staff role from `useAuthStore`.
- */
 export function evaluateTriageGuard(
   status: ComplaintStatus,
   role: UserRole | null | undefined,
@@ -173,12 +148,6 @@ export interface ComplaintResolveGuardResult {
   readonly reason: string | null;
 }
 
-/**
- * Evaluates whether the current staff role can resolve a complaint (refund or 0đ replacement).
- *
- * @param status Current complaint status.
- * @param role Active staff role from `useAuthStore`.
- */
 export function evaluateResolveGuard(
   status: ComplaintStatus,
   role: UserRole | null | undefined,
@@ -211,12 +180,6 @@ export type PayloadBuildResult<T> =
   | { readonly ok: true; readonly payload: T }
   | { readonly ok: false; readonly error: string };
 
-/**
- * Validates and builds a `TriageComplaintDto` payload for `PATCH /api/v1/complaints/{id}/triage`.
- *
- * @param status Target triage status (`triaged` or `rejected`).
- * @param rawNote Staff triage or rejection rationale.
- */
 export function buildTriagePayload(
   status: "triaged" | "rejected",
   rawNote: string,
@@ -270,11 +233,6 @@ export interface ResolveReplacementInput {
 
 export type ResolveFormInput = ResolveRefundInput | ResolveReplacementInput;
 
-/**
- * Validates and builds a `ResolveComplaintDto` payload for `POST /api/v1/complaints/{id}/resolve`.
- *
- * @param input Form values for refund or 0đ replacement resolution.
- */
 export function buildResolvePayload(
   input: ResolveFormInput,
 ): PayloadBuildResult<ResolveComplaintDto> {
@@ -375,12 +333,6 @@ export function buildResolvePayload(
   };
 }
 
-/**
- * Validates that a complaint media URL uses `https:` or `http:` before rendering
- * `<img>`, `<video>`, or `<a>`, blocking unsafe schemes such as `javascript:` or `data:`.
- *
- * @param rawUrl Candidate proof image or video URL from `StaffComplaintDto`.
- */
 export function isSafeMediaUrl(rawUrl: string | null | undefined): boolean {
   if (!rawUrl) {
     return false;
@@ -398,29 +350,14 @@ export function isSafeMediaUrl(rawUrl: string | null | undefined): boolean {
   }
 }
 
-/**
- * Filters an array of candidate proof media URLs down to safe `https:`/`http:` URLs.
- *
- * @param urls Candidate URL list from `StaffComplaintDto.proofImageUrls`.
- */
 export function filterSafeMediaUrls(urls: readonly string[]): string[] {
   return urls.filter((url) => isSafeMediaUrl(url));
 }
 
-/**
- * Formats an integer VND amount using Vietnamese locale grouping.
- *
- * @param amount Integer VND amount.
- */
 export function formatVnd(amount: number): string {
   return `${Math.round(amount).toLocaleString("vi-VN")}đ`;
 }
 
-/**
- * Formats an ISO-8601 timestamp into Vietnamese `DD/MM/YYYY HH:mm` local time.
- *
- * @param isoTimestamp ISO-8601 timestamp string or null.
- */
 export function formatViDateTime(
   isoTimestamp: string | null | undefined,
 ): string {

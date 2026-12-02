@@ -14,7 +14,6 @@ import {
 describe("batches.utils", () => {
   describe("computeHsdStatus", () => {
     it("returns fresh status when expiration exceeds 48 hours", () => {
-      // Invariant: INV-BATCH-HSD-THRESHOLD
       const now = new Date("2026-11-20T04:00:00+07:00");
       const result = computeHsdStatus(
         "2026-11-25T04:00:00+07:00",
@@ -28,7 +27,6 @@ describe("batches.utils", () => {
     });
 
     it("returns near_expiry status when remaining hours are within 48 hours", () => {
-      // Invariant: INV-BATCH-HSD-THRESHOLD
       const now = new Date("2026-11-20T04:00:00+07:00");
       const result = computeHsdStatus(
         "2026-11-21T16:00:00+07:00",
@@ -42,7 +40,6 @@ describe("batches.utils", () => {
     });
 
     it("returns expired status when expiration timestamp has passed", () => {
-      // Invariant: INV-BATCH-HSD-THRESHOLD
       const now = new Date("2026-11-20T04:00:00+07:00");
       const result = computeHsdStatus(
         "2026-11-19T20:00:00+07:00",
@@ -148,7 +145,6 @@ describe("batches.utils", () => {
 
   describe("computeRemainingWasteAllowance", () => {
     it("subtracts only pending_approval proposals for the target batch", () => {
-      // Invariant: INV-WASTE-ALLOWANCE-NO-DOUBLE-COUNT
       const remaining = computeRemainingWasteAllowance(
         { availableQuantity: 25 },
         [
@@ -226,13 +222,11 @@ describe("batches.utils", () => {
 
   describe("canPrintBatchQrLabel", () => {
     it("allows printing for in_stock and near_expiry batches", () => {
-      // Invariant: INV-QR-PRINT-STATUS-GUARD
       expect(canPrintBatchQrLabel(BatchStatus.IN_STOCK).allowed).toBe(true);
       expect(canPrintBatchQrLabel(BatchStatus.NEAR_EXPIRY).allowed).toBe(true);
     });
 
     it("blocks routine printing for expired and sold_out batches", () => {
-      // Invariant: INV-QR-PRINT-STATUS-GUARD
       const expired = canPrintBatchQrLabel(BatchStatus.EXPIRED);
       expect(expired.allowed).toBe(false);
       expect(expired.warning).toBeTruthy();

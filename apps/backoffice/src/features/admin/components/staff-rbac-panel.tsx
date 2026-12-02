@@ -79,9 +79,6 @@ const ACTIVE_SUPER_ADMIN_COUNT_KEY = [
   "active-super-admin-count",
 ] as const;
 
-/**
- * Staff directory, role/status management, account creation, and credential reset panel (BO-10 #121).
- */
 export function StaffRbacPanel({ currentUserId }: StaffRbacPanelProps) {
   const queryClient = useQueryClient();
 

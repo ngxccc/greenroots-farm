@@ -46,9 +46,6 @@ export interface OrderFefoDialogProps {
   readonly onConfirmed?: (updated: StaffOrderDto) => void;
 }
 
-/**
- * Modal inspecting order items, FEFO batch allocations, and triggering atomic FEFO confirmation.
- */
 export function OrderFefoDialog({
   order,
   open,

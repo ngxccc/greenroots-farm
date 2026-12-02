@@ -7,10 +7,6 @@ export interface PageHeaderProps {
   readonly actions?: ReactNode;
 }
 
-/**
- * Shared Backoffice page header enforcing consistent eyebrow, heading scale,
- * description copy, and right-aligned action slots across all screens.
- */
 export function PageHeader({
   eyebrow,
   title,

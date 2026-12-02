@@ -37,7 +37,6 @@ describe("rbac-guards", () => {
 
   describe("evaluateStaffRoleChangeGuard", () => {
     it("blocks self-demotion when actor attempts to change their own role", () => {
-      // Invariant: INV-STAFF-2
       const result = evaluateStaffRoleChangeGuard({
         actorId: ACTOR_ID,
         target: { id: ACTOR_ID, role: "super_admin", status: "active" },
@@ -50,7 +49,6 @@ describe("rbac-guards", () => {
     });
 
     it("blocks demoting the last active super_admin", () => {
-      // Invariant: INV-STAFF-1
       const result = evaluateStaffRoleChangeGuard({
         actorId: ACTOR_ID,
         target: {
@@ -67,7 +65,6 @@ describe("rbac-guards", () => {
     });
 
     it("allows demoting a super_admin when another active super_admin exists", () => {
-      // Invariant: INV-STAFF-1
       const result = evaluateStaffRoleChangeGuard({
         actorId: ACTOR_ID,
         target: {
@@ -96,7 +93,6 @@ describe("rbac-guards", () => {
 
   describe("evaluateStaffStatusChangeGuard", () => {
     it("blocks self-suspension when actor attempts to suspend their own account", () => {
-      // Invariant: INV-STAFF-2
       const result = evaluateStaffStatusChangeGuard({
         actorId: ACTOR_ID,
         target: { id: ACTOR_ID, role: "super_admin", status: "active" },
@@ -109,7 +105,6 @@ describe("rbac-guards", () => {
     });
 
     it("blocks suspending or deactivating the last active super_admin", () => {
-      // Invariant: INV-STAFF-1
       const suspendResult = evaluateStaffStatusChangeGuard({
         actorId: ACTOR_ID,
         target: {
@@ -136,7 +131,6 @@ describe("rbac-guards", () => {
     });
 
     it("allows suspending another staff member when last-super-admin invariant holds", () => {
-      // Invariant: INV-STAFF-1
       const result = evaluateStaffStatusChangeGuard({
         actorId: ACTOR_ID,
         target: { id: OTHER_STAFF_ID, role: "farm_staff", status: "active" },
@@ -150,7 +144,6 @@ describe("rbac-guards", () => {
 
   describe("evaluateResetCredentialsGuard", () => {
     it("blocks self credential reset", () => {
-      // Invariant: INV-STAFF-2
       const result = evaluateResetCredentialsGuard({
         actorId: ACTOR_ID,
         target: { id: ACTOR_ID, status: "active" },

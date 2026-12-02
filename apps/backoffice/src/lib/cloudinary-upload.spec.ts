@@ -8,7 +8,6 @@ import {
 
 describe("validateMediaFile", () => {
   it("accepts valid JPEG, PNG, and WebP images within 5MB", () => {
-    // Invariant: INV-MEDIA-1
     expect(
       validateMediaFile({ size: 1024, type: "image/jpeg" }, "image"),
     ).toBeNull();
@@ -21,7 +20,6 @@ describe("validateMediaFile", () => {
   });
 
   it("rejects empty files, unsupported MIME types, and oversized images", () => {
-    // Invariant: INV-MEDIA-1
     expect(
       validateMediaFile({ size: 0, type: "image/jpeg" }, "image"),
     ).not.toBeNull();
@@ -37,7 +35,6 @@ describe("validateMediaFile", () => {
   });
 
   it("enforces video MIME types and 15MB ceiling", () => {
-    // Invariant: INV-MEDIA-1
     expect(
       validateMediaFile({ size: MAX_VIDEO_BYTES, type: "video/mp4" }, "video"),
     ).toBeNull();

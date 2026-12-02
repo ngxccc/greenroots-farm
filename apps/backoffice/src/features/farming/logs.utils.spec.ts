@@ -17,7 +17,6 @@ import {
 describe("logs.utils", () => {
   describe("FARMING_ACTION_LIST", () => {
     it("maps all 8 FarmingActionType values with correction as the 8th action", () => {
-      // Invariant: INV-BO-02-ACTION-GRID
       expect(FARMING_ACTION_LIST).toHaveLength(8);
       const values = FARMING_ACTION_LIST.map((item) => item.value);
       expect(values).toEqual([
@@ -133,7 +132,6 @@ describe("logs.utils", () => {
 
   describe("buildCorrectionLogPayload", () => {
     it("sets actionType to correction and attaches correctsLogId", () => {
-      // Invariant: INV-FARMING-LOG-CORRECTION
       const targetId = "019315bc-3e9a-7a1b-8f3e-2b1d0a5c4e9f";
       const payload = buildCorrectionLogPayload({
         correctsLogId: targetId,

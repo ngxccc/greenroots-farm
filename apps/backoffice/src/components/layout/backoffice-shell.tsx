@@ -170,10 +170,6 @@ function getInitials(fullName: string): string {
   return `${first[0] ?? ""}${last?.[0] ?? ""}`.toUpperCase();
 }
 
-/**
- * Shared Backoffice layout shell providing grouped desktop navigation, mobile farm-staff bottom bar,
- * and an account dropdown menu.
- */
 export function BackofficeShell({
   children,
 }: {

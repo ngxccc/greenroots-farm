@@ -6,16 +6,12 @@ export type ToggleBatchFlashSaleDto =
   components["schemas"]["ToggleBatchFlashSaleDto"];
 export type BatchDto = components["schemas"]["BatchDto"];
 
-/** Minimum allowed Flash Sale discount percentage (inclusive). */
 export const FLASH_SALE_DISCOUNT_MIN = 1;
 
-/** Maximum allowed Flash Sale discount percentage (inclusive). */
 export const FLASH_SALE_DISCOUNT_MAX = 90;
 
-/** Filter options for Flash Sale state in the near-expiry table. */
 export type FlashSaleFilter = "all" | "active" | "inactive";
 
-/** Labels for the Flash Sale state filter select control. */
 export const FLASH_SALE_FILTER_LABELS: Record<FlashSaleFilter, string> = {
   all: "Tất cả trạng thái",
   active: "Đang bật Flash Sale",
@@ -30,12 +26,6 @@ export interface ShelfLifeCountdown {
   readonly badgeClassName: string;
 }
 
-/**
- * Formats remaining shelf life hours into a Vietnamese countdown badge descriptor.
- *
- * @param hoursRemaining Remaining hours until batch expiration.
- * @returns Localized label, urgency tier, and semantic badge classes.
- */
 export function formatShelfLifeCountdown(
   hoursRemaining: number,
 ): ShelfLifeCountdown {
@@ -95,13 +85,6 @@ export interface FlashSaleEligibilityResult {
   readonly reason: string | null;
 }
 
-/**
- * Evaluates whether a batch is eligible to enable Rescue Flash Sale.
- * Blocks expired batches (`<= 0h` or `expired` status) and zero-stock batches (`<= 0`).
- *
- * @param batch Batch fields relevant to Flash Sale eligibility.
- * @returns Eligibility boolean and localized Vietnamese explanation when blocked.
- */
 export function evaluateFlashSaleEligibility(
   batch: Pick<
     NearExpiryBatchDto,
@@ -132,12 +115,6 @@ export type DiscountValidationResult =
   | { readonly valid: true; readonly value: number }
   | { readonly valid: false; readonly error: string };
 
-/**
- * Validates a Flash Sale discount percentage input as an integer between 1 and 90.
- *
- * @param rawInput Raw string or numeric discount input.
- * @returns Normalized integer discount when valid, or localized Vietnamese error.
- */
 export function validateFlashSaleDiscount(
   rawInput: string | number,
 ): DiscountValidationResult {
@@ -172,13 +149,6 @@ export function validateFlashSaleDiscount(
   };
 }
 
-/**
- * Computes the rescue price in integer VND after applying a discount percentage.
- *
- * @param basePriceVnd Base product price in integer VND.
- * @param discountPercent Discount percentage (1-90).
- * @returns Rounded rescue price in integer VND.
- */
 export function computeRescuePriceVnd(
   basePriceVnd: number,
   discountPercent: number,
@@ -186,12 +156,6 @@ export function computeRescuePriceVnd(
   return Math.round(basePriceVnd * (1 - discountPercent / 100));
 }
 
-/**
- * Formats an integer VND amount with `vi-VN` grouping and `đ` suffix.
- *
- * @param amount Price in integer VND.
- * @returns Formatted VND string.
- */
 export function formatVnd(amount: number): string {
   return `${Math.round(amount).toLocaleString("vi-VN")}đ`;
 }
@@ -201,12 +165,6 @@ const EXPIRY_TIMESTAMP_FORMATTER = new Intl.DateTimeFormat("vi-VN", {
   timeStyle: "short",
 });
 
-/**
- * Formats an ISO expiration timestamp for display in the near-expiry table.
- *
- * @param isoTimestamp ISO 8601 date-time string.
- * @returns Localized Vietnamese date-time string, or original input on invalid date.
- */
 export function formatExpiryTimestamp(isoTimestamp: string): string {
   const date = new Date(isoTimestamp);
   if (Number.isNaN(date.getTime())) {

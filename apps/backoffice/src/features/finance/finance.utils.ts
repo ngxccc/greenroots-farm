@@ -13,26 +13,20 @@ export type FinanceAnalyticsDto = components["schemas"]["FinanceAnalyticsDto"];
 export type CashflowSeriesPointDto =
   FinanceAnalyticsDto["cashflowSeries"][number];
 
-/** Filter values supported by the payment method selector. */
 export type PaymentMethodFilter = PaymentMethod | "all";
 
-/** Filter values supported by the payment status selector. */
 export type PaymentStatusFilter = PaymentStatus | "all";
 
-/** Filter values supported by the transaction type selector. */
 export type PaymentTransactionTypeFilter = PaymentTransactionType | "all";
 
-/** Granularity options supported by `GET /api/v1/analytics/finance`. */
 export type CashflowGranularity = FinanceAnalyticsDto["period"]["granularity"];
 
-/** Staff roles authorized to view the payment ledger and confirm COD collection. */
 export const PAYMENT_LEDGER_ALLOWED_ROLES: readonly UserRole[] = [
   UserRole.SALES,
   UserRole.ADMIN,
   UserRole.SUPER_ADMIN,
 ];
 
-/** Payment method filter options rendered in the ledger toolbar. */
 export const PAYMENT_METHOD_FILTER_OPTIONS: readonly {
   readonly value: PaymentMethodFilter;
   readonly label: string;
@@ -49,7 +43,6 @@ export const PAYMENT_METHOD_FILTER_OPTIONS: readonly {
   },
 ];
 
-/** Payment status filter options rendered in the ledger toolbar. */
 export const PAYMENT_STATUS_FILTER_OPTIONS: readonly {
   readonly value: PaymentStatusFilter;
   readonly label: string;
@@ -62,7 +55,6 @@ export const PAYMENT_STATUS_FILTER_OPTIONS: readonly {
   { value: PaymentStatus.REFUNDED, label: "Đã hoàn tiền" },
 ];
 
-/** Transaction type filter options rendered in the ledger toolbar. */
 export const TRANSACTION_TYPE_FILTER_OPTIONS: readonly {
   readonly value: PaymentTransactionTypeFilter;
   readonly label: string;
@@ -72,7 +64,6 @@ export const TRANSACTION_TYPE_FILTER_OPTIONS: readonly {
   { value: PaymentTransactionType.REFUND, label: "Hoàn tiền" },
 ];
 
-/** Granularity options rendered in the SuperAdmin cashflow toolbar. */
 export const CASHFLOW_GRANULARITY_OPTIONS: readonly {
   readonly value: CashflowGranularity;
   readonly label: string;
@@ -82,7 +73,6 @@ export const CASHFLOW_GRANULARITY_OPTIONS: readonly {
   { value: "month", label: "Theo tháng" },
 ];
 
-/** Localized labels for `PaymentStatus` values in the payment ledger. */
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   [PaymentStatus.PENDING]: "Chờ thanh toán",
   [PaymentStatus.PAID]: "Đã thanh toán",
@@ -91,7 +81,6 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   [PaymentStatus.REFUNDED]: "Đã hoàn tiền",
 };
 
-/** Badge styling classes per `PaymentStatus`. */
 export const PAYMENT_STATUS_BADGE_CLASSES: Record<PaymentStatus, string> = {
   [PaymentStatus.PENDING]: "border-amber-200 bg-amber-50 text-amber-800",
   [PaymentStatus.PAID]: "border-emerald-200 bg-emerald-50 text-brand-dark",
@@ -100,13 +89,11 @@ export const PAYMENT_STATUS_BADGE_CLASSES: Record<PaymentStatus, string> = {
   [PaymentStatus.REFUNDED]: "border-sky-200 bg-sky-50 text-sky-800",
 };
 
-/** Localized labels for `PaymentTransactionType`. */
 export const TRANSACTION_TYPE_LABELS: Record<PaymentTransactionType, string> = {
   [PaymentTransactionType.PAYMENT]: "Thu tiền",
   [PaymentTransactionType.REFUND]: "Hoàn tiền",
 };
 
-/** Reconciliation badge descriptor for PayOS webhook and COD verification states. */
 export interface ReconciliationBadgeInfo {
   readonly label: string;
   readonly detail: string | null;
@@ -114,37 +101,17 @@ export interface ReconciliationBadgeInfo {
   readonly className: string;
 }
 
-/**
- * Checks whether the active staff user is strictly `super_admin` and allowed
- * to fetch and view cashflow analytics (`GET /api/v1/analytics/finance`).
- *
- * @param role Active staff role from `useAuthStore`.
- * @returns `true` only for `super_admin`; `false` for `sales`, `admin`, and all other roles.
- */
 export function canViewSuperAdminCashflow(
   role: UserRole | null | undefined,
 ): boolean {
   return role === UserRole.SUPER_ADMIN;
 }
 
-/**
- * Checks whether a staff role is authorized to confirm pending COD collections.
- *
- * @param role Active staff role from `useAuthStore`.
- * @returns `true` for `sales`, `admin`, and `super_admin`.
- */
 export function canConfirmCodRole(role: UserRole | null | undefined): boolean {
   if (!role) return false;
   return PAYMENT_LEDGER_ALLOWED_ROLES.includes(role);
 }
 
-/**
- * Determines whether a payment ledger row is eligible for manual COD confirmation.
- *
- * @param payment Payment ledger row from `GET /api/v1/payments`.
- * @param role Active staff role from `useAuthStore`.
- * @returns `true` when the row is a pending COD payment (not refund) and the role is authorized.
- */
 export function canConfirmCodPayment(
   payment: Pick<
     PaymentLedgerItemDto,
@@ -160,12 +127,6 @@ export function canConfirmCodPayment(
   );
 }
 
-/**
- * Derives the PayOS webhook / COD reconciliation badge for a payment ledger row.
- *
- * @param payment Payment ledger row from `GET /api/v1/payments`.
- * @returns Structured badge label, optional secondary detail, tone, and Tailwind classes.
- */
 export function getReconciliationBadge(
   payment: Pick<
     PaymentLedgerItemDto,
@@ -259,16 +220,10 @@ export function getReconciliationBadge(
   };
 }
 
-/**
- * Formats an integer VND amount with `vi-VN` grouping and `đ` suffix.
- */
 export function formatVnd(amount: number): string {
   return `${Math.round(amount).toLocaleString("vi-VN")}đ`;
 }
 
-/**
- * Formats an integer VND amount with an explicit sign for ledger inflows/outflows.
- */
 export function formatSignedLedgerAmount(
   amountVnd: number,
   transactionType: PaymentTransactionType,
@@ -279,9 +234,6 @@ export function formatSignedLedgerAmount(
     : formatted;
 }
 
-/**
- * Formats large VND amounts into compact axis labels (e.g. `1,5 tr`, `500 k`).
- */
 export function formatCompactVnd(amount: number): string {
   const abs = Math.abs(amount);
   const sign = amount < 0 ? "-" : "";
@@ -298,9 +250,6 @@ export function formatCompactVnd(amount: number): string {
   return `${sign}${Math.round(abs)}đ`;
 }
 
-/**
- * Formats an ISO timestamp in `Asia/Ho_Chi_Minh` timezone (`dd/MM/yyyy HH:mm`).
- */
 export function formatViDateTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -314,9 +263,6 @@ export function formatViDateTime(iso: string): string {
   }).format(date);
 }
 
-/**
- * Formats a cashflow time-series bucket label (`YYYY-MM-DD` or `YYYY-MM`) for chart axes.
- */
 export function formatCashflowBucketLabel(
   bucket: string,
   granularity: CashflowGranularity,
@@ -334,10 +280,6 @@ export function formatCashflowBucketLabel(
   return bucket;
 }
 
-/**
- * Returns default `from` and `to` ISO date strings (`YYYY-MM-DD`) in `Asia/Ho_Chi_Minh`
- * covering the last `days` days (inclusive of today).
- */
 export function getDefaultCashflowDateRange(days = 30): {
   readonly from: string;
   readonly to: string;

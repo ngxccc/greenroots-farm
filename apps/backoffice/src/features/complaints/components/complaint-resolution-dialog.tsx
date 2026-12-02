@@ -48,10 +48,6 @@ interface ComplaintResolutionDialogProps {
   readonly onResolved: (updated: StaffComplaintDto) => void;
 }
 
-/**
- * Admin-only modal for resolving a triaged complaint via dual-channel refund
- * (`bank_transfer` ledger or `loyalty_points` credit) or a `0đ` FEFO replacement order.
- */
 export function ComplaintResolutionDialog({
   complaint,
   orderDetail,

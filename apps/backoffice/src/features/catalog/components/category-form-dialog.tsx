@@ -43,9 +43,6 @@ interface CategoryFormDialogProps {
 
 const ROOT_PARENT_VALUE = "__root__";
 
-/**
- * Modal dialog for creating or editing a two-level catalog category.
- */
 export function CategoryFormDialog({
   open,
   onOpenChange,

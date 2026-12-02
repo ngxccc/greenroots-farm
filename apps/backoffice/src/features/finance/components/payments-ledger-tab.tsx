@@ -200,10 +200,6 @@ function createPaymentColumns({
   ]);
 }
 
-/**
- * Staff payment ledger view with method/status/type/search filters,
- * PayOS webhook reconciliation badges, and manual COD confirmation.
- */
 export function PaymentsLedgerTab() {
   const userRole = useAuthStore((state) => state.user?.role);
 

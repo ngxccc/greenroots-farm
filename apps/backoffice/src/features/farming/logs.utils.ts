@@ -18,10 +18,6 @@ export interface FarmingActionMeta {
   readonly badgeClassName: string;
 }
 
-/**
- * Ordered 2x4 quick-action metadata matching `CreateFarmingLogDto["actionType"]`.
- * The 8th action is always `correction` ("Đính chính").
- */
 export const FARMING_ACTION_LIST: readonly FarmingActionMeta[] = [
   {
     value: FarmingActionType.SEEDING,
@@ -103,14 +99,6 @@ export interface PendingMediaAttachment {
   readonly resourceType: MediaResourceType;
 }
 
-/**
- * Checks whether a farming action can be recorded for a given season status.
- * Mirrors backend `SEASON_ALLOWED_FARMING_ACTIONS`.
- *
- * @param status Current status of the selected season.
- * @param actionType Candidate farming action type.
- * @returns True when the backend permits appending this action in the season's state.
- */
 export function isActionAllowedForSeasonStatus(
   status: SeasonStatus,
   actionType: FarmingActionType,
@@ -118,13 +106,6 @@ export function isActionAllowedForSeasonStatus(
   return ALLOWED_ACTIONS_BY_SEASON_STATUS[status].includes(actionType);
 }
 
-/**
- * Picks the best default season ID from a fetched list, preferring `active`
- * seasons, then `harvested`, `planning`, and finally `completed`.
- *
- * @param seasons Available seasons from `/api/v1/seasons`.
- * @returns Selected season ID or empty string when none exist.
- */
 export function pickDefaultSeasonId(
   seasons: readonly Pick<SeasonDto, "id" | "status">[],
 ): string {
@@ -141,12 +122,6 @@ export function pickDefaultSeasonId(
   return seasons[0]?.id ?? "";
 }
 
-/**
- * Validates the farming log description against backend length bounds.
- *
- * @param description Raw description text from the operator.
- * @returns Localized Vietnamese error message, or `null` when valid.
- */
 export function validateFarmingLogDescription(
   description: string,
 ): string | null {
@@ -160,24 +135,10 @@ export function validateFarmingLogDescription(
   return null;
 }
 
-/**
- * Infers the Cloudinary resource type (`image` or `video`) from a file's MIME type.
- *
- * @param mimeType Browser `File.type` string.
- * @returns `"video"` for `video/*` MIME types, otherwise `"image"`.
- */
 export function resolveMediaResourceType(mimeType: string): MediaResourceType {
   return mimeType.startsWith("video/") ? "video" : "image";
 }
 
-/**
- * Validates newly selected media files against the 3-attachment ceiling and
- * Cloudinary MIME/size boundaries.
- *
- * @param files Newly picked browser files.
- * @param existingCount Number of attachments already queued.
- * @returns Localized Vietnamese error message, or `null` when all files are valid.
- */
 export function validateMediaSelection(
   files: readonly Pick<File, "size" | "type">[],
   existingCount: number,
@@ -195,12 +156,6 @@ export function validateMediaSelection(
   return null;
 }
 
-/**
- * Builds a validated `CreateFarmingLogDto` payload for a standard farming log entry.
- *
- * @param params Action type, description, and optional uploaded Cloudinary URLs.
- * @returns Payload matching `CreateFarmingLogDto`.
- */
 export function buildCreateFarmingLogPayload(params: {
   readonly actionType: FarmingActionType;
   readonly description: string;
@@ -215,13 +170,6 @@ export function buildCreateFarmingLogPayload(params: {
   };
 }
 
-/**
- * Builds a validated `CreateFarmingLogDto` payload for an append-only correction record.
- * Always sets `actionType` to `"correction"` and links `correctsLogId`.
- *
- * @param params Target log ID in the same season, correction note, and optional media URLs.
- * @returns Payload matching `CreateFarmingLogDto`.
- */
 export function buildCorrectionLogPayload(params: {
   readonly correctsLogId: string;
   readonly description: string;
@@ -237,12 +185,6 @@ export function buildCorrectionLogPayload(params: {
   };
 }
 
-/**
- * Formats an ISO timestamp for display in the farming log timeline (`HH:mm · dd/MM/yyyy`).
- *
- * @param isoDate ISO 8601 date-time string from the API.
- * @returns Formatted Vietnamese timestamp string.
- */
 export function formatLogTimestamp(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) {
@@ -261,12 +203,6 @@ export function formatLogTimestamp(isoDate: string): string {
   return `${timePart} · ${datePart}`;
 }
 
-/**
- * Checks whether a Cloudinary media URL points to a video asset.
- *
- * @param url Uploaded Cloudinary URL.
- * @returns True when the URL path indicates a video resource.
- */
 export function isVideoMediaUrl(url: string): boolean {
   return (
     url.includes("/video/upload/") || /\.(mp4|mov|webm)(?:\?.*)?$/i.test(url)

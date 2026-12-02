@@ -73,14 +73,6 @@ export interface HsdStatusResult {
   readonly badgeClassName: string;
 }
 
-/**
- * Computes HSD alert level and human-readable countdown in Vietnamese.
- *
- * @param expirationDate ISO-8601 expiration timestamp of the batch.
- * @param status Current server-computed batch status.
- * @param now Reference timestamp for deterministic unit testing.
- * @returns HSD alert level, badge styling, and countdown copy.
- */
 export function computeHsdStatus(
   expirationDate: string,
   status: BatchStatus,
@@ -139,9 +131,6 @@ export function computeHsdStatus(
   };
 }
 
-/**
- * Formats an ISO-8601 timestamp in `Asia/Ho_Chi_Minh` (`dd/MM/yyyy HH:mm`).
- */
 export function formatVietnamDateTime(isoString: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) {
@@ -158,9 +147,6 @@ export function formatVietnamDateTime(isoString: string): string {
   }).format(date);
 }
 
-/**
- * Formats an ISO-8601 timestamp as a Vietnamese date (`dd/MM/yyyy`) in `Asia/Ho_Chi_Minh`.
- */
 export function formatVietnamDate(isoString: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) {
@@ -174,13 +160,6 @@ export function formatVietnamDate(isoString: string): string {
   }).format(date);
 }
 
-/**
- * Builds an ISO-8601 timestamp with `+07:00` offset from date and optional `HH:mm` inputs.
- *
- * @param dateStr Date string in `YYYY-MM-DD` format.
- * @param timeStr Optional time string in `HH:mm` format (defaults to `04:00`).
- * @returns ISO-8601 string with `+07:00` offset, or `null` if invalid.
- */
 export function toVietnamIsoDateTime(
   dateStr: string,
   timeStr = "04:00",
@@ -219,9 +198,6 @@ export interface BatchIntakeValidationResult {
   readonly payload?: CreateBatchDto;
 }
 
-/**
- * Validates batch intake form fields and builds a `CreateBatchDto` payload.
- */
 export function validateBatchIntakeInput(
   draft: BatchIntakeDraft,
 ): BatchIntakeValidationResult {
@@ -271,10 +247,6 @@ export function validateBatchIntakeInput(
   };
 }
 
-/**
- * Computes remaining quantity available for a new waste write-off proposal
- * by subtracting pending_approval waste quantities on the same batch.
- */
 export function computeRemainingWasteAllowance(
   batch: Pick<BatchDto, "availableQuantity">,
   wasteLogs: readonly Pick<
@@ -307,9 +279,6 @@ export interface ValidationResult {
   readonly error: string | null;
 }
 
-/**
- * Validates a waste write-off proposal before uploading proof media and calling `POST /api/v1/waste-logs`.
- */
 export function validateWasteProposalInput(
   draft: WasteProposalDraft,
 ): ValidationResult {
@@ -364,9 +333,6 @@ export interface QrPrintEligibility {
   readonly warning: string | null;
 }
 
-/**
- * Checks whether routine thermal QR label printing is permitted for the batch status (ADR-0028).
- */
 export function canPrintBatchQrLabel(status: BatchStatus): QrPrintEligibility {
   if (status === BatchStatus.EXPIRED) {
     return {
@@ -395,9 +361,6 @@ export interface FormattedQrLabelMeta {
   readonly traceUrl: string;
 }
 
-/**
- * Formats `BatchQrLabelDto` timestamps in `Asia/Ho_Chi_Minh` for thermal label rendering.
- */
 export function formatQrLabelMeta(dto: BatchQrLabelDto): FormattedQrLabelMeta {
   return {
     batchCode: dto.labelPayload.batchCode,

@@ -149,9 +149,6 @@ function createWasteColumns(options: {
   ]);
 }
 
-/**
- * Interactive 2-step waste review and approval workspace for Backoffice Admins.
- */
 export function WasteApprovalView() {
   const currentUser = useAuthStore((state) => state.user);
 

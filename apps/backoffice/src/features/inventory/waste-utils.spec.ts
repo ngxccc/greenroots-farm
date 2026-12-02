@@ -22,7 +22,6 @@ describe("waste-utils", () => {
     };
 
     it("allows admin to review a pending proposal from another staff member", () => {
-      // Invariant: INV-WASTE-4EYES-1
       const result = evaluateWasteReviewGuard(baseLog, {
         id: "user-admin-2",
         role: UserRole.ADMIN,
@@ -45,7 +44,6 @@ describe("waste-utils", () => {
     });
 
     it("blocks self-review when current user matches the proposal reporter", () => {
-      // Invariant: INV-WASTE-4EYES-2
       const result = evaluateWasteReviewGuard(baseLog, {
         id: "user-proposer-1",
         role: UserRole.ADMIN,

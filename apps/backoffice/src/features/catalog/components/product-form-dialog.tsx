@@ -54,9 +54,6 @@ interface ProductFormDialogProps {
   readonly onSaved: (message: string) => void;
 }
 
-/**
- * Modal dialog for creating or editing a catalog product with Cloudinary image upload.
- */
 export function ProductFormDialog({
   open,
   onOpenChange,

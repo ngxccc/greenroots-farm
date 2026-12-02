@@ -9,9 +9,6 @@ export const Route = createFileRoute("/admin/rbac")({
   component: AdminRbacPage,
 });
 
-/**
- * Dedicated SuperAdmin Staff & RBAC management page using full content width for the data table.
- */
 function AdminRbacPage() {
   const user = useAuthStore((state) => state.user);
 

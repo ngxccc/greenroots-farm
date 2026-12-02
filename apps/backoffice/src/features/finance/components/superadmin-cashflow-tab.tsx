@@ -44,10 +44,6 @@ import {
   type CashflowGranularity,
 } from "../finance.utils";
 
-/**
- * SuperAdmin-only cashflow analytics view powered by `GET /api/v1/analytics/finance`.
- * Query execution is strictly gated on `user.role === "super_admin"`.
- */
 export function SuperAdminCashflowTab() {
   const userRole = useAuthStore((state) => state.user?.role);
   const isSuperAdmin = canViewSuperAdminCashflow(userRole);

@@ -31,9 +31,6 @@ interface OperationsChartsProps {
   readonly isLoading: boolean;
 }
 
-/**
- * Renders the operational revenue and harvest-cohort waste charts using `recharts`.
- */
 export function OperationsCharts({
   revenueSeries,
   wasteSeries,

@@ -38,9 +38,6 @@ interface SeasonDialogProps {
   ) => Promise<void>;
 }
 
-/**
- * Dialog for creating a new season in `planning` status or editing an existing season.
- */
 export function SeasonDialog({
   open,
   onOpenChange,

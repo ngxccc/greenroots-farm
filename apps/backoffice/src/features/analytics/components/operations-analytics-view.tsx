@@ -48,9 +48,6 @@ const GRANULARITY_OPTIONS: readonly OperationsGranularity[] = [
   "month",
 ];
 
-/**
- * Operational analytics dashboard fetching exclusively `GET /api/v1/analytics/operations`.
- */
 export function OperationsAnalyticsView() {
   const initialRange = useMemo(() => resolvePeriodRange("30d"), []);
   const [preset, setPreset] = useState<OperationsPeriodPreset>("30d");

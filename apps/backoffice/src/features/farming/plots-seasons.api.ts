@@ -8,9 +8,6 @@ import type {
   UpdateSeasonDto,
 } from "./plots-seasons.utils";
 
-/**
- * Fetches all active cultivation plots from the backoffice API.
- */
 export async function fetchPlots(q?: string): Promise<PlotDto[]> {
   const { data, error } = await api.GET("/api/v1/plots", {
     params: {
@@ -31,9 +28,6 @@ export async function fetchPlots(q?: string): Promise<PlotDto[]> {
   return data.data;
 }
 
-/**
- * Creates a new cultivation plot.
- */
 export async function createPlot(body: CreatePlotDto): Promise<PlotDto> {
   const { data, error } = await api.POST("/api/v1/plots", { body });
   if (error) {
@@ -42,9 +36,6 @@ export async function createPlot(body: CreatePlotDto): Promise<PlotDto> {
   return data.data;
 }
 
-/**
- * Updates an existing cultivation plot or its soil/water test telemetry.
- */
 export async function updatePlot(
   id: string,
   body: UpdatePlotDto,
@@ -61,9 +52,6 @@ export async function updatePlot(
   return data.data;
 }
 
-/**
- * Soft-deletes a cultivation plot when no planning or active season references it.
- */
 export async function deletePlot(id: string): Promise<void> {
   const { error } = await api.DELETE("/api/v1/plots/{id}", {
     params: { path: { id } },
@@ -73,9 +61,6 @@ export async function deletePlot(id: string): Promise<void> {
   }
 }
 
-/**
- * Fetches cultivation seasons from the backoffice API.
- */
 export async function fetchSeasons(): Promise<SeasonDto[]> {
   const { data, error } = await api.GET("/api/v1/seasons", {
     params: {
@@ -95,9 +80,6 @@ export async function fetchSeasons(): Promise<SeasonDto[]> {
   return data.data;
 }
 
-/**
- * Creates a new cultivation season in `planning` status.
- */
 export async function createSeason(body: CreateSeasonDto): Promise<SeasonDto> {
   const { data, error } = await api.POST("/api/v1/seasons", { body });
   if (error) {
@@ -106,9 +88,6 @@ export async function createSeason(body: CreateSeasonDto): Promise<SeasonDto> {
   return data.data;
 }
 
-/**
- * Updates season metadata or advances its lifecycle status.
- */
 export async function updateSeason(
   id: string,
   body: UpdateSeasonDto,
@@ -125,9 +104,6 @@ export async function updateSeason(
   return data.data;
 }
 
-/**
- * Hard-deletes a `planning` cultivation season.
- */
 export async function deleteSeason(id: string): Promise<void> {
   const { error } = await api.DELETE("/api/v1/seasons/{id}", {
     params: { path: { id } },

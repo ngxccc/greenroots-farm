@@ -7,7 +7,6 @@ import type {
   TriageComplaintDto,
 } from "./complaints.utils";
 
-/** TanStack Query cache keys for backoffice customer complaints. */
 export const COMPLAINTS_QUERY_KEYS = {
   all: ["complaints"] as const,
   list: (params: StaffComplaintsQueryParams) =>
@@ -16,7 +15,6 @@ export const COMPLAINTS_QUERY_KEYS = {
     ["complaints", "order-detail", orderId] as const,
 };
 
-/** Query parameters supported by `GET /api/v1/complaints`. */
 export interface StaffComplaintsQueryParams {
   readonly status?: ComplaintStatusFilter;
   readonly search?: string;
@@ -24,9 +22,6 @@ export interface StaffComplaintsQueryParams {
   readonly limit?: number;
 }
 
-/**
- * Typed API error preserving HTTP status and RFC 9457 error code for inline alerts.
- */
 export class ComplaintsApiError extends Error {
   readonly status: number;
   readonly code?: string;
@@ -52,9 +47,6 @@ function toComplaintsApiError(
   return new ComplaintsApiError(message, status, code);
 }
 
-/**
- * Fetches paginated staff complaints with status and search filters.
- */
 export async function fetchStaffComplaints(
   params: StaffComplaintsQueryParams,
 ): Promise<{
@@ -93,10 +85,6 @@ export async function fetchStaffComplaints(
   };
 }
 
-/**
- * Fetches the parent order detail for a complaint so affected items can be inspected
- * or selected during partial replacement resolution.
- */
 export async function fetchComplaintOrderDetail(
   orderId: string,
 ): Promise<ComplaintOrderDetailDto> {
@@ -115,9 +103,6 @@ export async function fetchComplaintOrderDetail(
   return data.data;
 }
 
-/**
- * Triages or rejects a customer complaint (`PATCH /api/v1/complaints/{id}/triage`).
- */
 export async function triageComplaint(
   complaintId: string,
   payload: TriageComplaintDto,
@@ -141,10 +126,6 @@ export async function triageComplaint(
   return data.data;
 }
 
-/**
- * Atomically resolves a triaged complaint via refund or 0đ FEFO replacement order
- * (`POST /api/v1/complaints/{id}/resolve`).
- */
 export async function resolveComplaint(
   complaintId: string,
   payload: ResolveComplaintDto,

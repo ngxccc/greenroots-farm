@@ -60,10 +60,6 @@ interface ComplaintDetailDialogProps {
   readonly onUpdated: (message: string) => void;
 }
 
-/**
- * Detail dialog for inspecting a customer complaint, viewing validated proof
- * images/video, performing Sales/Admin triage, and launching Admin resolution.
- */
 export function ComplaintDetailDialog({
   complaint,
   open,

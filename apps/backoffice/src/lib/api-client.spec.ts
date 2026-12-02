@@ -27,7 +27,6 @@ describe("api-client", () => {
     });
 
     it("coalesces concurrent expired-token responses into a single refresh and retries once", async () => {
-      // Invariant: INV-4
       let refreshCalls = 0;
       let healthCalls = 0;
 
@@ -98,7 +97,6 @@ describe("api-client", () => {
     });
 
     it("clears session and redirects when refresh fails on an unrecoverable unauthorized response", async () => {
-      // Invariant: INV-4
       let redirectCount = 0;
       setUnauthorizedRedirectHandler(() => {
         redirectCount += 1;
@@ -123,7 +121,6 @@ describe("api-client", () => {
     });
 
     it("preserves session on RBAC denial and clears session with redirect on surface or suspended denial", async () => {
-      // Invariant: INV-4
       let redirectCount = 0;
       setUnauthorizedRedirectHandler(() => {
         redirectCount += 1;
@@ -171,7 +168,6 @@ describe("api-client", () => {
     });
 
     it("skips refresh loop when staff login rejects invalid credentials", async () => {
-      // Invariant: INV-4
       let refreshCalls = 0;
       let redirectCount = 0;
       setUnauthorizedRedirectHandler(() => {

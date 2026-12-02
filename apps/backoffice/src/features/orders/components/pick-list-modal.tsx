@@ -43,9 +43,6 @@ export interface PickListModalProps {
   readonly onOpenChange: (open: boolean) => void;
 }
 
-/**
- * Printable FEFO batch-grouped warehouse pick list modal (`GET /api/v1/orders/:id/pick-list`).
- */
 export function PickListModal({
   order,
   open,

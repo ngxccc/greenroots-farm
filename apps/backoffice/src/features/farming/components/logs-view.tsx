@@ -93,10 +93,6 @@ function formatSeasonOptionLabel(season: SeasonDto): string {
   return `${season.plot.plotCode} · ${season.seasonName} (${statusLabel})`;
 }
 
-/**
- * Farming Logs operational view: season selector, 2x4 action grid, deferred Cloudinary
- * media uploader, append-only chronological timeline, and linked correction log modal.
- */
 export function FarmingLogsView() {
   const queryClient = useQueryClient();
 

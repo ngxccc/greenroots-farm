@@ -19,9 +19,6 @@ interface AuthCardShellProps {
   readonly children: ReactNode;
 }
 
-/**
- * Centered Backoffice authentication card shell adapted from the GreenRoots auth layout.
- */
 export function AuthCardShell({
   title,
   description,
@@ -61,9 +58,6 @@ export function AuthCardShell({
   );
 }
 
-/**
- * Shared inline destructive alert banner for Backoffice authentication forms.
- */
 export function AuthErrorAlert({
   message,
 }: {
@@ -93,9 +87,6 @@ interface PasswordFieldProps extends Omit<
   readonly label: string;
 }
 
-/**
- * Accessible password input with an inline visibility toggle button.
- */
 export function PasswordField({
   id,
   label,

@@ -67,10 +67,6 @@ interface TopProductsTableProps {
   readonly isLoading: boolean;
 }
 
-/**
- * Renders the top-selling products ranking table using `@tanstack/react-table`
- * and `@greenroots/ui` `Table` primitives.
- */
 export function TopProductsTable({
   products,
   isLoading,

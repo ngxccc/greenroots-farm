@@ -12,30 +12,22 @@ export type StaffOrderAllocationDto = StaffOrderItemDto["allocations"][number];
 export type OrderPickListDto = components["schemas"]["OrderPickListDto"];
 export type OrderPickListBatchDto = OrderPickListDto["batches"][number];
 
-/** Filter values supported by the order queue status tabs. */
 export type OrderStatusFilter = OrderStatus | "all";
 
-/** Filter values supported by the subscription vs retail selector. */
 export type SubscriptionFilter = "all" | "retail" | "subscription";
 
-/** Staff roles authorized to confirm orders and manage fulfillment transitions. */
 export const FULFILLMENT_ALLOWED_ROLES: readonly UserRole[] = [
   UserRole.SALES,
   UserRole.ADMIN,
   UserRole.SUPER_ADMIN,
 ];
 
-/** Order statuses eligible to fetch and print a warehouse pick list. */
 export const PICK_LIST_ALLOWED_STATUSES: readonly OrderStatus[] = [
   OrderStatus.CONFIRMED,
   OrderStatus.PACKING,
   OrderStatus.SHIPPING,
 ];
 
-/**
- * Allowed target statuses for `PATCH /api/v1/orders/:id/status` keyed by current status.
- * Direct transitions into `confirmed` must go through `POST /api/v1/orders/:id/confirm`.
- */
 export const ORDER_STATUS_TRANSITIONS: ReadonlyMap<
   OrderStatus,
   readonly OrderStatus[]
@@ -50,7 +42,6 @@ export const ORDER_STATUS_TRANSITIONS: ReadonlyMap<
   [OrderStatus.CANCELLED, []],
 ]);
 
-/** Order statuses that hold active FEFO allocations requiring stock release on cancellation. */
 export const ALLOCATED_CANCELLABLE_STATUSES: readonly OrderStatus[] = [
   OrderStatus.PENDING_PAYMENT,
   OrderStatus.PENDING_CONFIRMATION,
@@ -58,7 +49,6 @@ export const ALLOCATED_CANCELLABLE_STATUSES: readonly OrderStatus[] = [
   OrderStatus.PACKING,
 ];
 
-/** Status filter tabs displayed above the fulfillment order table. */
 export const ORDER_STATUS_TABS: readonly {
   readonly value: OrderStatusFilter;
   readonly label: string;
@@ -74,7 +64,6 @@ export const ORDER_STATUS_TABS: readonly {
   { value: OrderStatus.CANCELLED, label: "Đã hủy" },
 ];
 
-/** Options for filtering between retail and subscription auto-orders. */
 export const SUBSCRIPTION_FILTER_OPTIONS: readonly {
   readonly value: SubscriptionFilter;
   readonly label: string;
@@ -84,7 +73,6 @@ export const SUBSCRIPTION_FILTER_OPTIONS: readonly {
   { value: "subscription", label: "Gói định kỳ" },
 ];
 
-/** Localized labels for `PaymentStatus` values in the backoffice order queue. */
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   [PaymentStatus.PENDING]: "Chờ thanh toán",
   [PaymentStatus.PAID]: "Đã thanh toán",
@@ -93,7 +81,6 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   [PaymentStatus.REFUNDED]: "Đã hoàn tiền",
 };
 
-/** Badge styling classes per `OrderStatus`. */
 export const ORDER_STATUS_BADGE_CLASSES: Record<OrderStatus, string> = {
   [OrderStatus.PENDING_PAYMENT]: "border-amber-200 bg-amber-50 text-amber-800",
   [OrderStatus.PENDING_CONFIRMATION]:
@@ -120,12 +107,6 @@ const NEXT_FORWARD_ACTION_LABELS: Partial<Record<OrderStatus, string>> = {
   [OrderStatus.DELIVERED]: "Hoàn tất",
 };
 
-/**
- * Checks whether a staff user role is permitted to perform order fulfillment mutations.
- *
- * @param role Active staff role from `useAuthStore`.
- * @returns `true` when role is `sales`, `admin`, or `super_admin`.
- */
 export function canManageOrderFulfillment(
   role: UserRole | null | undefined,
 ): boolean {
@@ -133,30 +114,18 @@ export function canManageOrderFulfillment(
   return FULFILLMENT_ALLOWED_ROLES.includes(role);
 }
 
-/**
- * Determines whether an order can be confirmed via `POST /api/v1/orders/:id/confirm`.
- */
 export function canConfirmOrderFefo(status: OrderStatus): boolean {
   return status === OrderStatus.PENDING_CONFIRMATION;
 }
 
-/**
- * Returns the next forward `OrderStatus` along the fulfillment FSM, or `null` if none exists.
- */
 export function getNextForwardStatus(status: OrderStatus): OrderStatus | null {
   return NEXT_FORWARD_STATUS[status] ?? null;
 }
 
-/**
- * Returns the Vietnamese CTA label for advancing an order to its next forward status.
- */
 export function getNextForwardActionLabel(status: OrderStatus): string | null {
   return NEXT_FORWARD_ACTION_LABELS[status] ?? null;
 }
 
-/**
- * Checks whether transitioning from `from` to `to` via `PATCH /status` is permitted by the FSM.
- */
 export function canTransitionOrderStatus(
   from: OrderStatus,
   to: OrderStatus,
@@ -164,30 +133,18 @@ export function canTransitionOrderStatus(
   return ORDER_STATUS_TRANSITIONS.get(from)?.includes(to) ?? false;
 }
 
-/**
- * Checks whether an order can be cancelled from its current status.
- */
 export function canCancelOrder(status: OrderStatus): boolean {
   return canTransitionOrderStatus(status, OrderStatus.CANCELLED);
 }
 
-/**
- * Checks whether cancelling an order in `status` will soft-release active FEFO allocations.
- */
 export function doesCancellationReleaseStock(status: OrderStatus): boolean {
   return ALLOCATED_CANCELLABLE_STATUSES.includes(status);
 }
 
-/**
- * Checks whether an order status is eligible to fetch and print a warehouse pick list.
- */
 export function isPickListEligible(status: OrderStatus): boolean {
   return PICK_LIST_ALLOWED_STATUSES.includes(status);
 }
 
-/**
- * Determines whether an order was generated as part of a recurring subscription.
- */
 export function isSubscriptionOrder(
   order: Pick<StaffOrderDto, "subscriptionId">,
 ): boolean {
@@ -201,12 +158,6 @@ export interface OrderCodDisplay {
   readonly paymentStatusLabel: string;
 }
 
-/**
- * Resolves subscription indicator, COD collection amount, and payment status label for an order.
- *
- * @param order Order payment and subscription fields.
- * @returns Structured display metadata with `COD: 0đ` for prepaid subscription orders.
- */
 export function getOrderCodDisplay(
   order: Pick<
     StaffOrderDto,
@@ -246,10 +197,6 @@ export interface ActiveOrderAllocation {
   readonly allocatedQuantity: number;
 }
 
-/**
- * Collects all non-released FEFO batch allocations across an order's line items,
- * sorted by earliest expiration date first.
- */
 export function getActiveAllocations(
   order: Pick<StaffOrderDto, "items">,
 ): ActiveOrderAllocation[] {
@@ -290,9 +237,6 @@ export interface GroupedPickListBatch {
   }[];
 }
 
-/**
- * Groups pick-list entries by `batchCode` and orders batches by earliest expiration date first (FEFO).
- */
 export function groupPickListByBatch(
   pickList: OrderPickListDto,
 ): GroupedPickListBatch[] {
@@ -341,16 +285,10 @@ export function groupPickListByBatch(
   );
 }
 
-/**
- * Formats an integer VND amount with `vi-VN` grouping and `đ` suffix.
- */
 export function formatVnd(amount: number): string {
   return `${Math.round(amount).toLocaleString("vi-VN")}đ`;
 }
 
-/**
- * Formats an ISO timestamp in `Asia/Ho_Chi_Minh` timezone (`dd/MM/yyyy HH:mm`).
- */
 export function formatViDateTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -364,9 +302,6 @@ export function formatViDateTime(iso: string): string {
   }).format(date);
 }
 
-/**
- * Formats an ISO date in `Asia/Ho_Chi_Minh` timezone (`dd/MM/yyyy`).
- */
 export function formatViDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -378,10 +313,6 @@ export function formatViDate(iso: string): string {
   }).format(date);
 }
 
-/**
- * Derives a delivery-day / route grouping cue in `Asia/Ho_Chi_Minh` timezone
- * to help staff group Tuesday/Friday subscription runs and local delivery routes.
- */
 export function getDeliveryScheduleCue(
   createdAtIso: string,
   shippingAddress: string,
