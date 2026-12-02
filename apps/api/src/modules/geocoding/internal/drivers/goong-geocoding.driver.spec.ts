@@ -1,10 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import { BUSINESS_RULES } from "@greenroots/shared";
 import { env, parseApiEnvironment } from "@/common/config/env.config";
-import {
-  GoongGeocodingDriver,
-  redactGoongSecrets,
-} from "./goong-geocoding.driver";
+import { GoongGeocodingDriver } from "./goong-geocoding.driver";
 
 describe("GoongGeocodingDriver", () => {
   const originalFetch = globalThis.fetch;
@@ -17,18 +14,6 @@ describe("GoongGeocodingDriver", () => {
   afterEach(() => {
     globalThis.fetch = originalFetch;
     (env as { GOONG_API_KEY?: string }).GOONG_API_KEY = originalApiKey;
-  });
-
-  describe("redactGoongSecrets", () => {
-    // Invariant: INV-GEO-2
-    it("strips api_key query parameters and raw key values from error strings", () => {
-      const raw =
-        "Request to https://rsapi.goong.io/Place/Detail?api_key=secret-goong-key-123&place_id=p1 failed: secret-goong-key-123";
-      const redacted = redactGoongSecrets(raw, "secret-goong-key-123");
-
-      expect(redacted).not.toContain("secret-goong-key-123");
-      expect(redacted).toContain("api_key=[REDACTED]");
-    });
   });
 
   describe("resolvePlace", () => {

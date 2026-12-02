@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { BUSINESS_RULES } from "@greenroots/shared";
 import { env } from "@/common/config/env.config";
-import { GEOCODING_TIMEOUT_MS } from "../geocoding.constant";
+import { redactQueryParamSecret } from "@/common/utils/secret-redaction.util";
+import { GEOCODING_TIMEOUT_MS } from "../../geocoding.constant";
 import type {
   GeocodingDriver,
   PlaceSuggestion,
   ResolvedPlace,
-} from "../geocoding.interface";
+} from "../../geocoding.interface";
 
 const GOONG_PLACE_BASE_URL = "https://rsapi.goong.io/Place";
 const HCMC_BIAS_LOCATION = "10.7769,106.7009";
@@ -44,20 +45,6 @@ interface GoongPlaceDetailResponse {
   };
 }
 
-/**
- * Strips `api_key` query parameters and raw API key values from error strings (`INV-GEO-2`).
- */
-export function redactGoongSecrets(message: string, apiKey?: string): string {
-  let sanitized = message.replace(/([?&]api_key=)[^&\s]+/gi, "$1[REDACTED]");
-  if (apiKey && apiKey.length > 0) {
-    sanitized = sanitized.split(apiKey).join("[REDACTED]");
-  }
-  return sanitized;
-}
-
-/**
- * Live Goong Maps Place Autocomplete and Place Detail adapter (`GEOCODING_DRIVER=goong`).
- */
 @Injectable()
 export class GoongGeocodingDriver implements GeocodingDriver {
   private getApiKey(): string {
@@ -85,7 +72,7 @@ export class GoongGeocodingDriver implements GeocodingDriver {
     } catch (error) {
       const msg =
         error instanceof Error ? error.message : "Goong autocomplete failed";
-      const redacted = redactGoongSecrets(msg, apiKey);
+      const redacted = redactQueryParamSecret(msg, "api_key", apiKey);
       throw new Error(redacted, { cause: error });
     }
 
@@ -143,7 +130,7 @@ export class GoongGeocodingDriver implements GeocodingDriver {
     } catch (error) {
       const msg =
         error instanceof Error ? error.message : "Goong place detail failed";
-      const redacted = redactGoongSecrets(msg, apiKey);
+      const redacted = redactQueryParamSecret(msg, "api_key", apiKey);
       throw new Error(redacted, { cause: error });
     }
 

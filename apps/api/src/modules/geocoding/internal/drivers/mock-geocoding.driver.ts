@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import { MOCK_PLACES } from "../geocoding.constant";
+import { MOCK_PLACES } from "../../geocoding.constant";
 import type {
   GeocodingDriver,
   PlaceSuggestion,
   ResolvedPlace,
-} from "../geocoding.interface";
+} from "../../geocoding.interface";
 
 function normalizeSearchText(value: string): string {
   return value
@@ -16,10 +16,6 @@ function normalizeSearchText(value: string): string {
     .trim();
 }
 
-/**
- * Deterministic offline geocoding driver backed by `MOCK_PLACES` for local
- * development and automated E2E tests (`GEOCODING_DRIVER=mock`).
- */
 @Injectable()
 export class MockGeocodingDriver implements GeocodingDriver {
   autocomplete(query: string): Promise<PlaceSuggestion[]> {
