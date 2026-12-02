@@ -412,6 +412,230 @@ export function evaluateUiAliasHygiene(
   return violations;
 }
 
+const RAW_HEX_TAILWIND_REGEX =
+  /\b(?:bg|text|border|ring|fill|stroke)-\[#[0-9a-fA-F]{3,8}\]/;
+const STOREFRONT_FEATURE_INDEX_REGEX =
+  /^apps\/storefront\/src\/features\/[^/]+\/index\.ts$/;
+const STOREFRONT_ERROR_BOUNDARY_REGEX =
+  /^apps\/storefront\/app\/(?:.*\/)?(?:error|global-error)\.tsx$/;
+
+function isTestFilePath(relativePath: string): boolean {
+  return /\.(?:spec|test)\.[jt]sx?$/.test(relativePath);
+}
+
+function isUseClientFile(sourceFile: ts.SourceFile): boolean {
+  const firstStatement = sourceFile.statements[0];
+  return (
+    firstStatement !== undefined &&
+    ts.isExpressionStatement(firstStatement) &&
+    ts.isStringLiteral(firstStatement.expression) &&
+    firstStatement.expression.text === "use client"
+  );
+}
+
+function evaluateStorefrontTrustBoundary(
+  relativePath: string,
+  sourceText: string,
+): string[] {
+  const sourceFile = ts.createSourceFile(
+    relativePath,
+    sourceText,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const violations: string[] = [];
+
+  if (isUseClientFile(sourceFile)) {
+    for (const statement of sourceFile.statements) {
+      if (
+        ts.isImportDeclaration(statement) &&
+        ts.isStringLiteral(statement.moduleSpecifier)
+      ) {
+        const specifier = statement.moduleSpecifier.text;
+        if (
+          specifier === "@/lib/api-client" ||
+          /(?:^|\/)lib\/api-client(?:\.ts)?$/.test(specifier)
+        ) {
+          const line =
+            sourceFile.getLineAndCharacterOfPosition(statement.getStart())
+              .line + 1;
+          violations.push(
+            `Client component imports server-only api-client ("${specifier}") at line ${line}`,
+          );
+        }
+      }
+    }
+  }
+
+  if (STOREFRONT_FEATURE_INDEX_REGEX.test(relativePath)) {
+    for (const statement of sourceFile.statements) {
+      if (
+        ts.isExportDeclaration(statement) &&
+        statement.moduleSpecifier &&
+        ts.isStringLiteral(statement.moduleSpecifier)
+      ) {
+        const specifier = statement.moduleSpecifier.text;
+        if (
+          specifier === "server-only" ||
+          /^\.\/(?:actions|server)(?:\/|$)/.test(specifier)
+        ) {
+          const line =
+            sourceFile.getLineAndCharacterOfPosition(statement.getStart())
+              .line + 1;
+          violations.push(
+            `Feature barrel re-exports server-only module ("${specifier}") at line ${line}`,
+          );
+        }
+      }
+    }
+  }
+
+  return violations;
+}
+
+function evaluateUiTokensAndAssets(
+  relativePath: string,
+  sourceText: string,
+): string[] {
+  if (isTestFilePath(relativePath)) {
+    return [];
+  }
+
+  const sourceFile = ts.createSourceFile(
+    relativePath,
+    sourceText,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const violations: string[] = [];
+
+  function checkTextLiteral(node: ts.Node, value: string): void {
+    const line =
+      sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+    if (RAW_HEX_TAILWIND_REGEX.test(value)) {
+      violations.push(
+        `Raw hex Tailwind utility found at line ${line}; use semantic @greenroots/ui theme tokens`,
+      );
+    }
+    if (value.includes("lh3.googleusercontent.com")) {
+      violations.push(
+        `Temporary Stitch lh3.googleusercontent.com URL found at line ${line}`,
+      );
+    }
+    if (value.includes("Material Symbols")) {
+      violations.push(
+        `Deprecated Material Symbols reference found at line ${line}; use lucide-react`,
+      );
+    }
+  }
+
+  function visit(node: ts.Node): void {
+    if (
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isJsxText(node)
+    ) {
+      checkTextLiteral(node, node.text);
+    } else if (
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node)
+    ) {
+      checkTextLiteral(node, node.text);
+    }
+
+    if (
+      relativePath.startsWith("apps/storefront/") &&
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      node.tagName.getText(sourceFile) === "Image"
+    ) {
+      const hasPriority = node.attributes.properties.some(
+        (attr) =>
+          ts.isJsxAttribute(attr) &&
+          attr.name.getText(sourceFile) === "priority",
+      );
+      if (hasPriority) {
+        const line =
+          sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+        violations.push(
+          `Deprecated Next.js Image "priority" prop at line ${line}; use loading="eager" / preload`,
+        );
+      }
+    }
+
+    if (
+      relativePath.startsWith("apps/storefront/app/") &&
+      relativePath.endsWith("/page.tsx") &&
+      ts.isPropertyAssignment(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === "title" &&
+      ts.isStringLiteral(node.initializer) &&
+      node.initializer.text.includes("- GreenRoots Farm")
+    ) {
+      const line =
+        sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+      violations.push(
+        `Page metadata.title duplicates "- GreenRoots Farm" suffix at line ${line}; root layout template adds it`,
+      );
+    }
+
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sourceFile);
+  return violations;
+}
+
+function evaluateFrontendSecurityHygiene(
+  relativePath: string,
+  sourceText: string,
+): string[] {
+  if (isTestFilePath(relativePath)) {
+    return [];
+  }
+
+  const sourceFile = ts.createSourceFile(
+    relativePath,
+    sourceText,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const violations: string[] = [];
+  const isErrorBoundary = STOREFRONT_ERROR_BOUNDARY_REGEX.test(relativePath);
+
+  function visit(node: ts.Node): void {
+    if (
+      ts.isJsxAttribute(node) &&
+      node.name.getText(sourceFile) === "dangerouslySetInnerHTML"
+    ) {
+      const line =
+        sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+      violations.push(
+        `Forbidden dangerouslySetInnerHTML attribute at line ${line}`,
+      );
+    }
+
+    if (
+      isErrorBoundary &&
+      ts.isPropertyAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === "error" &&
+      (node.name.text === "message" || node.name.text === "stack")
+    ) {
+      const line =
+        sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+      violations.push(
+        `Error boundary reads error.${node.name.text} at line ${line}; keep raw errors out of DOM`,
+      );
+    }
+
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sourceFile);
+  return violations;
+}
+
 describe("Shared UI Primitives Hygiene", () => {
   describe("evaluateUiLabelHygiene", () => {
     it("rejects raw lowercase label tags, unbound Label elements, and nested search controls", () => {
@@ -646,6 +870,99 @@ describe("Shared UI Primitives Hygiene", () => {
             fs.readFileSync(file, "utf8"),
           );
           for (const violation of fileViolations) {
+            violations.push(`${relativePath}: ${violation}`);
+          }
+        }
+      }
+
+      expect(violations).toEqual([]);
+    });
+
+    it("rejects client api-client imports and server-only feature barrel re-exports", () => {
+      expect(
+        evaluateStorefrontTrustBoundary(
+          "apps/storefront/src/components/bad.tsx",
+          '"use client";\nimport { apiClient } from "@/lib/api-client";',
+        ),
+      ).toHaveLength(1);
+      expect(
+        evaluateStorefrontTrustBoundary(
+          "apps/storefront/src/features/orders/index.ts",
+          'export * from "./actions/order-actions";\nexport { x } from "server-only";',
+        ),
+      ).toHaveLength(2);
+
+      const violations: string[] = [];
+      for (const relativeRoot of STOREFRONT_SCAN_ROOTS) {
+        for (const file of collectSourceFiles(
+          path.join(REPO_ROOT, relativeRoot),
+        )) {
+          const relativePath = path
+            .relative(REPO_ROOT, file)
+            .split(path.sep)
+            .join("/");
+          for (const violation of evaluateStorefrontTrustBoundary(
+            relativePath,
+            fs.readFileSync(file, "utf8"),
+          )) {
+            violations.push(`${relativePath}: ${violation}`);
+          }
+        }
+      }
+
+      expect(violations).toEqual([]);
+    });
+
+    it("rejects raw hex utilities, Stitch URLs, Image priority, and duplicated title suffixes", () => {
+      expect(
+        evaluateUiTokensAndAssets(
+          "apps/storefront/app/(main)/demo/page.tsx",
+          `export const metadata = { title: "Demo - GreenRoots Farm" };\nexport default function Demo() { return <div className="bg-[#123456]"><Image src="https://lh3.googleusercontent.com/x" priority alt="a" /><span>Material Symbols</span></div>; }`,
+        ),
+      ).toHaveLength(5);
+
+      const violations: string[] = [];
+      for (const relativeRoot of [...UI_SCAN_ROOTS, SHARED_UI_SCAN_ROOT]) {
+        for (const file of collectSourceFiles(
+          path.join(REPO_ROOT, relativeRoot),
+        )) {
+          const relativePath = path
+            .relative(REPO_ROOT, file)
+            .split(path.sep)
+            .join("/");
+          for (const violation of evaluateUiTokensAndAssets(
+            relativePath,
+            fs.readFileSync(file, "utf8"),
+          )) {
+            violations.push(`${relativePath}: ${violation}`);
+          }
+        }
+      }
+
+      expect(violations).toEqual([]);
+    });
+
+    it("rejects dangerouslySetInnerHTML and leaked error details in error boundaries", () => {
+      expect(
+        evaluateFrontendSecurityHygiene(
+          "apps/storefront/app/global-error.tsx",
+          `export default function GlobalError({ error }: { error: Error }) { return <div dangerouslySetInnerHTML={{ __html: error.message }} />; }`,
+        ),
+      ).toHaveLength(2);
+
+      const violations: string[] = [];
+      for (const relativeRoot of [...UI_SCAN_ROOTS, SHARED_UI_SCAN_ROOT]) {
+        for (const file of collectSourceFiles(
+          path.join(REPO_ROOT, relativeRoot),
+        )) {
+          const relativePath = path
+            .relative(REPO_ROOT, file)
+            .split(path.sep)
+            .join("/");
+          for (const violation of evaluateFrontendSecurityHygiene(
+            relativePath,
+            fs.readFileSync(file, "utf8"),
+          )) {
             violations.push(`${relativePath}: ${violation}`);
           }
         }
