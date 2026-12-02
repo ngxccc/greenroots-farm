@@ -437,7 +437,7 @@ describe("OrdersService", () => {
     });
   });
 
-  describe("checkoutCod", () => {
+  describe("checkout", () => {
     it("rejects COD checkout when farm COD setting is disabled", async () => {
       getSettingsMock.mockImplementation(() =>
         Promise.resolve({ ...baseSettings, isCodEnabled: false }),
@@ -445,7 +445,8 @@ describe("OrdersService", () => {
 
       let caught: unknown;
       try {
-        await service.checkoutCod(userId, {
+        await service.checkout(userId, {
+          paymentMethod: PaymentMethod.COD,
           items: [{ productId: productAId, quantity: 2 }],
           loyaltyPoints: 0,
         });
@@ -477,7 +478,8 @@ describe("OrdersService", () => {
 
       let caught: unknown;
       try {
-        await service.checkoutCod(userId, {
+        await service.checkout(userId, {
+          paymentMethod: PaymentMethod.COD,
           items: [{ productId: productAId, quantity: 2 }],
           loyaltyPoints: 0,
         });
@@ -503,7 +505,8 @@ describe("OrdersService", () => {
 
       let caught: unknown;
       try {
-        await service.checkoutCod(userId, {
+        await service.checkout(userId, {
+          paymentMethod: PaymentMethod.COD,
           items: [{ productId: productAId, quantity: 2 }],
           loyaltyPoints: 0,
         });
@@ -526,7 +529,8 @@ describe("OrdersService", () => {
 
       let caught: unknown;
       try {
-        await service.checkoutCod(userId, {
+        await service.checkout(userId, {
+          paymentMethod: PaymentMethod.COD,
           items: [{ productId: productAId, quantity: 2 }],
           loyaltyPoints: 0,
         });
@@ -565,7 +569,8 @@ describe("OrdersService", () => {
 
       let caught: unknown;
       try {
-        await service.checkoutCod(userId, {
+        await service.checkout(userId, {
+          paymentMethod: PaymentMethod.COD,
           items: [{ productId: productAId, quantity: 2 }],
           loyaltyPoints: 0,
         });
@@ -615,7 +620,8 @@ describe("OrdersService", () => {
 
       let caught: unknown;
       try {
-        await service.checkoutCod(userId, {
+        await service.checkout(userId, {
+          paymentMethod: PaymentMethod.COD,
           items: [{ productId: productAId, quantity: 2 }],
           loyaltyPoints: 0,
         });
@@ -715,7 +721,8 @@ describe("OrdersService", () => {
       });
 
       const beforeMs = Date.now();
-      const result = await service.checkoutCod(userId, {
+      const result = await service.checkout(userId, {
+        paymentMethod: PaymentMethod.COD,
         items: [{ productId: productAId, quantity: 2 }],
         loyaltyPoints: 90_000,
         clientTotalVnd: 99_999,
@@ -809,7 +816,8 @@ describe("OrdersService", () => {
 
       let caught: unknown;
       try {
-        await service.checkoutCod(userId, {
+        await service.checkout(userId, {
+          paymentMethod: PaymentMethod.COD,
           items: [{ productId: productAId, quantity: 2 }],
           loyaltyPoints: 0,
         });
@@ -860,7 +868,8 @@ describe("OrdersService", () => {
 
       let caught: unknown;
       try {
-        await service.checkoutCod(userId, {
+        await service.checkout(userId, {
+          paymentMethod: PaymentMethod.COD,
           items: [{ productId: productAId, quantity: 2 }],
           loyaltyPoints: 0,
         });
@@ -945,7 +954,8 @@ describe("OrdersService", () => {
         return secondTryInsert(table as never);
       }) as typeof mockDb.insert;
 
-      const result = await service.checkoutCod(userId, {
+      const result = await service.checkout(userId, {
+        paymentMethod: PaymentMethod.COD,
         items: [{ productId: productAId, quantity: 2 }],
         loyaltyPoints: 50_000,
       });
@@ -1027,7 +1037,8 @@ describe("OrdersService", () => {
 
       let caught: unknown;
       try {
-        await service.checkoutCod(userId, {
+        await service.checkout(userId, {
+          paymentMethod: PaymentMethod.COD,
           items: [{ productId: productAId, quantity: 2 }],
           loyaltyPoints: 0,
         });
@@ -1173,6 +1184,193 @@ describe("OrdersService", () => {
         (caught as UnprocessableEntityException).getResponse(),
       ).toMatchObject({
         code: API_ERROR_CODES.ORDER_PAYOS_PENDING_LIMIT_EXCEEDED,
+      });
+    });
+  });
+
+  describe("listStaffOrders", () => {
+    it("short-circuits staff hydration when total is zero or offset exceeds total", async () => {
+      const selectSpy = spyOn(mockDb, "select");
+      mockDb.setSelectResultsQueue([[{ total: 0 }], [{ total: 2 }]]);
+
+      const empty = await service.listStaffOrders({
+        page: 1,
+        limit: 20,
+        sort: "createdAt:desc",
+      });
+      expect(empty.items).toEqual([]);
+      expect(empty.meta).toEqual({
+        page: 1,
+        limit: 20,
+        total: 0,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      });
+
+      const beyondPage = await service.listStaffOrders({
+        page: 3,
+        limit: 20,
+        sort: "createdAt:desc",
+      });
+      expect(beyondPage.items).toEqual([]);
+      expect(beyondPage.meta).toEqual({
+        page: 3,
+        limit: 20,
+        total: 2,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: true,
+      });
+
+      expect(selectSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it("batch-hydrates multiple staff orders in constant query count and groups allocations per order", async () => {
+      const order1Id = "019fa8bc-8f4d-7000-b366-e691f45cfb50";
+      const order2Id = "019fa8bc-8f4d-7000-b366-e691f45cfb51";
+      const item1Id = "019fa8bc-8f4d-7000-b366-e691f45cfb61";
+      const item2Id = "019fa8bc-8f4d-7000-b366-e691f45cfb62";
+      const createdAt = new Date("2026-11-21T03:00:00.000Z");
+      const updatedAt = new Date("2026-11-21T03:05:00.000Z");
+      const expirationDate = new Date("2026-11-25T06:00:00.000Z");
+
+      const selectSpy = spyOn(mockDb, "select");
+      mockDb.setSelectResultsQueue([
+        [{ total: 2 }],
+        [
+          {
+            id: order1Id,
+            customerId: userId,
+            subscriptionId: null,
+            orderCode: "ORD-20261121-STAFF1",
+            orderStatus: OrderStatus.CONFIRMED,
+            paymentMethod: PaymentMethod.COD,
+            paymentStatus: PaymentStatus.PENDING,
+            reservationExpiresAt: null,
+            deliveredAt: null,
+            receiverName: "Nguyen Van An",
+            receiverPhone: "0912345678",
+            shippingAddress: "12 Nguyen Van Linh, Quận 7, TP. Hồ Chí Minh",
+            shippingDistanceKm: "13.00",
+            shippingFee: 65_000,
+            subtotal: 120_000,
+            discountAmount: 0,
+            loyaltyPointsUsed: 0,
+            totalAmount: 185_000,
+            createdAt,
+            updatedAt,
+          },
+          {
+            id: order2Id,
+            customerId: userId,
+            subscriptionId: "019fa8bc-8f4d-7000-b366-e691f45cfb77",
+            orderCode: "ORD-20261121-STAFF2",
+            orderStatus: OrderStatus.PACKING,
+            paymentMethod: PaymentMethod.SUBSCRIPTION,
+            paymentStatus: PaymentStatus.PAID,
+            reservationExpiresAt: null,
+            deliveredAt: null,
+            receiverName: "Tran Thi Binh",
+            receiverPhone: "0987654321",
+            shippingAddress: "45 Le Loi, Quận 1, TP. Hồ Chí Minh",
+            shippingDistanceKm: "5.50",
+            shippingFee: 0,
+            subtotal: 200_000,
+            discountAmount: 0,
+            loyaltyPointsUsed: 0,
+            totalAmount: 200_000,
+            createdAt,
+            updatedAt,
+          },
+        ],
+        [
+          {
+            id: item1Id,
+            orderId: order1Id,
+            productId: productAId,
+            quantity: "2.00",
+            unitPrice: 60_000,
+            productName: "Ca chua bi",
+            productSlug: "ca-chua-bi",
+            productImageUrls: ["https://cdn.example/tomato.jpg"],
+            unit: "kg",
+          },
+          {
+            id: item2Id,
+            orderId: order2Id,
+            productId: productBId,
+            quantity: "4.00",
+            unitPrice: 50_000,
+            productName: "Cai bo xoi",
+            productSlug: "cai-bo-xoi",
+            productImageUrls: null,
+            unit: "kg",
+          },
+        ],
+        [
+          {
+            id: "019fa8bc-8f4d-7000-b366-e691f45cfb81",
+            orderItemId: item1Id,
+            batchId: "019fa8bc-8f4d-7000-b366-e691f45cfb91",
+            batchCode: "BATCH-01",
+            expirationDate,
+            allocatedQuantity: "2.00",
+            releasedAt: null,
+          },
+          {
+            id: "019fa8bc-8f4d-7000-b366-e691f45cfb82",
+            orderItemId: item2Id,
+            batchId: "019fa8bc-8f4d-7000-b366-e691f45cfb92",
+            batchCode: "BATCH-02",
+            expirationDate,
+            allocatedQuantity: "4.00",
+            releasedAt: null,
+          },
+        ],
+      ]);
+
+      const page = await service.listStaffOrders({
+        page: 1,
+        limit: 20,
+        sort: "createdAt:desc",
+      });
+
+      expect(selectSpy).toHaveBeenCalledTimes(4);
+      expect(page.items).toHaveLength(2);
+      expect(page.items[0]).toMatchObject({
+        id: order1Id,
+        customerId: userId,
+        subscriptionId: null,
+        items: [
+          expect.objectContaining({
+            id: item1Id,
+            productId: productAId,
+            allocations: [
+              expect.objectContaining({
+                batchCode: "BATCH-01",
+                allocatedQuantity: 2,
+              }),
+            ],
+          }),
+        ],
+      });
+      expect(page.items[1]).toMatchObject({
+        id: order2Id,
+        customerId: userId,
+        subscriptionId: "019fa8bc-8f4d-7000-b366-e691f45cfb77",
+        items: [
+          expect.objectContaining({
+            id: item2Id,
+            productId: productBId,
+            allocations: [
+              expect.objectContaining({
+                batchCode: "BATCH-02",
+                allocatedQuantity: 4,
+              }),
+            ],
+          }),
+        ],
       });
     });
   });
@@ -2724,7 +2922,7 @@ describe("OrdersService", () => {
       expect(result.subtotalVnd).toBe(370_000);
     });
 
-    it("splits checkoutCod order_items by (productId, unitPriceVnd), links allocations, and clears flash-sale flags on SOLD_OUT", async () => {
+    it("splits checkout order_items by (productId, unitPriceVnd), links allocations, and clears flash-sale flags on SOLD_OUT", async () => {
       const flashBatchId = "019fa8bc-8f4d-7000-b366-e691f45cfb71";
       const regularBatchId = "019fa8bc-8f4d-7000-b366-e691f45cfb72";
       const expFlash = new Date("2026-11-22T06:00:00.000Z");
@@ -2794,7 +2992,8 @@ describe("OrdersService", () => {
         },
       });
 
-      const result = await service.checkoutCod(userId, {
+      const result = await service.checkout(userId, {
+        paymentMethod: PaymentMethod.COD,
         items: [{ productId: productAId, quantity: 5 }],
         loyaltyPoints: 0,
       });
