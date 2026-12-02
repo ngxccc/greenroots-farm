@@ -64,3 +64,9 @@ Issue #25 introduces the shipping calculation abstraction and `POST /api/v1/ship
 - **Paid `(20 km, 25 km]` subscription tier over hard 20 km block**: aligns with `subscriptions.shipping_fee_per_delivery` and #25's `"free <= 20 km for subscription"` phrasing while preserving `maxRadiusKm` as the single deliverability ceiling.
 - **`200 OK` with `feeVnd: null` on `/shipping/quote` over `422 OUT_OF_DELIVERY_RADIUS`**: supports rich distance UX in `#49` while keeping hard `422` enforcement at transactional boundaries (`#84`, `#30`).
 - **Standard TypeScript `ShippingDriver` and `ShippingDriverKind` over `IShippingDriver`**: avoids Hungarian notation in the new `orders` domain while preventing collision with environment constants.
+
+## Amendment (2026-12-02)
+
+- Promoted `ShippingModule` from `apps/api/src/modules/orders/shipping/` to top-level `apps/api/src/modules/shipping/` so module layout matches its runtime DI boundary (shared peer of `OrdersModule` and `SubscriptionsModule`, symmetrical with `GeocodingModule`).
+- Moved driver implementations into `apps/api/src/modules/shipping/internal/drivers/` so `.dependency-cruiser.cjs` (`no-cross-module-api-internal-imports` / `no-api-internal-alias-imports`) enforces driver encapsulation at the module root.
+- Removed `SHIPPING_DRIVER_TOKEN` from `ShippingModule.exports`, keeping `ShippingService` as the sole exported facade.
