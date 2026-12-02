@@ -21,12 +21,6 @@ interface VietGapDialogButtonProps {
   readonly certificationUrl: string;
 }
 
-/**
- * Trigger button and modal dialog displaying real farm provenance and certification link.
- *
- * @param props Farm legal metadata and external VietGAP certificate URL.
- * @returns Interactive dialog trigger matching the `/trace/[batchCode]` header CTA.
- */
 export function VietGapDialogButton({
   farmName,
   legalName,

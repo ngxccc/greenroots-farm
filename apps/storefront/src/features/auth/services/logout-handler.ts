@@ -9,17 +9,11 @@ import {
 } from "@/features/auth/services/cookies";
 import { isSameOriginMutationRequest } from "@/features/auth/services/csrf";
 
-/**
- * Fetch signature used by the logout handler when revoking sessions with NestJS.
- */
 export type BackendFetch = (
   input: string | URL | Request,
   init?: RequestInit,
 ) => Promise<Response>;
 
-/**
- * Optional dependency overrides for isolated unit testing of `handleLogoutPost`.
- */
 export interface LogoutHandlerDeps {
   readonly allowedAppUrl?: string;
   readonly isSecure?: boolean;
@@ -41,15 +35,6 @@ async function defaultReadCookies(): Promise<{
   };
 }
 
-/**
- * Handles `POST /api/auth/logout` from the Storefront browser client.
- * Enforces same-origin CSRF checks, revokes the session in NestJS best-effort,
- * and always clears both `httpOnly` session cookies locally.
- *
- * @param request Incoming HTTP request.
- * @param deps Optional dependency overrides for unit testing.
- * @returns `200` JSON success envelope with cleared cookies, or `403` RFC 9457 problem response.
- */
 export async function handleLogoutPost(
   request: Request,
   deps?: LogoutHandlerDeps,

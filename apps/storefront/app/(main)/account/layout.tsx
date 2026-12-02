@@ -17,10 +17,6 @@ async function AccountSidebarSlot() {
   return <AccountSidebar user={resolution.user} />;
 }
 
-/**
- * Persistent 2-column customer account layout keeping `AccountSidebar` mounted
- * across sibling `/account/*` navigations without flashing sidebar skeletons.
- */
 export default function AccountLayout({
   children,
 }: Readonly<{

@@ -51,10 +51,6 @@ function clampAddableQuantity(requested: number, available: number): number {
   );
 }
 
-/**
- * Client-side grocery cart persisted in `localStorage` (Q27).
- * Inventory is never locked in the cart; availability is checked before checkout.
- */
 export const useCartStore = create<CartState>()(
   persist(
     (set) => ({

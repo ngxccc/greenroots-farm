@@ -58,7 +58,6 @@ function makeProduct(
 
 describe("CatalogQuery", () => {
   describe("parseCatalogSearchParams", () => {
-    // Invariant: INV-1
     it("sanitizes untrusted query values and falls back to safe defaults", () => {
       const longQuery = `  ${"a".repeat(CATALOG_MAX_SEARCH_LENGTH + 25)}  `;
       const parsed = parseCatalogSearchParams({
@@ -80,7 +79,6 @@ describe("CatalogQuery", () => {
       expect(parsed.page).toBe(1);
     });
 
-    // Invariant: INV-1
     it("accepts valid kebab-case slugs, whitelisted sort keys, and positive integer pages", () => {
       const parsed = parseCatalogSearchParams({
         q: "  xà lách  ",
@@ -104,7 +102,6 @@ describe("CatalogQuery", () => {
   });
 
   describe("buildCatalogApiQuery", () => {
-    // Invariant: INV-2
     it("maps categorySlug exclusively without categoryId and preserves ordered price bounds", () => {
       const baseFilters = parseCatalogSearchParams({
         category: "ca-chua-bi",
@@ -130,7 +127,6 @@ describe("CatalogQuery", () => {
   });
 
   describe("buildCatalogHref", () => {
-    // Invariant: INV-4
     it("resets page to 1 when non-page filters change and preserves filters on page changes", () => {
       const current = parseCatalogSearchParams({
         q: "cải",
@@ -154,7 +150,6 @@ describe("CatalogQuery", () => {
   });
 
   describe("buildCategoryTree", () => {
-    // Invariant: INV-3
     it("groups active categories into a two-level tree ordered by sortOrder", () => {
       const tree = buildCategoryTree([
         makeCategory({

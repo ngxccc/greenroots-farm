@@ -7,9 +7,6 @@ export const metadata: Metadata = {
     "Chính sách bảo mật thông tin khách hàng, thanh toán PayOS VietQR và quyền kiểm soát dữ liệu tài khoản tại GreenRoots Farm.",
 };
 
-/**
- * Privacy policy page explaining data collection scope, payment security, and account controls.
- */
 export default function PrivacyPolicyPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-4 sm:py-6 lg:px-6 lg:py-8">

@@ -5,7 +5,6 @@ import { verifyEmailOnce } from "./verify-email-panel";
 describe("VerifyEmailPanel Single-Flight", () => {
   describe("verifyEmailOnce", () => {
     it("deduplicates concurrent invocations for the same verification token", async () => {
-      // Invariant: INV-SF-REC-UI-1
       const cache = new Map<string, Promise<VerifyEmailActionResult>>();
       let calls = 0;
 
@@ -28,7 +27,6 @@ describe("VerifyEmailPanel Single-Flight", () => {
     });
 
     it("executes separately for distinct verification tokens", async () => {
-      // Invariant: INV-SF-REC-UI-1
       const cache = new Map<string, Promise<VerifyEmailActionResult>>();
       const invokedTokens: string[] = [];
 
@@ -46,7 +44,6 @@ describe("VerifyEmailPanel Single-Flight", () => {
     });
 
     it("evicts rejected promises from the flight cache so retries can proceed", async () => {
-      // Invariant: INV-SF-REC-UI-1
       const cache = new Map<string, Promise<VerifyEmailActionResult>>();
       let attempts = 0;
 

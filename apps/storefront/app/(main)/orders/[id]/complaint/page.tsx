@@ -51,9 +51,6 @@ async function OrderComplaintGate({ params }: OrderComplaintPageProps) {
   );
 }
 
-/**
- * Authenticated customer post-delivery complaint route (`/orders/[id]/complaint`, SF-05).
- */
 export default function OrderComplaintPage({
   params,
 }: OrderComplaintPageProps) {

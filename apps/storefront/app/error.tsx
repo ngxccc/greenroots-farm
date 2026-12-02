@@ -11,10 +11,6 @@ interface StorefrontErrorPageProps {
   readonly reset: () => void;
 }
 
-/**
- * Route-level client error boundary for `apps/storefront`.
- * Logs sanitized digest metadata and delegates UI rendering without exposing stack traces.
- */
 export default function StorefrontErrorPage({
   error,
   reset,

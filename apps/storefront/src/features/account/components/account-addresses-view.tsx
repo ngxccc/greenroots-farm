@@ -24,14 +24,6 @@ interface AccountAddressesViewProps {
   readonly initialAddresses: readonly CustomerAddress[];
 }
 
-/**
- * Formats a context-aware delete confirmation prompt warning when deleting an active default address
- * while another saved address remains (`INV-ADDR-5`, `EDGE-4`).
- *
- * @param address Target address selected for deletion.
- * @param totalAddresses Current count of saved addresses before deletion.
- * @returns Localized Vietnamese confirmation description.
- */
 export function buildDeleteAddressConfirmDescription(
   address: CustomerAddress,
   totalAddresses: number,
@@ -52,9 +44,6 @@ interface AccountAddressesListCardProps {
   readonly onRequestDelete: (address: CustomerAddress) => void;
 }
 
-/**
- * Pure presentational saved-address book panel enforcing the 10-address cap badge/disabled state (`INV-SF-ADDR-7`, `EDGE-3`).
- */
 export function AccountAddressesListCard({
   addresses,
   pendingActionAddressId = null,
@@ -150,11 +139,6 @@ export function AccountAddressesListCard({
   );
 }
 
-/**
- * Coordinates the 2-column customer address book dashboard inside `StorefrontShell`:
- * shared `AccountSidebar`, cap-aware `"Thêm địa chỉ mới"` button, modal `AddressFormDialog`,
- * per-card `DropdownMenu` actions, and server-synced `ConfirmActionDialog` delete flow.
- */
 export function AccountAddressesView({
   initialUser,
   initialAddresses,
@@ -337,9 +321,6 @@ export function AccountAddressesView({
   );
 }
 
-/**
- * Degraded-mode recovery view preserving 7-day session cookies when address book SSR fails transiently (`INV-SF-ADDR-4`).
- */
 export function AccountAddressesDegradedView() {
   const router = useRouter();
   return (
@@ -351,9 +332,6 @@ export function AccountAddressesDegradedView() {
   );
 }
 
-/**
- * Streaming skeleton placeholder rendered inside `<Suspense>` while `/account/addresses` resolves session & addresses.
- */
 export function AccountAddressesSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-4">

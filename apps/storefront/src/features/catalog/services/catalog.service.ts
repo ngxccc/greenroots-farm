@@ -18,10 +18,8 @@ import type {
   ProductDetailResult,
 } from "@/features/catalog/types/catalog.types";
 
-/** Default number of root category shelves displayed on the SF-01 home page. */
 export const HOME_MAX_SHELVES = 6;
 
-/** Default number of product cards displayed per category shelf (5x1 desktop grid). */
 export const HOME_SHELF_PRODUCTS_LIMIT = 5;
 
 const defaultHomeCatalogDeps: HomeCatalogDeps = {
@@ -78,16 +76,6 @@ function extractProblemError(error: unknown):
   };
 }
 
-/**
- * Fetches active root categories ordered by `sortOrder:asc` and loads up to
- * `perShelfLimit` latest active products per root category (spanning two-level
- * child categories server-side). Empty shelves and failed category queries are
- * omitted so one partial failure cannot blank the entire home page.
- *
- * @param options Shelf count and per-shelf product limits (defaults: 6 shelves, 8 items).
- * @param deps Optional injectable API fetchers for deterministic unit tests.
- * @returns Non-empty `HomeCategoryShelf[]` ordered by category `sortOrder`.
- */
 export async function fetchLiveHomeCatalog(
   options: HomeCatalogOptions = {},
   deps: HomeCatalogDeps = defaultHomeCatalogDeps,
@@ -158,15 +146,6 @@ export async function fetchLiveHomeCatalog(
   }
 }
 
-/**
- * Fetches a single active catalog product by kebab-case slug from `GET /api/v1/products/:slug`.
- * Returns `"not_found"` for `400`/`404` or inactive products/categories and `"error"` on
- * transient `5xx` or network outages without falling back to static showcase fixtures.
- *
- * @param slug Candidate product kebab-case slug from the route param.
- * @param deps Optional injectable transport adapter for deterministic unit tests.
- * @returns Discriminated `ProductDetailResult`.
- */
 export async function fetchLiveProductBySlug(
   slug: string,
   deps: ProductDetailDeps = defaultProductDetailDeps,
@@ -200,15 +179,6 @@ export async function fetchLiveProductBySlug(
   }
 }
 
-/**
- * Fetches live paginated products and the two-level active category tree for SF-02.
- * Category failures degrade silently to an empty sidebar while product failures return
- * a localized RFC 9457 error message without falling back to mock fixtures.
- *
- * @param filters Sanitized URL filter state from `parseCatalogSearchParams`.
- * @param deps Optional injectable API transport for unit testing.
- * @returns `CatalogListingResult` containing products, 2-level categories, and pagination meta.
- */
 export async function fetchCatalogListing(
   filters: CatalogFilterState,
   deps: CatalogListingDeps = defaultCatalogListingDeps,

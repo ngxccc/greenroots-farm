@@ -117,9 +117,6 @@ async function defaultReadTokens(): Promise<{
   };
 }
 
-/**
- * Storefront BFF proxy for `POST /api/v1/media/upload-signature` (`complaints` folder only).
- */
 export async function handleUploadSignaturePost(
   request: Request,
   deps?: UploadSignatureHandlerDeps,

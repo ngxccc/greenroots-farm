@@ -19,9 +19,6 @@ interface PasswordFieldProps {
   readonly errorMessage?: string;
 }
 
-/**
- * Reusable password input paired with an accessible `@greenroots/ui` visibility toggle button.
- */
 export function PasswordField({
   id,
   label,

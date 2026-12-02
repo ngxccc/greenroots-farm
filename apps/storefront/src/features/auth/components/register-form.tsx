@@ -29,10 +29,6 @@ type RegisterFieldKey =
   | "confirmPassword"
   | "agreeTerms";
 
-/**
- * Customer registration form enforcing backend OWASP password rules, optional whitespace-normalized
- * phone validation, and inline post-registration email verification guidance.
- */
 export function RegisterForm({ redirectTo = "/" }: RegisterFormProps) {
   const safeRedirectTo = sanitizeRedirectPath(redirectTo);
 

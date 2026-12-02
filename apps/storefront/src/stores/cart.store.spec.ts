@@ -100,7 +100,6 @@ describe("useCartStore", () => {
     expect(useCartStore.getState().items).toHaveLength(0);
   });
 
-  // Invariant: INV-SF-ADDR-1
   test("excludes streetAddress PII from persisted storage snapshot", () => {
     useCartStore.setState({ streetAddress: "142 Lê Đức Thọ" });
     const state = useCartStore.getState();

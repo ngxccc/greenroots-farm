@@ -28,7 +28,6 @@ const sampleAddress: CustomerAddress = {
 
 describe("Storefront Address Actions", () => {
   describe("executeListAddressesAction", () => {
-    // Invariant: INV-SF-ADDR-3
     test("rotates expired access token once and preserves cookies on transient refresh errors", async () => {
       let clearedCount = 0;
       const transientResult = await executeListAddressesAction({
@@ -82,7 +81,6 @@ describe("Storefront Address Actions", () => {
   });
 
   describe("executeCreateAddressAction", () => {
-    // Invariant: INV-SF-ADDR-2
     test("rejects blank placeId before calling backend endpoint", async () => {
       let called = false;
       const result = await executeCreateAddressAction(
@@ -111,7 +109,6 @@ describe("Storefront Address Actions", () => {
       }
     });
 
-    // Invariant: INV-SF-ADDR-7
     test("localizes address-limit rule errors without invalidating customer session", async () => {
       let clearedCount = 0;
       const result = await executeCreateAddressAction(
@@ -175,7 +172,6 @@ describe("Storefront Address Actions", () => {
   });
 
   describe("executeUpdateAddressAction", () => {
-    // Invariant: INV-SF-ADDR-5
     test("rejects malformed address id or forbidden isDefault field upfront", async () => {
       let called = false;
       const badIdResult = await executeUpdateAddressAction(
@@ -250,7 +246,6 @@ describe("Storefront Address Actions", () => {
   });
 
   describe("executeDeleteAddressAction", () => {
-    // Invariant: INV-SF-ADDR-6
     test("re-fetches authoritative server list after delete so newly promoted default stays synced", async () => {
       const promotedRemaining: CustomerAddress = {
         ...sampleAddress,
@@ -280,7 +275,6 @@ describe("Storefront Address Actions", () => {
       });
     });
 
-    // Invariant: INV-SF-ADDR-3
     test("propagates rotated access token into follow-up list read after delete rotation", async () => {
       let capturedFollowUpToken: string | undefined;
       let refreshCallCount = 0;

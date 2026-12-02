@@ -78,13 +78,6 @@ function ActiveSessionRow({
   );
 }
 
-/**
- * Pure presentational security section displaying live active sessions (`GET /api/v1/auth/customer/sessions`),
- * empty/degraded inline alerts, and the global revocation confirmation dialog (`INV-SF-PROFILE-7`).
- *
- * @param props Active sessions state, modal visibility, pending/error state, and confirmation handlers.
- * @returns Session security card with live active session rows and confirmed global revocation trigger.
- */
 export function SecuritySessionsView({
   sessionsState,
   dialogOpen,
@@ -177,10 +170,6 @@ export function SecuritySessionsView({
   );
 }
 
-/**
- * Security section hydrating server-fetched active customer sessions alongside a confirmed
- * global session revocation dialog calling `POST /api/v1/auth/logout-all` (`INV-SF-PROFILE-6`, `INV-SF-PROFILE-7`).
- */
 export function SecuritySessionsCard({
   sessionsState,
 }: SecuritySessionsCardProps) {

@@ -15,13 +15,6 @@ interface TraceProductImageProps {
   readonly iconClassName?: string;
 }
 
-/**
- * Renders a traceability product thumbnail with automatic `<Sprout />` fallback
- * when the image URL is absent or fails to load at runtime.
- *
- * @param props Image source, dimensions, and container/fallback classes.
- * @returns Next.js `Image` or fallback icon slot.
- */
 export function TraceProductImage({
   src,
   alt,

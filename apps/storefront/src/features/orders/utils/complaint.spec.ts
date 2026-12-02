@@ -32,7 +32,6 @@ describe("Complaint Utils & Actions", () => {
 
   describe("isComplaintWindowExpired", () => {
     it("enforces the exact 24-hour boundary from deliveredAt", () => {
-      // Invariant: INV-CMP-2
       const deliveredAt = "2026-11-24T10:00:00.000Z";
       const exact24h = Date.parse("2026-11-25T10:00:00.000Z");
       const oneMsAfter = exact24h + 1;
@@ -119,7 +118,6 @@ describe("Complaint Utils & Actions", () => {
 
   describe("submitComplaintAction", () => {
     it("surfaces server expiry error without trusting client state", async () => {
-      // Invariant: INV-CMP-2
       const result = await submitComplaintAction(
         {
           orderId: ORDER_ID,

@@ -49,10 +49,6 @@ interface AddressFormDialogViewProps {
   readonly onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
 }
 
-/**
- * Pure presentational modal dialog for creating or editing a customer delivery address.
- * Separates Create (`isDefault` checkbox allowed) from Edit (`isDefault` omitted per `EDGE-5`).
- */
 export function AddressFormDialogView({
   open,
   mode,
@@ -345,10 +341,6 @@ function AddressFormDialogBody({
   );
 }
 
-/**
- * Stateful modal dialog coordinating validated Create/Edit delivery address submissions
- * against BFF Server Actions with terminal `401` session cleanup.
- */
 export function AddressFormDialog(props: AddressFormDialogProps) {
   if (!props.open) {
     return null;

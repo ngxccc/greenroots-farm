@@ -28,10 +28,6 @@ interface DeliveryQuotePreviewProps {
   readonly isSubscription?: boolean;
 }
 
-/**
- * Displays dynamic server-computed delivery quote via `POST /api/shipping/quote` for
- * authenticated customers, or static delivery coverage policy for unauthenticated guests.
- */
 export function DeliveryQuotePreview({
   placeId = null,
   addressId = null,
@@ -116,10 +112,6 @@ interface AddressFormFieldsProps {
   readonly onIsDefaultChange?: (checked: boolean) => void;
 }
 
-/**
- * Shared validated HCMC address input fields and live distance preview reused across
- * `/account/addresses` modal CRUD and `AddressDialog` quick-create flows.
- */
 export function AddressFormFields({
   idPrefix,
   receiverName,

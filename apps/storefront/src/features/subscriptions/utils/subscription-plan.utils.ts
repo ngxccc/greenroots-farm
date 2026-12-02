@@ -1,22 +1,13 @@
 import { DELIVERY_DAY_LABELS, DeliveryDay } from "@greenroots/shared";
 
-/**
- * Fixed morning delivery window for GreenRoots subscription baskets.
- */
 export const SUBSCRIPTION_DELIVERY_TIME_WINDOW = "06:30 – 09:00";
 
-/**
- * Selectable delivery day option for the SF-04 schedule selector.
- */
 export interface SubscriptionDeliveryOption {
   readonly day: DeliveryDay;
   readonly label: string;
   readonly timeWindow: string;
 }
 
-/**
- * Ordered delivery day options supported by SF-04 subscriptions.
- */
 export const SUBSCRIPTION_DELIVERY_OPTIONS: readonly SubscriptionDeliveryOption[] =
   [
     {
@@ -36,13 +27,6 @@ export const SUBSCRIPTION_DELIVERY_OPTIONS: readonly SubscriptionDeliveryOption[
     },
   ];
 
-/**
- * Calculates total subscription duration in weeks from `totalDeliveries` and `DeliveryDay`.
- *
- * @param totalDeliveries Total number of deliveries in the plan.
- * @param deliveryDay Selected fixed delivery day schedule.
- * @returns Duration in weeks (`0` when `totalDeliveries <= 0`).
- */
 export function calculateSubscriptionWeeks(
   totalDeliveries: number,
   deliveryDay: DeliveryDay,
@@ -55,13 +39,6 @@ export function calculateSubscriptionWeeks(
     : totalDeliveries;
 }
 
-/**
- * Formats Vietnamese duration summary including weekly delivery cadence.
- *
- * @param totalDeliveries Total number of deliveries in the plan.
- * @param deliveryDay Selected fixed delivery day schedule.
- * @returns Formatted duration label, e.g. `"4 tuần (2 chuyến/tuần)"`.
- */
 export function formatSubscriptionDurationLabel(
   totalDeliveries: number,
   deliveryDay: DeliveryDay,

@@ -17,9 +17,6 @@ interface ForgotPasswordPageProps {
   readonly searchParams: Promise<AuthSearchParams>;
 }
 
-/**
- * Customer forgot-password route rendering inside the `(auth)` split-panel shell.
- */
 export default function ForgotPasswordPage({
   searchParams,
 }: ForgotPasswordPageProps) {

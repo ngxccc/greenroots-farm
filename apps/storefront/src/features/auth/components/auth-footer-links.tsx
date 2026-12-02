@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Home } from "lucide-react";
 
-/**
- * Shared footer navigation links for Storefront account verification and recovery pages.
- */
 export function AuthFooterLinks() {
   return (
     <div className="flex w-full flex-col items-center gap-2.5 border-t border-border-subtle pt-4">

@@ -8,7 +8,6 @@ import { classifyClientIncident } from "./system-incident-view";
 describe("Storefront Error Boundaries", () => {
   describe("StorefrontErrorPage", () => {
     it("omits sensitive error messages and stack traces while preserving server digest", () => {
-      // Invariant: INV-SF-ERR-1
       const leakedSecret = "postgresql://secret-db-host:5432/internal";
       const clientError = Object.assign(new Error(leakedSecret), {
         digest: "DIGEST-9981",
@@ -39,7 +38,6 @@ describe("Storefront Error Boundaries", () => {
 
   describe("renderMaintenanceRoute", () => {
     it("invokes notFound handler when maintenance mode is inactive and renders view when active", async () => {
-      // Invariant: INV-SF-ERR-4
       class NotFoundInterrupt extends Error {}
       let notFoundCalls = 0;
       let caught: unknown;

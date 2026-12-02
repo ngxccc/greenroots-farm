@@ -44,12 +44,6 @@ interface SubscriptionPayosPanelProps {
   readonly onSubscriptionUpdated: (nextSubscription: SubscriptionDto) => void;
 }
 
-/**
- * PayOS VietQR payment status panel for `/subscriptions/[id]` (`SF-04`).
- * Renders live 15-minute `reservationExpiresAt` countdown, 3-second visibility-aware
- * status polling until `ACTIVE` or `CANCELLED`, external PayOS checkout link,
- * auto-cancel on `?payment=cancelled`, manual cancel, and non-production mock bridge.
- */
 export function SubscriptionPayosPanel({
   subscription,
   initialPaymentQuery,

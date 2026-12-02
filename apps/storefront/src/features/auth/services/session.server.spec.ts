@@ -114,7 +114,6 @@ describe("Server Auth Session", () => {
 
   describe("runWithServerActionRefresh", () => {
     it("retries operation once with rotated token scoped to AsyncLocalStorage when initial call fails", async () => {
-      // Invariant: INV-SF-AUTH-4
       let attempts = 0;
       const appliedPairs: { accessToken: string; refreshToken: string }[] = [];
       let retryTokenInsideStore: string | undefined;
@@ -158,7 +157,6 @@ describe("Server Auth Session", () => {
     });
 
     it("clears cookies without retrying when refresh returns invalid", async () => {
-      // Invariant: INV-SF-AUTH-4
       let attempts = 0;
       let cleared = false;
 
@@ -209,7 +207,6 @@ describe("Server Auth Session", () => {
     });
 
     it("forwards Server Action client headers into refreshSingleFlight on 401 retry", async () => {
-      // Invariant: INV-SF-AUTH-10
       let capturedHeaders: Record<string, string> | undefined;
       let attempts = 0;
 
@@ -251,7 +248,6 @@ describe("Server Auth Session", () => {
 
   describe("resolveAccountProfileSession", () => {
     it("returns degraded immediately when proxy marks auth header degraded", async () => {
-      // Invariant: INV-SF-PROFILE-1
       let fetchCalled = false;
       const resolution = await resolveAccountProfileSession({
         isDegraded: () => Promise.resolve(true),
@@ -267,7 +263,6 @@ describe("Server Auth Session", () => {
     });
 
     it("returns unauthenticated when token is absent or profile fetch fails authentication", async () => {
-      // Invariant: INV-SF-PROFILE-1
       const missingToken = await resolveAccountProfileSession({
         isDegraded: () => Promise.resolve(false),
         readToken: () => Promise.resolve(undefined),
@@ -287,7 +282,6 @@ describe("Server Auth Session", () => {
     });
 
     it("returns degraded when upstream profile endpoint hits server or network failure", async () => {
-      // Invariant: INV-SF-PROFILE-1
       const upstreamError = await resolveAccountProfileSession({
         isDegraded: () => Promise.resolve(false),
         readToken: () => Promise.resolve("valid-jwt"),
@@ -308,7 +302,6 @@ describe("Server Auth Session", () => {
     });
 
     it("returns authenticated profile when token resolves live user data", async () => {
-      // Invariant: INV-SF-PROFILE-1
       const resolution = await resolveAccountProfileSession({
         isDegraded: () => Promise.resolve(false),
         readToken: () => Promise.resolve("valid-jwt"),
@@ -352,7 +345,6 @@ describe("Server Auth Session", () => {
   });
 
   describe("resolveAccountAddressesSession", () => {
-    // Invariant: INV-SF-ADDR-4
     it("separates proxy degraded and upstream errors from terminal unauthorized redirects", async () => {
       const degradedByHeader = await resolveAccountAddressesSession({
         isDegraded: () => Promise.resolve(true),
@@ -451,7 +443,6 @@ describe("Server Auth Session", () => {
 
   describe("resolveAccountProfileWithSessions", () => {
     it("returns degraded immediately when proxy marks auth header degraded", async () => {
-      // Invariant: INV-SF-PROFILE-1
       let called = false;
       const resolution = await resolveAccountProfileWithSessions({
         isDegraded: () => Promise.resolve(true),
@@ -471,7 +462,6 @@ describe("Server Auth Session", () => {
     });
 
     it("returns unauthenticated when token is absent, role is non-customer, or either endpoint fails authentication", async () => {
-      // Invariant: INV-SF-PROFILE-1
       const missingToken = await resolveAccountProfileWithSessions({
         isDegraded: () => Promise.resolve(false),
         readToken: () => Promise.resolve(undefined),

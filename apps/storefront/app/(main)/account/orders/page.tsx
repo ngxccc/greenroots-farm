@@ -53,9 +53,6 @@ async function AccountOrdersGate({ searchParams }: AccountOrdersPageProps) {
   );
 }
 
-/**
- * Authenticated customer paginated order history route (`/account/orders`).
- */
 export default function AccountOrdersPage({
   searchParams,
 }: AccountOrdersPageProps) {

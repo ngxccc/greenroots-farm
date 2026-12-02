@@ -17,9 +17,6 @@ interface RegisterPageProps {
   readonly searchParams: Promise<AuthSearchParams>;
 }
 
-/**
- * Customer registration route rendering inside the `(auth)` split-panel shell.
- */
 export default function RegisterPage({ searchParams }: RegisterPageProps) {
   return (
     <Suspense fallback={<AuthFormSkeleton />}>

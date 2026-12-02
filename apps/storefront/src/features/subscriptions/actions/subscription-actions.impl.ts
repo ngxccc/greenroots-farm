@@ -25,42 +25,24 @@ import {
 
 const SUBSCRIPTIONS_INSTANCE = "/subscriptions";
 
-/**
- * Failure payload returned by Storefront subscription Server Actions.
- */
 export interface SubscriptionActionFailure extends BffActionFailure {
   readonly sessionInvalidated: boolean;
 }
 
-/**
- * Discriminated result returned by `createSubscriptionCheckoutAction`.
- */
 export type CreateSubscriptionCheckoutActionResult =
   | { readonly ok: true; readonly subscription: SubscriptionDto }
   | SubscriptionActionFailure;
 
-/**
- * Discriminated result returned by `getSubscriptionAction` and `cancelSubscriptionAction`.
- */
 export type GetSubscriptionActionResult =
   | { readonly ok: true; readonly subscription: SubscriptionDto }
   | SubscriptionActionFailure;
 
-/**
- * Discriminated result returned by `cancelSubscriptionAction`.
- */
 export type CancelSubscriptionActionResult = GetSubscriptionActionResult;
 
-/**
- * Discriminated result returned by `confirmMockSubscriptionPayosAction`.
- */
 export type ConfirmMockSubscriptionPayosActionResult =
   | { readonly ok: true; readonly received: boolean }
   | SubscriptionActionFailure;
 
-/**
- * Optional dependency overrides for isolated unit testing of subscription Server Actions.
- */
 export interface SubscriptionActionDeps {
   readonly postSubscriptionCheckout?: (
     idempotencyKey: string,
@@ -184,14 +166,6 @@ async function runProtectedSubscriptionCall<TValue, TSuccess extends object>(
   }
 }
 
-/**
- * Executes `POST /api/v1/subscriptions` with required UUID `Idempotency-Key`
- * header and single-flight token refresh (`ADR-0036`).
- *
- * @param input Checkout payload including `idempotencyKey`, `planId`, optional `addressId`, and `deliveryDay`.
- * @param deps Optional injectable adapters for unit testing.
- * @returns Created `SubscriptionDto` or classified RFC 9457 failure.
- */
 export async function executeCreateSubscriptionCheckoutAction(
   input: CreateSubscriptionCheckoutInput,
   deps?: SubscriptionActionDeps,
@@ -229,14 +203,6 @@ export async function executeCreateSubscriptionCheckoutAction(
   );
 }
 
-/**
- * Fetches the latest customer subscription snapshot via `GET /api/v1/subscriptions/{id}`
- * with automatic single-flight token refresh (`ADR-0036`).
- *
- * @param subscriptionId UUIDv7 subscription identifier.
- * @param deps Optional injectable adapters for unit testing.
- * @returns Current `SubscriptionDto` or classified RFC 9457 failure.
- */
 export async function executeGetSubscriptionAction(
   subscriptionId: string,
   deps?: SubscriptionActionDeps,
@@ -268,14 +234,6 @@ export async function executeGetSubscriptionAction(
   );
 }
 
-/**
- * Cancels a `pending_payment` subscription via `POST /api/v1/subscriptions/{id}/cancel`
- * with automatic single-flight token refresh (`ADR-0036`).
- *
- * @param subscriptionId UUIDv7 subscription identifier.
- * @param deps Optional injectable adapters for unit testing.
- * @returns Updated cancelled `SubscriptionDto` or classified RFC 9457 failure.
- */
 export async function executeCancelSubscriptionAction(
   subscriptionId: string,
   deps?: SubscriptionActionDeps,
@@ -306,15 +264,6 @@ export async function executeCancelSubscriptionAction(
   );
 }
 
-/**
- * Non-production BFF bridge that simulates a PayOS settlement webhook against
- * `POST /api/v1/payments/payos/webhook` when `MockPaymentDriver` is active.
- * Fails closed (`403 FORBIDDEN`) in `NODE_ENV === "production"`.
- *
- * @param input Subscription ID, mock `paymentUrl`, integer VND amount, and subscription code.
- * @param deps Optional injectable adapters for unit testing.
- * @returns Webhook acknowledgement or classified failure.
- */
 export async function executeConfirmMockSubscriptionPayosAction(
   input: MockConfirmSubscriptionPayosInput,
   deps?: SubscriptionActionDeps,

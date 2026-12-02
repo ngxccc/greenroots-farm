@@ -5,9 +5,6 @@ import type {
   SubscriptionPlansResult,
 } from "@/types/subscription.types";
 
-/**
- * Injectable fetcher boundary for `fetchLiveSubscriptionPlans` unit testing.
- */
 export interface SubscriptionPlansDeps {
   readonly fetchPlans: () => Promise<{
     readonly data?: {
@@ -23,13 +20,6 @@ const defaultSubscriptionPlansDeps: SubscriptionPlansDeps = {
   fetchPlans: () => api.GET("/api/v1/subscription-plans"),
 };
 
-/**
- * Maps an API `SubscriptionPlanDto` to a `StorefrontSubscriptionPlan` without
- * fabricating unbacked discount percentages or retail savings.
- *
- * @param dto Public subscription plan returned by `GET /api/v1/subscription-plans`.
- * @returns Storefront subscription plan projection with integer per-delivery unit price.
- */
 export function mapSubscriptionPlanDtoToStorefront(
   dto: SubscriptionPlanDto,
 ): StorefrontSubscriptionPlan {
@@ -52,13 +42,6 @@ export function mapSubscriptionPlanDtoToStorefront(
   };
 }
 
-/**
- * Fetches active subscription plans from `GET /api/v1/subscription-plans` and
- * degrades gracefully when the API is unavailable.
- *
- * @param deps Optional injectable API fetcher for deterministic unit tests.
- * @returns Active mapped plans and API reachability flag.
- */
 export async function fetchLiveSubscriptionPlans(
   deps: SubscriptionPlansDeps = defaultSubscriptionPlansDeps,
 ): Promise<SubscriptionPlansResult> {

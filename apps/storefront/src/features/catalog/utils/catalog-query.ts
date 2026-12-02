@@ -2,16 +2,12 @@ import type { components } from "@/types/api-schema";
 
 type CategoryDto = components["schemas"]["CategoryDto"];
 
-/** Fixed page size for SF-02 (divisible by 2 mobile, 3 tablet, and 4 desktop columns). */
 export const CATALOG_PAGE_LIMIT = 12;
 
-/** Maximum length accepted for the `q` search query parameter. */
 export const CATALOG_MAX_SEARCH_LENGTH = 100;
 
-/** Strict lowercase kebab-case slug pattern matching `ADR-0025`. */
 const CATALOG_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Supported sort options on SF-02 aligned with `PRODUCT_SORT_OPTIONS`. */
 export const CATALOG_SORT_OPTIONS = [
   "createdAt:desc",
   "price:asc",
@@ -21,7 +17,6 @@ export const CATALOG_SORT_OPTIONS = [
 
 export type CatalogSortOption = (typeof CATALOG_SORT_OPTIONS)[number];
 
-/** Human-readable Vietnamese labels for each whitelisted sort option. */
 export const CATALOG_SORT_LABELS: Record<CatalogSortOption, string> = {
   "createdAt:desc": "Mới nhất",
   "price:asc": "Giá: Thấp đến cao",
@@ -29,7 +24,6 @@ export const CATALOG_SORT_LABELS: Record<CatalogSortOption, string> = {
   "name:asc": "Tên: A–Z",
 };
 
-/** Supported price range presets on SF-02. */
 export const CATALOG_PRICE_PRESETS = [
   "all",
   "under-25",
@@ -39,7 +33,6 @@ export const CATALOG_PRICE_PRESETS = [
 
 export type CatalogPricePreset = (typeof CATALOG_PRICE_PRESETS)[number];
 
-/** Vietnamese labels for price range presets. */
 export const CATALOG_PRICE_PRESET_LABELS: Record<CatalogPricePreset, string> = {
   all: "Tất cả mức giá",
   "under-25": "Dưới 25.000₫",
@@ -47,7 +40,6 @@ export const CATALOG_PRICE_PRESET_LABELS: Record<CatalogPricePreset, string> = {
   "over-40": "Trên 40.000₫",
 };
 
-/** Validated and sanitized SF-02 catalog filter state derived from URL `searchParams`. */
 export interface CatalogFilterState {
   readonly q?: string;
   readonly category?: string;
@@ -58,13 +50,11 @@ export interface CatalogFilterState {
   readonly page: number;
 }
 
-/** Raw Next.js `searchParams` input shape. */
 export type RawCatalogSearchParams = Record<
   string,
   string | string[] | undefined
 >;
 
-/** Query parameters forwarded to `GET /api/v1/products`. */
 export interface CatalogApiQuery {
   readonly q?: string;
   readonly categorySlug?: string;
@@ -77,7 +67,6 @@ export interface CatalogApiQuery {
   readonly sort: CatalogSortOption;
 }
 
-/** Two-level active category node for the SF-02 filter sidebar. */
 export interface CatalogCategoryNode {
   readonly id: string;
   readonly name: string;
@@ -103,13 +92,6 @@ function isCatalogPricePreset(value: string): value is CatalogPricePreset {
   return (CATALOG_PRICE_PRESETS as readonly string[]).includes(value);
 }
 
-/**
- * Parses and sanitizes untrusted URL `searchParams` into a closed `CatalogFilterState`
- * so invalid slugs, negative pages, or unknown sort keys never reach `.strict()` API DTOs.
- *
- * @param rawParams Raw `searchParams` record from Next.js App Router.
- * @returns Sanitized `CatalogFilterState` with safe defaults.
- */
 export function parseCatalogSearchParams(
   rawParams: RawCatalogSearchParams = {},
 ): CatalogFilterState {
@@ -154,13 +136,6 @@ export function parseCatalogSearchParams(
   };
 }
 
-/**
- * Maps a sanitized `CatalogFilterState` to `GET /api/v1/products` query parameters.
- * Never emits `categoryId` alongside `categorySlug` (`ADR-0025`).
- *
- * @param filters Sanitized catalog filter state.
- * @returns Strictly typed API query parameters.
- */
 export function buildCatalogApiQuery(
   filters: CatalogFilterState,
 ): CatalogApiQuery {
@@ -189,14 +164,6 @@ export function buildCatalogApiQuery(
   };
 }
 
-/**
- * Serializes a `/products` href from the current filter state and optional overrides.
- * Resets `page` to `1` (omitted from URL) whenever any non-page filter changes.
- *
- * @param current Current sanitized filter state.
- * @param overrides Partial filter or page updates to apply.
- * @returns Normalized `/products` URL path with query string when non-default.
- */
 export function buildCatalogHref(
   current: CatalogFilterState,
   overrides: Partial<CatalogFilterState> = {},
@@ -229,13 +196,6 @@ export function buildCatalogHref(
   return qs ? `/products?${qs}` : "/products";
 }
 
-/**
- * Groups flat active categories from `GET /api/v1/categories` into a two-level
- * hierarchy (`parentId === null` roots and direct active children) ordered by `sortOrder:asc`.
- *
- * @param categories Flat category list from the API.
- * @returns Ordered two-level category tree.
- */
 export function buildCategoryTree(
   categories: readonly CategoryDto[],
 ): readonly CatalogCategoryNode[] {

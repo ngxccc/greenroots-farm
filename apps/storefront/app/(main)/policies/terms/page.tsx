@@ -8,9 +8,6 @@ export const metadata: Metadata = {
     "Điều khoản sử dụng dịch vụ đặt hàng nông sản hữu cơ, chương trình Deal tươi, gói rau định kỳ và giải quyết khiếu nại tại GreenRoots Farm.",
 };
 
-/**
- * Terms of service page outlining account, pricing, subscriptions, and complaint rules.
- */
 export default function TermsOfServicePage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-4 sm:py-6 lg:px-6 lg:py-8">

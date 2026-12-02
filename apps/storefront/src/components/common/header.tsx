@@ -38,12 +38,6 @@ interface StorefrontHeaderSearchFormProps {
   readonly onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
 }
 
-/**
- * Pure presentational header product search form decoupled from Next.js router hooks.
- *
- * @param props Controlled search query and form interaction handlers.
- * @returns Controlled product search form wired to the supplied handlers.
- */
 export function StorefrontHeaderSearchForm({
   query,
   onQueryChange,
@@ -88,14 +82,6 @@ export function StorefrontHeaderSearchForm({
   );
 }
 
-/**
- * Determines whether the sticky delivery location sub-bar renders below `StorefrontHeader`.
- * Hidden on `/account/*`, `/about`, `/policies/*`, and `/checkout` (where `CheckoutView`
- * renders the full recipient address selector directly).
- *
- * @param pathname Current client route pathname.
- * @returns `true` for storefront shopping and cart routes, `false` inside `/account/*`, `/about/*`, `/policies/*`, or `/checkout*`.
- */
 export function shouldShowDeliverySubBar(pathname: string): boolean {
   if (pathname === "/account" || pathname.startsWith("/account/")) {
     return false;

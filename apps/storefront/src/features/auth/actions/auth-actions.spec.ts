@@ -32,7 +32,6 @@ const sampleProfile: StorefrontSessionUser = {
 describe("Storefront Auth Actions", () => {
   describe("executeLoginAction", () => {
     it("persists session cookies and hydrates customer profile using explicit bearer token", async () => {
-      // Invariant: INV-SF-AUTH-UI-4
       const persistedTokens: SessionTokenPair[] = [];
       let receivedAuthHeader: string | undefined;
 
@@ -79,7 +78,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("retains persisted cookies and returns null user when profile hydration fails transiently", async () => {
-      // Invariant: INV-SF-AUTH-UI-4
       const persistedTokens: SessionTokenPair[] = [];
 
       const result = await executeLoginAction(
@@ -117,7 +115,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("rejects invalid login payloads before invoking backend endpoint", async () => {
-      // Invariant: INV-SF-AUTH-UI-1
       let called = false;
       const result = await executeLoginAction(
         { email: "0908412679", password: "GreenRoots@1" },
@@ -137,7 +134,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("maps unverified email response with normalized address for inline resend recovery", async () => {
-      // Invariant: INV-SF-AUTH-UI-6
       let savedCookies = false;
 
       const result = await executeLoginAction(
@@ -284,7 +280,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("aligns fallback error code and localized message when error lacks structured fields", async () => {
-      // Invariant: INV-SF-AUTH-UI-4
       const opaqueError = await executeLoginAction(
         {
           email: "minhanh@email.com",
@@ -342,7 +337,6 @@ describe("Storefront Auth Actions", () => {
 
   describe("executeRegisterAction", () => {
     it("omits blank phone from payload and returns normalized email on success", async () => {
-      // Invariant: INV-SF-AUTH-UI-2
       const capturedBodies: Record<string, unknown>[] = [];
 
       const result = await executeRegisterAction(
@@ -375,7 +369,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("rejects extra fields or weak passwords before invoking registration endpoint", async () => {
-      // Invariant: INV-SF-AUTH-UI-2
       let called = false;
       const deps: RegisterActionDeps = {
         postRegister: () => {
@@ -403,7 +396,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("includes normalized 10-digit phone when provided and surfaces conflict errors", async () => {
-      // Invariant: INV-SF-AUTH-UI-2
       const capturedBodies: Record<string, unknown>[] = [];
 
       const result = await executeRegisterAction(
@@ -441,7 +433,6 @@ describe("Storefront Auth Actions", () => {
 
   describe("executeResendVerificationAction", () => {
     it("rejects malformed emails before calling backend and maps rate-limit errors cleanly", async () => {
-      // Invariant: INV-SF-AUTH-UI-6
       const sentEmails: string[] = [];
 
       const badEmail = await executeResendVerificationAction(
@@ -497,7 +488,6 @@ describe("Storefront Auth Actions", () => {
 
   describe("executeVerifyEmailAction", () => {
     it("verifies valid tokens and maps invalid-token problems cleanly", async () => {
-      // Invariant: INV-SF-REC-UI-1
       const sentTokens: string[] = [];
 
       const blankResult = await executeVerifyEmailAction(
@@ -546,7 +536,6 @@ describe("Storefront Auth Actions", () => {
 
   describe("executeForgotPasswordAction", () => {
     it("rejects phone numbers and surfaces fixed anti-enumeration feedback on success", async () => {
-      // Invariant: INV-SF-REC-UI-2
       const submittedEmails: string[] = [];
 
       const phoneBlocked = await executeForgotPasswordAction(
@@ -608,7 +597,6 @@ describe("Storefront Auth Actions", () => {
 
   describe("executeResetPasswordAction", () => {
     it("clears Storefront session cookies on reset success and preserves cookies on error", async () => {
-      // Invariant: INV-SF-REC-UI-4
       let cookieClears = 0;
 
       const failedReset = await executeResetPasswordAction(
@@ -660,7 +648,6 @@ describe("Storefront Auth Actions", () => {
 
   describe("executeUpdateProfileAction", () => {
     it("retries expired access tokens via refresh wrapper and returns updated profile", async () => {
-      // Invariant: INV-SF-PROFILE-5
       let patchAttempts = 0;
       const appliedTokens: SessionTokenPair[] = [];
       const updatedUser: StorefrontSessionUser = {
@@ -715,7 +702,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("surfaces unavailable error and preserves cookies when refresh fails transiently on update", async () => {
-      // Invariant: INV-SF-PROFILE-5
       let cookieClears = 0;
 
       const transientResult = await executeUpdateProfileAction(
@@ -772,7 +758,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("maps opaque server errors on profile update to internal error fallback", async () => {
-      // Invariant: INV-SF-PROFILE-2
       const result = await executeUpdateProfileAction(
         { fullName: "Nguyễn Minh Tuấn" },
         {
@@ -793,7 +778,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("rejects empty patch payloads without calling backend profile endpoint", async () => {
-      // Invariant: INV-SF-PROFILE-2
       let patchCalled = false;
       const result = await executeUpdateProfileAction(
         {},
@@ -815,7 +799,6 @@ describe("Storefront Auth Actions", () => {
 
   describe("executeLogoutAllAction", () => {
     it("rotates expired access tokens via refresh wrapper before executing global logout", async () => {
-      // Invariant: INV-SF-PROFILE-5
       let calls = 0;
       let cookieClears = 0;
 
@@ -857,7 +840,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("clears local cookies when global revocation succeeds or token is already rejected", async () => {
-      // Invariant: INV-SF-PROFILE-6
       let cookieClears = 0;
 
       const okResult = await executeLogoutAllAction({
@@ -901,7 +883,6 @@ describe("Storefront Auth Actions", () => {
     });
 
     it("preserves local cookies when global revocation is rate-limited, transiently degraded, or unreachable", async () => {
-      // Invariant: INV-SF-PROFILE-6
       let cookieClears = 0;
 
       const rateLimited = await executeLogoutAllAction({
@@ -970,7 +951,6 @@ describe("Storefront Auth Actions", () => {
 
   describe("client metadata forwarding", () => {
     it("forwards sanitized client headers across login, profile hydration, and auth actions", async () => {
-      // Invariant: INV-SF-AUTH-10
       const forwardedHeaders = {
         "User-Agent": "Mozilla/5.0 Chrome/130.0",
         "X-BFF-Client-IP": "198.51.100.25",

@@ -8,9 +8,6 @@ const GRACE_WINDOW_MS = 5_000;
 const MAX_GRACE_ENTRIES = 1_000;
 const REFRESH_FETCH_TIMEOUT_MS = 8_000;
 
-/**
- * Outcome returned by `refreshSingleFlight()` guiding proxy and Server Action cookie handling.
- */
 export type SingleFlightRefreshResult =
   | {
       readonly status: "rotated";
@@ -21,17 +18,11 @@ export type SingleFlightRefreshResult =
   | { readonly status: "invalid" }
   | { readonly status: "transient_error" };
 
-/**
- * Injectable transport function calling `POST /api/v1/auth/customer/refresh`.
- */
 export type RefreshFetcher = (
   refreshToken: string,
   clientHeaders?: Record<string, string>,
 ) => Promise<Response>;
 
-/**
- * Optional clock, transport, and forwarded client header overrides.
- */
 export interface RefreshSingleFlightOptions {
   readonly fetcher?: RefreshFetcher;
   readonly now?: () => number;
@@ -135,14 +126,6 @@ async function executeRefresh(
   }
 }
 
-/**
- * Coalesces concurrent `POST /api/v1/auth/customer/refresh` requests keyed by `sha256(refreshToken)`
- * so single-use refresh tokens (`ADR-0015`) are never self-invalidated by parallel SSR/action calls.
- *
- * @param refreshToken Raw opaque refresh token from `httpOnly` cookie.
- * @param options Optional injectable `fetcher`, `now` clock, and forwarded `clientHeaders`.
- * @returns Rotation outcome indicating whether cookies should be updated, preserved, or cleared.
- */
 export async function refreshSingleFlight(
   refreshToken: string,
   options?: RefreshSingleFlightOptions,
@@ -179,9 +162,6 @@ export async function refreshSingleFlight(
   return refreshPromise;
 }
 
-/**
- * Clears in-memory coalescing maps between isolated unit test cases.
- */
 export function resetSingleFlightStateForTests(): void {
   inflightRefreshes.clear();
   recentlyRotated.clear();

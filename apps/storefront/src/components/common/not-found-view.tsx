@@ -9,9 +9,6 @@ interface NotFoundViewProps {
   readonly searchSlot?: ReactNode;
 }
 
-/**
- * Pure presentational 404 recovery view shared by `app/not-found.tsx` and render tests.
- */
 export function NotFoundView({ searchSlot }: NotFoundViewProps) {
   return (
     <section

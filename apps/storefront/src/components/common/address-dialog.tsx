@@ -541,10 +541,6 @@ function AddressDialogAuthenticatedContent({
   );
 }
 
-/**
- * Router-free presentation and BFF action coordinator for `AddressDialog`.
- * Exported directly for isolated unit/DOM verification without mocking `next/navigation`.
- */
 export function AddressDialogPanel({
   open,
   onOpenChange,
@@ -622,11 +618,6 @@ export function AddressDialogPanel({
   );
 }
 
-/**
- * Interactive header/storefront delivery location dialog supporting both:
- * - Authenticated customers picking from or quick-adding to their saved HCMC address book (BFF-backed).
- * - Guest visitors viewing static delivery radius and base fee policy (`INV-SF-ADDR-1` zero PII in `localStorage`).
- */
 export function AddressDialog(props: AddressDialogProps) {
   const router = useRouter();
 

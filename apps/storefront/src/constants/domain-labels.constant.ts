@@ -10,10 +10,6 @@ import { FARM_METADATA } from "./farm-metadata.constant";
 
 export { DELIVERY_DAY_LABELS, ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS };
 
-/**
- * Customer-facing Vietnamese labels for Storefront surfaces (Q25 / Q2-B).
- * Operational Backoffice surfaces define their own staff-facing batch labels.
- */
 export const BATCH_STATUS_LABELS: Record<BatchStatus, string> = {
   [BatchStatus.IN_STOCK]: "Tươi mới - Đang bán",
   [BatchStatus.NEAR_EXPIRY]: `Cận hạn - Giải cứu ${FARM_METADATA.flashSaleDiscountPercent}%`,

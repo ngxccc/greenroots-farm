@@ -1,22 +1,11 @@
 import { OrderStatus, PaymentMethod, PaymentStatus } from "@greenroots/shared";
 import type { OrderDto } from "../schemas/order.schema";
 
-/**
- * UI phase for an order's PayOS VietQR payment panel on `/orders/[id]`.
- */
 export type PayosPanelPhase = "pending" | "success" | "expired" | "none";
 
 const MOCK_PAYOS_HOST = "mock.payos.local";
 const MOCK_PAYOS_PATH_REGEX = /^\/checkout\/(\d+)$/;
 
-/**
- * Extracts the numeric PayOS `orderCode` from a `MockPaymentDriver` checkout URL
- * (`https://mock.payos.local/checkout/<orderCode>`). Returns `null` for real PayOS
- * URLs, missing URLs, or malformed values.
- *
- * @param paymentUrl Nullable `OrderDto.paymentUrl` returned by the API.
- * @returns Positive safe integer `orderCode` when URL is a valid mock PayOS link, else `null`.
- */
 export function parseMockPayosOrderCode(
   paymentUrl: string | null | undefined,
 ): number | null {
@@ -43,13 +32,6 @@ export function parseMockPayosOrderCode(
   }
 }
 
-/**
- * Computes remaining seconds until `reservationExpiresAt`, clamped to zero.
- *
- * @param reservationExpiresAt ISO-8601 expiry timestamp from `OrderDto`.
- * @param nowMs Current epoch milliseconds (defaults to `Date.now()`).
- * @returns Non-negative integer seconds remaining.
- */
 export function computeRemainingSeconds(
   reservationExpiresAt: string | null | undefined,
   nowMs: number = Date.now(),
@@ -66,12 +48,6 @@ export function computeRemainingSeconds(
   return Math.max(0, Math.floor((expiresMs - nowMs) / 1000));
 }
 
-/**
- * Formats non-negative seconds as `MM:SS` with zero padding (e.g., `14:59`, `00:00`).
- *
- * @param remainingSeconds Non-negative integer seconds.
- * @returns Formatted `MM:SS` countdown string.
- */
 export function formatCountdownMmSs(remainingSeconds: number): string {
   const safeSeconds = Number.isFinite(remainingSeconds)
     ? Math.max(0, Math.floor(remainingSeconds))
@@ -81,12 +57,6 @@ export function formatCountdownMmSs(remainingSeconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-/**
- * Maps an `OrderDto` status snapshot to the PayOS payment panel phase.
- *
- * @param order Order status projection fields.
- * @returns `"pending"`, `"success"`, `"expired"`, or `"none"` for non-PayOS orders.
- */
 export function resolvePayosPanelPhase(
   order: Pick<OrderDto, "orderStatus" | "paymentMethod" | "paymentStatus">,
 ): PayosPanelPhase {

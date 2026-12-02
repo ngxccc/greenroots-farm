@@ -28,10 +28,6 @@ function getServerCartHydrated(): boolean {
   return false;
 }
 
-/**
- * Returns `true` once `useCartStore` has rehydrated from `localStorage`,
- * preventing SSR/client hydration mismatches (`UI-3`).
- */
 export function useCartHydrated(): boolean {
   return useSyncExternalStore(
     subscribeCartHydration,
@@ -59,11 +55,6 @@ interface UseValidatedCartResult {
   readonly retry: () => void;
 }
 
-/**
- * Shared debounced `validateCartAction` hook for `CartPageView` and `CheckoutView`.
- * Tracks request signature freshness so callers never treat stale quotes as valid
- * during the debounce window, and clears stale validation on error.
- */
 export function useValidatedCart({
   enabled,
   items,

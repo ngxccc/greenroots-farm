@@ -30,13 +30,6 @@ interface TraceViewProps {
   readonly errorMessage?: string;
 }
 
-/**
- * Renders the flat, divider-driven public QR batch traceability dossier (`/trace/[batchCode]`)
- * backed by real `TraceRecordDto` data without exposing internal staff identities.
- *
- * @param props Traceability record, requested batch code, and optional transient error message.
- * @returns Public batch traceability dossier or error fallback alert.
- */
 export function TraceView({ record, batchCode, errorMessage }: TraceViewProps) {
   if (!record) {
     return (

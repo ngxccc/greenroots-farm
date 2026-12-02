@@ -25,13 +25,6 @@ interface CatalogFilterSidebarProps {
   readonly showHeading?: boolean;
 }
 
-/**
- * Two-level category, certification (VietGAP / USDA), and price-range filter panel
- * shared between the desktop catalog sidebar and the mobile filter `Sheet` drawer.
- *
- * @param props Active category tree, current URL filter state, and navigation callbacks.
- * @returns Filter controls panel.
- */
 export function CatalogFilterSidebar({
   categories,
   filters,

@@ -12,9 +12,6 @@ export const metadata: Metadata = {
     "Chính sách chuỗi lạnh 4°C từ nông trại Đà Lạt về Urban Hub Bình Thạnh, TP.HCM với cước phí Haversine minh bạch và khung giờ cố định.",
 };
 
-/**
- * Shipping policy page explaining cold-chain logistics, delivery fee rules, and dispatch slots.
- */
 export default function ShippingPolicyPage() {
   const minOrderValueFormatted = formatVnd(BUSINESS_RULES.MIN_ORDER_VALUE_VND);
   const baseFeeFormatted = formatVnd(BUSINESS_RULES.SHIPPING.BASE_FEE_VND);

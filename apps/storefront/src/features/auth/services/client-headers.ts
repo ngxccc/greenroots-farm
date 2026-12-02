@@ -2,10 +2,6 @@ import { isIP } from "node:net";
 import { headers } from "next/headers";
 import { env } from "@/env";
 
-/**
- * Header container accepted by client-metadata extraction helpers
- * (supports Web `Headers`, `NextRequest.headers`, `next/headers`, and plain test records).
- */
 export type HeaderSource =
   | { get(name: string): string | null }
   | Record<string, string | string[] | undefined>;
@@ -61,13 +57,6 @@ function parseValidIp(candidate: string | undefined): string | undefined {
   return trimmed.length > 0 && isIP(trimmed) !== 0 ? trimmed : undefined;
 }
 
-/**
- * Extracts the canonical client IP from edge-proxy headers in strict precedence:
- * `cf-connecting-ip` -> `x-real-ip` -> rightmost valid IP in `x-forwarded-for`.
- *
- * @param source Incoming request headers.
- * @returns Validated IPv4/IPv6 string, or `undefined` when absent/invalid.
- */
 export function extractSanitizedClientIp(
   source?: HeaderSource,
 ): string | undefined {
@@ -98,14 +87,6 @@ export function extractSanitizedClientIp(
   return undefined;
 }
 
-/**
- * Sanitizes a caller `User-Agent` header by stripping control characters, trimming,
- * and clamping to 255 characters. Returns `""` when missing or empty so Bun/Node
- * `fetch()` does not inject a default runtime `User-Agent`.
- *
- * @param rawUserAgent Raw `User-Agent` header value.
- * @returns Sanitized `User-Agent` string or `""`.
- */
 export function sanitizeUserAgent(rawUserAgent?: string | null): string {
   if (typeof rawUserAgent !== "string") {
     return "";
@@ -116,14 +97,6 @@ export function sanitizeUserAgent(rawUserAgent?: string | null): string {
     .substring(0, MAX_USER_AGENT_LENGTH);
 }
 
-/**
- * Builds sanitized downstream headers for NestJS auth calls without forwarding
- * untrusted client proxy headers (`x-forwarded-for`, `x-real-ip`, `x-bff-*`).
- *
- * @param source Incoming request headers from `NextRequest` or `next/headers`.
- * @param options Optional `proxySecret` override for isolated unit tests.
- * @returns Sanitized headers ready for `fetch()` or `openapi-fetch`.
- */
 export function buildForwardedClientHeaders(
   source?: HeaderSource,
   options?: { readonly proxySecret?: string },
@@ -145,12 +118,6 @@ export function buildForwardedClientHeaders(
   return result;
 }
 
-/**
- * Reads and sanitizes caller `User-Agent` and client IP headers inside a Next.js
- * Server Action scope, falling back safely when invoked outside an HTTP request.
- *
- * @returns Sanitized downstream client headers.
- */
 export async function readServerActionClientHeaders(): Promise<
   Record<string, string>
 > {

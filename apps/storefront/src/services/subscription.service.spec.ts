@@ -30,7 +30,6 @@ const INACTIVE_PLAN_DTO: SubscriptionPlanDto = {
 
 describe("SubscriptionService", () => {
   describe("mapSubscriptionPlanDtoToStorefront", () => {
-    // Invariant: INV-SF04-2
     it("maps real SubscriptionPlanDto fields and computes per-delivery unit price without fabricated discounts", () => {
       const mapped = mapSubscriptionPlanDtoToStorefront(ACTIVE_FAMILY_PLAN_DTO);
 
@@ -60,7 +59,6 @@ describe("SubscriptionService", () => {
   });
 
   describe("fetchLiveSubscriptionPlans", () => {
-    // Invariant: INV-SF04-2
     it("returns active mapped plans when GET /api/v1/subscription-plans succeeds", async () => {
       const deps: SubscriptionPlansDeps = {
         fetchPlans: () =>

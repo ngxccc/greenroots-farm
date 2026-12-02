@@ -7,9 +7,6 @@ export interface StorefrontShelfNavItem {
   readonly iconName: "flame" | "leaf" | "package" | "sprout" | "calendar";
 }
 
-/**
- * Primary home shelves matching the SF-01 Grocery-First layout.
- */
 export const HOME_SHELF_NAV: readonly StorefrontShelfNavItem[] = [
   { key: "rescue", label: "Deal tươi", targetId: "rescue", iconName: "flame" },
   {

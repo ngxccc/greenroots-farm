@@ -3,9 +3,6 @@ export interface PolicyNavItem {
   readonly href: string;
 }
 
-/**
- * Navigation items for informational and policy pages.
- */
 export const POLICY_NAV_ITEMS: readonly PolicyNavItem[] = [
   {
     label: "Giới thiệu nông trại",

@@ -53,30 +53,17 @@ import {
 } from "@/stores/delivery-address.store";
 import type { StorefrontSubscriptionPlan } from "@/types/subscription.types";
 
-/**
- * Props for `SubscriptionCatalogView`.
- */
 export interface SubscriptionCatalogViewProps {
   readonly plans: readonly StorefrontSubscriptionPlan[];
   readonly apiReachable: boolean;
 }
 
-/**
- * Extended props for `SubscriptionCheckoutView`, allowing injectable adapters in unit tests.
- */
 export interface SubscriptionCheckoutViewProps extends SubscriptionCatalogViewProps {
   readonly onNavigate?: (href: string) => void;
   readonly createCheckoutFn?: typeof createSubscriptionCheckoutAction;
   readonly listAddressesFn?: typeof listAddressesAction;
 }
 
-/**
- * Testable SF-04 subscription plan catalog, delivery schedule selector,
- * active-address shipping quote (`isSubscription: true`), and inline PayOS checkout.
- *
- * @param props Active plans, API reachability, and optional navigation/action adapters.
- * @returns Flat, divider-driven subscription selection and checkout layout.
- */
 export function SubscriptionCheckoutView({
   plans,
   apiReachable,
@@ -652,12 +639,6 @@ export function SubscriptionCheckoutView({
   );
 }
 
-/**
- * Interactive SF-04 subscription plan catalog and inline PayOS checkout route view.
- *
- * @param props Active plans from `GET /api/v1/subscription-plans` and API reachability status.
- * @returns Subscription catalog & checkout view wired to Next.js App Router navigation.
- */
 export function SubscriptionCatalogView(props: SubscriptionCatalogViewProps) {
   const router = useRouter();
   return (

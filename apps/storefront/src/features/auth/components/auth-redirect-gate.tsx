@@ -6,9 +6,6 @@ import { sanitizeRedirectPath } from "@/features/auth/services/cookies";
 import { getServerSession } from "@/features/auth/services/session.server";
 import type { StorefrontSessionUser } from "@/features/auth/types/auth.types";
 
-/**
- * Query parameters supported on Storefront authentication routes.
- */
 export interface AuthSearchParams {
   readonly redirect?: string | string[];
   readonly loggedOutAll?: string | string[];
@@ -23,20 +20,11 @@ interface AuthRedirectGateProps {
   readonly deps?: AuthRedirectGateDeps;
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `resolveAuthRedirectGate`.
- */
 export interface AuthRedirectGateDeps {
   readonly readSession?: () => Promise<StorefrontSessionUser | null>;
   readonly onRedirect?: (target: string) => never;
 }
 
-/**
- * Extracts a single candidate redirect value from Next.js `searchParams`.
- *
- * @param param Raw `redirect` query parameter value or array.
- * @returns First redirect candidate string, or `undefined` when absent.
- */
 export function resolveRedirectCandidate(
   param: string | string[] | undefined,
 ): string | undefined {
@@ -46,15 +34,6 @@ export function resolveRedirectCandidate(
   return param;
 }
 
-/**
- * Evaluates session state and sanitized redirect target for auth pages.
- * Exposed for unit testing; auth page components render `<AuthRedirectGate>` inside `<Suspense>`.
- *
- * @param searchParams Async Next.js `searchParams` promise from the page route.
- * @param renderForm Callback rendering the auth form with the sanitized redirect path.
- * @param deps Optional injectable session reader and redirect handler for tests.
- * @returns Rendered form node for guests or invokes `redirect` for authenticated sessions.
- */
 export async function resolveAuthRedirectGate(
   searchParams: Promise<AuthSearchParams>,
   renderForm: (
@@ -79,11 +58,6 @@ export async function resolveAuthRedirectGate(
   return renderForm(safeRedirect, resolvedParams);
 }
 
-/**
- * Async Server Component running inside `<Suspense>` (`cacheComponents: true`)
- * that redirects authenticated customers away from `/login`, `/register`, and
- * `/forgot-password` to the sanitized target path.
- */
 export async function AuthRedirectGate({
   searchParams,
   renderForm,
@@ -95,9 +69,6 @@ export async function AuthRedirectGate({
   return resolveAuthRedirectGate(searchParams, renderForm, deps);
 }
 
-/**
- * Lightweight skeleton displayed while `<AuthRedirectGate>` checks session state.
- */
 export function AuthFormSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-5">

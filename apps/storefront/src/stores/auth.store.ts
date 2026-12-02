@@ -6,9 +6,6 @@ import type { StorefrontSessionUser } from "@/features/auth/types/auth.types";
 export const AUTH_BROADCAST_CHANNEL = "greenroots-auth";
 export const AUTH_STORAGE_EVENT_KEY = "greenroots-auth-event";
 
-/**
- * Non-PII cross-tab session lifecycle event type emitted over `BroadcastChannel` or `storage`.
- */
 export type AuthSyncEventType = "LOGOUT" | "SESSION_CHANGED";
 
 interface AuthState {
@@ -18,10 +15,6 @@ interface AuthState {
   clearSession: () => void;
 }
 
-/**
- * In-memory client session mirror hydrated from server `<Suspense>` props.
- * Never persists credentials or tokens in browser storage (`INV-SF-AUTH-1`).
- */
 export const useAuthStore = create<AuthState>()((set) => ({
   user: null,
   isHydrated: false,
@@ -40,13 +33,6 @@ function isAuthSyncEventType(value: unknown): value is AuthSyncEventType {
   return value === "LOGOUT" || value === "SESSION_CHANGED";
 }
 
-/**
- * Broadcasts a non-PII session lifecycle event across open Storefront browser tabs.
- * Prefers `BroadcastChannel` and falls back to `localStorage` only when unsupported
- * so subscribers never trigger duplicate reloads for one event.
- *
- * @param type Lifecycle transition event name (`LOGOUT` or `SESSION_CHANGED`).
- */
 export function broadcastAuthEvent(type: AuthSyncEventType): void {
   const Channel = getBroadcastChannelConstructor();
   if (Channel) {
@@ -73,13 +59,6 @@ export function broadcastAuthEvent(type: AuthSyncEventType): void {
   }
 }
 
-/**
- * Subscribes to cross-tab auth synchronization signals using `BroadcastChannel`
- * or a `localStorage` `storage` event fallback when `BroadcastChannel` is unavailable.
- *
- * @param onEvent Callback invoked when another tab emits a valid lifecycle event.
- * @returns Cleanup unsubscribe function.
- */
 export function subscribeAuthEvents(
   onEvent: (type: AuthSyncEventType) => void,
 ): () => void {

@@ -34,15 +34,6 @@ const verificationFlightMap = new Map<
   Promise<VerifyEmailActionResult>
 >();
 
-/**
- * Deduplicates verification token consumption in memory across concurrent callers
- * and React 19 StrictMode double-mounts so a single-use token is never posted twice.
- *
- * @param token Validated verification token string (`1..64` characters).
- * @param verifyFn Verification executor (`verifyEmailAction` in production).
- * @param flightCache Optional isolated cache map for unit testing.
- * @returns Shared verification action result promise for the given token.
- */
 export function verifyEmailOnce(
   token: string,
   verifyFn: (input: {
@@ -97,10 +88,6 @@ function resolveInitialVerifyState(
   return { kind: "standalone" };
 }
 
-/**
- * Handles `/verify-email` single-use `?token=` activation and standalone verification email resend
- * with neutral anti-enumeration messaging and a 60-second client cooldown.
- */
 export function VerifyEmailPanel({
   token,
   hasTokenParam,

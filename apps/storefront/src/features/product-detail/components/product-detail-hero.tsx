@@ -19,13 +19,6 @@ interface ProductDetailHeroProps {
   readonly dto: ProductDto;
 }
 
-/**
- * SF-02 Product Detail overview using a flat, divider-driven hierarchy
- * without nested card boxes on mobile or desktop, backed solely by `ProductDto`.
- *
- * @param props Normalized `StorefrontProduct` projection and raw `ProductDto`.
- * @returns Product gallery, flat pricing/title summary, attribute rows, and purchase actions.
- */
 export function ProductDetailHero({ product, dto }: ProductDetailHeroProps) {
   const displayPrice = dto.salePriceVnd ?? dto.basePriceVnd;
   const discountPercent = getCatalogDiscountPercent(

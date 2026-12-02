@@ -19,9 +19,6 @@ import { getUserInitials } from "@/lib/format";
 import { useAuthStore } from "@/stores/auth.store";
 import type { StorefrontSessionUser } from "@/features/auth/types/auth.types";
 
-/**
- * Active customer account sub-route key highlighted in `AccountSidebar`.
- */
 export type AccountSidebarSection = "profile" | "addresses" | "orders";
 
 const ACCOUNT_NAV_ITEMS = [
@@ -143,14 +140,6 @@ function SidebarNavBody({
   );
 }
 
-/**
- * Responsive account navigation sidebar following the Shadcn sidebar pattern:
- * collapsible left `Sheet` trigger bar on mobile (`< lg`) and full left rail on desktop (`>= lg`),
- * linking strictly to implemented Storefront routes (`UI-4`) with dialog-confirmed logout.
- *
- * @param props Customer identity, mobile sheet / logout dialog states, and action callbacks.
- * @returns Responsive account navigation sidebar and confirmation modal.
- */
 export function AccountSidebarView({
   user,
   activeSection = "profile",
@@ -237,13 +226,6 @@ export function AccountSidebarView({
   );
 }
 
-/**
- * Navigation and customer summary sidebar rendered in persistent `/account/layout.tsx`.
- * Derives active tab from `usePathname()` and subscribes to `useAuthStore` so profile updates sync live.
- *
- * @param props Initial server-fetched `StorefrontSessionUser` and optional explicit active section.
- * @returns Stateful sidebar container handling mobile drawer and single-device logout confirmation.
- */
 export function AccountSidebar({ user, activeSection }: AccountSidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -309,9 +291,6 @@ export function AccountSidebar({ user, activeSection }: AccountSidebarProps) {
   );
 }
 
-/**
- * Streaming skeleton placeholder rendered once in `/account/layout.tsx` while resolving sidebar user state.
- */
 export function AccountSidebarSkeleton() {
   return (
     <div aria-hidden="true" className="lg:col-span-3">

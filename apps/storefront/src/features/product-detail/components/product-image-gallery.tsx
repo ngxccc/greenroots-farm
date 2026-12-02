@@ -11,13 +11,6 @@ interface ProductImageGalleryProps {
   readonly images: readonly string[];
 }
 
-/**
- * Interactive 4:3 product image showcase using `next/image` for approved hosts
- * and falling back to an organic leaf slot when no image is present or loading fails.
- *
- * @param props Product display name and approved image URLs.
- * @returns Primary 4:3 image slot plus optional thumbnail selector when multiple working images exist.
- */
 export function ProductImageGallery({
   productName,
   images,

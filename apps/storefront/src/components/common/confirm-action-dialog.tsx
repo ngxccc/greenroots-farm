@@ -27,13 +27,6 @@ interface ConfirmActionDialogProps {
   readonly onConfirm?: () => void;
 }
 
-/**
- * Reusable confirmation modal for destructive account/session operations, displaying
- * loading state and inline `Alert` error feedback without auto-closing on failure.
- *
- * @param props Dialog visibility, localization copy, pending/error states, and confirm handler.
- * @returns Accessible Base UI confirmation dialog composed from `@greenroots/ui`.
- */
 export function ConfirmActionDialog({
   open,
   onOpenChange,

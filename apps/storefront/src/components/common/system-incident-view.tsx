@@ -18,9 +18,6 @@ import {
 } from "lucide-react";
 import { FARM_METADATA } from "@/constants/farm-metadata.constant";
 
-/**
- * Supported incident presentation modes for Storefront recovery boundaries.
- */
 export type IncidentVariant = "500" | "403" | "maintenance";
 
 interface SystemIncidentViewProps {
@@ -110,12 +107,6 @@ function getServerIncidentSnapshot(): null {
   return null;
 }
 
-/**
- * Maps a client-side thrown error's numeric HTTP status without importing server-only API modules.
- *
- * @param error Caught boundary error value.
- * @returns Incident variant matching `403`, `503`, or default `"500"`.
- */
 export function classifyClientIncident(error: unknown): IncidentVariant {
   if (
     typeof error === "object" &&
@@ -133,14 +124,6 @@ export function classifyClientIncident(error: unknown): IncidentVariant {
   return "500";
 }
 
-/**
- * Shared branded incident recovery card rendered across 500, 403, and 503 maintenance screens.
- * Never renders `error.message` or `error.stack`, and populates client clocks/refs inside `useEffect`
- * via an external store snapshot so SSR prerendering under `cacheComponents` stays deterministic.
- *
- * @param props Incident variant, optional server digest, and retry callback.
- * @returns Centered incident recovery card with sanitized diagnostic metadata.
- */
 export function SystemIncidentView({
   variant,
   referenceId,

@@ -56,9 +56,6 @@ function TraceDirectorySkeleton() {
   );
 }
 
-/**
- * Public QR traceability lookup landing page (`/trace`).
- */
 export default function TraceDirectoryPage() {
   return (
     <Suspense fallback={<TraceDirectorySkeleton />}>

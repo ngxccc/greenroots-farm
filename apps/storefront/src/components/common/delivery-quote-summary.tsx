@@ -10,9 +10,6 @@ import {
 import { AlertCircle, Loader2, RefreshCw, Truck } from "lucide-react";
 import { formatVnd } from "@/lib/format";
 
-/**
- * Minimal shipping quote shape shared by `ShippingQuoteDto` and guest preview quotes.
- */
 export interface DeliveryQuoteSummaryValue {
   readonly roadDistanceKm: number;
   readonly feeVnd: number | null;
@@ -29,10 +26,6 @@ interface DeliveryQuoteSummaryProps {
   readonly onRetry?: () => void;
 }
 
-/**
- * Reusable delivery distance, shipping fee, and dynamic radius validation summary card
- * shared by `DeliveryQuotePreview`, `AddressDialog`, and `SF-05` checkout (`#141`).
- */
 export function DeliveryQuoteSummary({
   districtName,
   quote,

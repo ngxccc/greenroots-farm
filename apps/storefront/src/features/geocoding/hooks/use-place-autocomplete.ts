@@ -21,10 +21,6 @@ export interface UsePlaceAutocompleteResult {
   readonly errorMessage: string | null;
 }
 
-/**
- * Debounced (`>= 300ms`) client hook for `GET /api/geocoding/autocomplete` with
- * minimum 3-character threshold and `AbortController` cancellation.
- */
 export function usePlaceAutocomplete({
   enabled,
   query,

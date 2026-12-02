@@ -48,9 +48,6 @@ type ResetPasswordDto = components["schemas"]["ResetPasswordDto"];
 type UpdateProfileDto = components["schemas"]["UpdateProfileDto"];
 type VerifyEmailDto = components["schemas"]["VerifyEmailDto"];
 
-/**
- * Discriminated result returned by `loginAction`.
- */
 export type LoginActionResult =
   | { readonly ok: true; readonly user: StorefrontSessionUser | null }
   | {
@@ -60,50 +57,26 @@ export type LoginActionResult =
       readonly unverifiedEmail?: string;
     };
 
-/**
- * Discriminated result returned by `registerAction`.
- */
 export type RegisterActionResult =
   | { readonly ok: true; readonly email: string }
   | { readonly ok: false; readonly code: string; readonly message: string };
 
-/**
- * Shared discriminated result returned by void auth feedback actions.
- */
 export type AuthFeedbackActionResult =
   | { readonly ok: true; readonly message: string }
   | { readonly ok: false; readonly code: string; readonly message: string };
 
-/**
- * Discriminated result returned by `resendVerificationAction`.
- */
 export type ResendVerificationActionResult = AuthFeedbackActionResult;
 
-/**
- * Discriminated result returned by `verifyEmailAction`.
- */
 export type VerifyEmailActionResult = AuthFeedbackActionResult;
 
-/**
- * Discriminated result returned by `forgotPasswordAction`.
- */
 export type ForgotPasswordActionResult = AuthFeedbackActionResult;
 
-/**
- * Discriminated result returned by `resetPasswordAction`.
- */
 export type ResetPasswordActionResult = AuthFeedbackActionResult;
 
-/**
- * Discriminated result returned by `updateProfileAction`.
- */
 export type UpdateProfileActionResult =
   | { readonly ok: true; readonly user: StorefrontSessionUser }
   | { readonly ok: false; readonly code: string; readonly message: string };
 
-/**
- * Discriminated result returned by `logoutAllAction`.
- */
 export type LogoutAllActionResult =
   | { readonly ok: true; readonly message: string }
   | {
@@ -113,9 +86,6 @@ export type LogoutAllActionResult =
       readonly sessionInvalidated: boolean;
     };
 
-/**
- * Optional dependency overrides for isolated unit testing of `executeUpdateProfileAction`.
- */
 export interface UpdateProfileActionDeps {
   readonly patchMe?: (
     body: UpdateProfileDto,
@@ -130,9 +100,6 @@ export interface UpdateProfileActionDeps {
   readonly clearCookies?: () => Promise<void>;
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `executeLogoutAllAction`.
- */
 export interface LogoutAllActionDeps {
   readonly postLogoutAll?: (headers?: Record<string, string>) => Promise<{
     response: Response;
@@ -144,9 +111,6 @@ export interface LogoutAllActionDeps {
   readonly clearCookies?: () => Promise<void>;
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `executeLoginAction`.
- */
 export interface LoginActionDeps {
   readonly postLogin?: (
     body: LoginDto,
@@ -167,9 +131,6 @@ export interface LoginActionDeps {
   readonly readClientHeaders?: () => Promise<Record<string, string>>;
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `executeRegisterAction`.
- */
 export interface RegisterActionDeps {
   readonly postRegister?: (
     body: RegisterDto,
@@ -181,9 +142,6 @@ export interface RegisterActionDeps {
   readonly readClientHeaders?: () => Promise<Record<string, string>>;
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `executeResendVerificationAction`.
- */
 export interface ResendVerificationActionDeps {
   readonly postResend?: (
     body: ResendVerificationDto,
@@ -195,9 +153,6 @@ export interface ResendVerificationActionDeps {
   readonly readClientHeaders?: () => Promise<Record<string, string>>;
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `executeVerifyEmailAction`.
- */
 export interface VerifyEmailActionDeps {
   readonly postVerify?: (
     body: VerifyEmailDto,
@@ -209,9 +164,6 @@ export interface VerifyEmailActionDeps {
   readonly readClientHeaders?: () => Promise<Record<string, string>>;
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `executeForgotPasswordAction`.
- */
 export interface ForgotPasswordActionDeps {
   readonly postForgotPassword?: (
     body: ForgotPasswordDto,
@@ -223,9 +175,6 @@ export interface ForgotPasswordActionDeps {
   readonly readClientHeaders?: () => Promise<Record<string, string>>;
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `executeResetPasswordAction`.
- */
 export interface ResetPasswordActionDeps {
   readonly postResetPassword?: (
     body: ResetPasswordDto,
@@ -238,14 +187,6 @@ export interface ResetPasswordActionDeps {
   readonly clearCookies?: () => Promise<void>;
 }
 
-/**
- * Executes customer credential authentication, persists `httpOnly` session cookies,
- * and hydrates the full `StorefrontSessionUser` profile using the freshly issued token.
- *
- * @param input Email and password credentials submitted from `/login`.
- * @param deps Optional injectable adapters for isolated unit testing.
- * @returns Authenticated user profile (or `null` on transient `/users/me` failure) or localized error.
- */
 export async function executeLoginAction(
   input: LoginFormInput,
   deps?: LoginActionDeps,
@@ -331,14 +272,6 @@ export async function executeLoginAction(
   return { ok: true, user: null };
 }
 
-/**
- * Validates customer registration inputs, omits blank optional phone numbers,
- * and registers an unverified account via `POST /api/v1/auth/register`.
- *
- * @param input Registration form values including confirmation and terms consent.
- * @param deps Optional injectable adapters for isolated unit testing.
- * @returns Normalized email for inline verification instructions or localized error.
- */
 export async function executeRegisterAction(
   input: RegisterFormValues,
   deps?: RegisterActionDeps,
@@ -440,14 +373,6 @@ async function executeValidatedVoidAuthPost<TPayload>(params: {
   }
 }
 
-/**
- * Triggers a fresh activation email via `POST /api/v1/auth/resend-verification`.
- * Returns neutral anti-enumeration copy matching backend silence for verified or missing accounts.
- *
- * @param input Target account email address.
- * @param deps Optional injectable adapters for isolated unit testing.
- * @returns Neutral confirmation feedback or localized validation/rate-limit error.
- */
 export async function executeResendVerificationAction(
   input: { readonly email: string },
   deps?: ResendVerificationActionDeps,
@@ -470,13 +395,6 @@ export async function executeResendVerificationAction(
   });
 }
 
-/**
- * Verifies a customer email activation token via `POST /api/v1/auth/verify-email`.
- *
- * @param input Verification token payload extracted from `/verify-email?token=...`.
- * @param deps Optional injectable adapters for isolated unit testing.
- * @returns Confirmation message or localized token/network error.
- */
 export async function executeVerifyEmailAction(
   input: VerifyEmailInput,
   deps?: VerifyEmailActionDeps,
@@ -499,14 +417,6 @@ export async function executeVerifyEmailAction(
   });
 }
 
-/**
- * Requests a 15-minute password recovery email via `POST /api/v1/auth/forgot-password`
- * with fixed anti-enumeration confirmation wording.
- *
- * @param input Email payload submitted from `/forgot-password`.
- * @param deps Optional injectable adapters for isolated unit testing.
- * @returns Neutral anti-enumeration message or localized validation/rate-limit error.
- */
 export async function executeForgotPasswordAction(
   input: ForgotPasswordFormInput,
   deps?: ForgotPasswordActionDeps,
@@ -529,14 +439,6 @@ export async function executeForgotPasswordAction(
   });
 }
 
-/**
- * Submits a password reset via `POST /api/v1/auth/reset-password` and clears local Storefront
- * `httpOnly` session cookies immediately upon success to match backend global revocation.
- *
- * @param input Token, password, and password confirmation submitted from `/reset-password`.
- * @param deps Optional injectable adapters for isolated unit testing.
- * @returns Success message noting global session revocation or localized error.
- */
 export async function executeResetPasswordAction(
   input: ResetPasswordFormInput,
   deps?: ResetPasswordActionDeps,
@@ -561,59 +463,36 @@ export async function executeResetPasswordAction(
   });
 }
 
-/**
- * Next.js Server Action handling customer login from `/login`.
- */
 export async function loginAction(
   input: LoginFormInput,
 ): Promise<LoginActionResult> {
   return executeLoginAction(input);
 }
 
-/**
- * Next.js Server Action handling customer registration from `/register`.
- */
 export async function registerAction(
   input: RegisterFormValues,
 ): Promise<RegisterActionResult> {
   return executeRegisterAction(input);
 }
 
-/**
- * Next.js Server Action handling verification email resends from `/login`, `/register`, and `/verify-email`.
- */
 export async function resendVerificationAction(input: {
   readonly email: string;
 }): Promise<ResendVerificationActionResult> {
   return executeResendVerificationAction(input);
 }
 
-/**
- * Next.js Server Action verifying an email activation token from `/verify-email`.
- */
 export async function verifyEmailAction(
   input: VerifyEmailInput,
 ): Promise<VerifyEmailActionResult> {
   return executeVerifyEmailAction(input);
 }
 
-/**
- * Next.js Server Action requesting a password reset email from `/forgot-password`.
- */
 export async function forgotPasswordAction(
   input: ForgotPasswordFormInput,
 ): Promise<ForgotPasswordActionResult> {
   return executeForgotPasswordAction(input);
 }
 
-/**
- * Executes a self-service customer profile patch via `PATCH /api/v1/users/me`,
- * automatically rotating expired access tokens once through `runWithServerActionRefresh`.
- *
- * @param input Partial `{ fullName?, phone? }` payload containing at least one changed field.
- * @param deps Optional injectable adapters for isolated unit testing.
- * @returns Updated `UserProfileDto` from NestJS or localized RFC 9457 error feedback.
- */
 export async function executeUpdateProfileAction(
   input: UpdateProfilePatch,
   deps?: UpdateProfileActionDeps,
@@ -671,15 +550,6 @@ export async function executeUpdateProfileAction(
   }
 }
 
-/**
- * Revokes all active sessions across every device via `POST /api/v1/auth/logout-all`.
- * Clears local `httpOnly` cookies ONLY when global revocation succeeds or the session
- * is already invalid (`401` without transient/concurrent refresh failure);
- * `429`/`5xx`/network/transient refresh errors preserve cookies intact.
- *
- * @param deps Optional injectable adapters for isolated unit testing.
- * @returns Success confirmation or failure indicating whether local session was already invalidated.
- */
 export async function executeLogoutAllAction(
   deps?: LogoutAllActionDeps,
 ): Promise<LogoutAllActionResult> {
@@ -742,30 +612,16 @@ export async function executeLogoutAllAction(
   }
 }
 
-/**
- * Next.js Server Action updating editable customer profile fields from `/account/profile`.
- *
- * @param input Partial `{ fullName?, phone? }` payload containing at least one changed field.
- * @returns Updated customer profile or localized validation/auth error.
- */
 export async function updateProfileAction(
   input: UpdateProfilePatch,
 ): Promise<UpdateProfileActionResult> {
   return executeUpdateProfileAction(input);
 }
 
-/**
- * Next.js Server Action revoking all sessions globally from `/account/profile`.
- *
- * @returns Global logout confirmation or failure status preserving cookies on transient errors.
- */
 export async function logoutAllAction(): Promise<LogoutAllActionResult> {
   return executeLogoutAllAction();
 }
 
-/**
- * Next.js Server Action updating customer password from `/reset-password` and clearing local cookies.
- */
 export async function resetPasswordAction(
   input: ResetPasswordFormInput,
 ): Promise<ResetPasswordActionResult> {

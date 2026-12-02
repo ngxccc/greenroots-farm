@@ -4,9 +4,6 @@ import { readServerAccessToken } from "@/features/auth/services/server-token";
 import type { ApiProblemDetails } from "@/types/api";
 import type { paths } from "@/types/api-schema";
 
-/**
- * Typed HTTP error carrying RFC 9457 Problem Details when available.
- */
 export class ApiClientError extends Error {
   public readonly status: number;
   public readonly problem?: ApiProblemDetails;
@@ -59,9 +56,6 @@ const serverCookieBridgeMiddleware: Middleware = {
   },
 };
 
-/**
- * Strictly server-side OpenAPI client with automatic `httpOnly` cookie bridging (Q28).
- */
 export const api = createClient<paths>({
   baseUrl: env.API_BASE_URL,
 });

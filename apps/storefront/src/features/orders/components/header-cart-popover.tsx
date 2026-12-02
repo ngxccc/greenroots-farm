@@ -17,10 +17,6 @@ import { useCartHydrated } from "../hooks/use-validated-cart";
 const MAX_PREVIEW_ITEMS = 5;
 const HOVER_CLOSE_DELAY_MS = 150;
 
-/**
- * Header shopping-cart trigger with a desktop hover `Popover` preview reading
- * strictly from `useCartStore` (zero API calls on hover). Clicking navigates to `/cart`.
- */
 export function HeaderCartPopover() {
   const isHydrated = useCartHydrated();
   const storedItems = useCartStore((state) => state.items);

@@ -24,7 +24,6 @@ describe("Storefront Address Validation", () => {
   });
 
   describe("createAddressFormSchema", () => {
-    // Invariant: INV-SF-ADDR-2
     test("accepts valid placeId and normalizes receiver and street text", () => {
       const result = createAddressFormSchema.safeParse({
         receiverName: "  Nguyễn   Minh Anh ",
@@ -46,7 +45,6 @@ describe("Storefront Address Validation", () => {
       }
     });
 
-    // Invariant: INV-ADDR-1, INV-SF-ADDR-2
     test("rejects blank placeId and client coordinate injection", () => {
       const blankPlace = createAddressFormSchema.safeParse({
         receiverName: "Minh Anh",
@@ -78,7 +76,6 @@ describe("Storefront Address Validation", () => {
   });
 
   describe("updateAddressPatchSchema", () => {
-    // Invariant: INV-SF-ADDR-5
     test("rejects isDefault and empty patch objects", () => {
       const withDefault = updateAddressPatchSchema.safeParse({
         streetAddress: "142 Lê Lợi",
@@ -110,7 +107,6 @@ describe("Storefront Address Validation", () => {
       expect(result).toEqual({ ok: true, patch: null });
     });
 
-    // Invariant: INV-SF-ADDR-5
     test("returns only modified fields without including isDefault", () => {
       const result = buildUpdateAddressDiff(baseline, {
         receiverName: "Nguyễn Minh Anh",

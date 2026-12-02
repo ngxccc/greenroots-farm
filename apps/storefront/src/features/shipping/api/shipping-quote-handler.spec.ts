@@ -30,7 +30,6 @@ function makeQuoteRequest(
 describe("ShippingQuoteHandler", () => {
   describe("handleShippingQuotePost", () => {
     it("rejects cross-origin requests before reading cookies or calling backend", async () => {
-      // Invariant: INV-SF-AUTH-7
       let backendCalled = false;
       const req = makeQuoteRequest(
         { placeId: "mock_place_quan_1" },
@@ -134,7 +133,6 @@ describe("ShippingQuoteHandler", () => {
     });
 
     it("rotates session via refresh flow when access cookie is missing but refresh cookie exists", async () => {
-      // Invariant: ADR-0036
       const req = makeQuoteRequest({ placeId: "mock_place_quan_1" });
 
       const res = await handleShippingQuotePost(req, {
@@ -228,7 +226,6 @@ describe("ShippingQuoteHandler", () => {
     });
 
     it("preserves session and returns fallback error when refresh fails transiently", async () => {
-      // Invariant: ADR-0036
       const req = makeQuoteRequest({ placeId: "mock_place_quan_1" });
 
       const res = await handleShippingQuotePost(req, {

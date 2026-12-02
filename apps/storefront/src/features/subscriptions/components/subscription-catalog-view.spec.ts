@@ -38,7 +38,6 @@ const SAMPLE_PLANS: readonly StorefrontSubscriptionPlan[] = [
 
 describe("SubscriptionCatalogView", () => {
   describe("plan catalog rendering", () => {
-    // Invariant: INV-SF04-2
     it("renders live plan fields and per-delivery unit price without fabricated discount claims", () => {
       const html = renderToStaticMarkup(
         createElement(SubscriptionCheckoutView, {
@@ -99,7 +98,6 @@ describe("SubscriptionCatalogView", () => {
 });
 
 describe("HomeViewContent subscription plans section", () => {
-  // Invariant: INV-SF04-2
   it("renders live subscription plans on home view using real DTO fields", () => {
     const html = renderToStaticMarkup(
       createElement(HomeViewContent, {

@@ -12,9 +12,6 @@ export type OrderDto = components["schemas"]["OrderDto"];
 
 export const MAX_CART_LINE_ITEMS = 50;
 
-/**
- * Validates a single normalized cart line item against backend quantity bounds (`0.01..`, max 2 decimals).
- */
 export const cartLineItemInputSchema = z
   .object({
     productId: z.uuid("Mã sản phẩm không hợp lệ."),
@@ -31,9 +28,6 @@ export const cartLineItemInputSchema = z
   })
   .strict();
 
-/**
- * Strict schema mirroring `ValidateCartRequestDto` (`POST /api/v1/orders/validate-cart`).
- */
 export const validateCartInputSchema = z
   .object({
     items: z
@@ -54,9 +48,6 @@ export const validateCartInputSchema = z
     "Không thể truyền đồng thời mã địa chỉ và mã địa điểm.",
   );
 
-/**
- * Strict schema mirroring `CheckoutRequestDto` plus required UUID `Idempotency-Key` header.
- */
 export const checkoutInputSchema = z
   .object({
     idempotencyKey: z.uuid("Idempotency-Key phải là UUID hợp lệ."),
@@ -76,9 +67,6 @@ export const checkoutInputSchema = z
   })
   .strict();
 
-/**
- * Strict schema for the non-production mock PayOS webhook bridge action.
- */
 export const mockConfirmPayosInputSchema = z
   .object({
     orderId: z.uuid("Mã đơn hàng không hợp lệ."),

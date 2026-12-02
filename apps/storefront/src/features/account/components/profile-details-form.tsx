@@ -41,13 +41,6 @@ interface ProfileDetailsFormViewProps {
   readonly onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
 }
 
-/**
- * Pure presentational customer profile form view preserving sibling `<Label htmlFor>`
- * bindings and optional clearable `phone` semantics (`INV-SF-PROFILE-2`, `UI-2`).
- *
- * @param props Controlled field values, submission state, and change handlers.
- * @returns Personal profile card with editable name/phone and read-only email metadata.
- */
 export function ProfileDetailsFormView({
   email,
   emailVerified,
@@ -197,13 +190,6 @@ export function ProfileDetailsFormView({
   );
 }
 
-/**
- * Editable customer profile card wired to `PATCH /api/v1/users/me` with dirty-diffing
- * and explicit `phone: null` clearing semantics (`INV-SF-PROFILE-2`, `INV-SF-PROFILE-3`).
- *
- * @param props Current authenticated profile and optional post-save sync callback.
- * @returns Stateful profile form synchronized with `useAuthStore` and cross-tab events.
- */
 export function ProfileDetailsForm({
   user,
   onProfileUpdated,

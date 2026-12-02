@@ -22,7 +22,6 @@ describe("Storefront Auth Proxy", () => {
 
   describe("handleStorefrontProxy", () => {
     it("skips proactive refresh for prefetch requests and auth routes", async () => {
-      // Invariant: INV-SF-AUTH-4
       let refreshCalls = 0;
       const prefetchReq = new NextRequest("http://localhost:3001/products", {
         headers: {
@@ -88,7 +87,6 @@ describe("Storefront Auth Proxy", () => {
     });
 
     it("rotates missing or near-expired access token and forwards updated token to RSC", async () => {
-      // Invariant: INV-SF-AUTH-5
       const req = new NextRequest("http://localhost:3001/orders", {
         headers: {
           cookie: `accessToken=${createJwtWithExp(nowSec + 20)}; refreshToken=r1`,
@@ -121,7 +119,6 @@ describe("Storefront Auth Proxy", () => {
     });
 
     it("redirects protected routes to /login and clears stale access token when refresh token is absent", async () => {
-      // Invariant: INV-SF-AUTH-6
       const req = new NextRequest("http://localhost:3001/account/profile", {
         headers: {
           cookie: `accessToken=${createJwtWithExp(nowSec + 300)}`,
@@ -143,7 +140,6 @@ describe("Storefront Auth Proxy", () => {
     });
 
     it("redirects protected routes to /login and clears cookies on invalid refresh", async () => {
-      // Invariant: INV-SF-AUTH-6
       const req = new NextRequest(
         "http://localhost:3001/account/profile?tab=info",
         {
@@ -197,7 +193,6 @@ describe("Storefront Auth Proxy", () => {
     });
 
     it("preserves cookies on stale_concurrent and marks degraded header on protected transient_error", async () => {
-      // Invariant: INV-SF-AUTH-3
       const req = new NextRequest("http://localhost:3001/orders", {
         headers: {
           cookie: "refreshToken=r1",
@@ -233,7 +228,6 @@ describe("Storefront Auth Proxy", () => {
     });
 
     it("rewrites page requests to maintenance view and skips token refresh during maintenance mode", async () => {
-      // Invariant: INV-SF-ERR-3
       let refreshCalls = 0;
       const req = new NextRequest("http://localhost:3001/orders/123", {
         headers: {
@@ -260,7 +254,6 @@ describe("Storefront Auth Proxy", () => {
     });
 
     it("returns maintenance problem response for api routes during maintenance mode", async () => {
-      // Invariant: INV-SF-ERR-3
       const req = new NextRequest("http://localhost:3001/api/auth/logout", {
         method: "POST",
       });
@@ -286,7 +279,6 @@ describe("Storefront Auth Proxy", () => {
     });
 
     it("forwards sanitized client User-Agent and IP headers into refreshSingleFlight", async () => {
-      // Invariant: INV-SF-AUTH-10
       let capturedHeaders: Record<string, string> | undefined;
       const req = new NextRequest("http://localhost:3001/orders/123", {
         headers: {

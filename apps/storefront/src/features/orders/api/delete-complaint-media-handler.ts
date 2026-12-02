@@ -101,9 +101,6 @@ async function defaultReadTokens(): Promise<{
   };
 }
 
-/**
- * Storefront BFF proxy for `DELETE /api/v1/media/complaints`.
- */
 export async function handleComplaintMediaDelete(
   request: Request,
   deps?: DeleteComplaintMediaHandlerDeps,

@@ -12,9 +12,6 @@ export const metadata: Metadata = {
     "Tìm hiểu câu chuyện nông trại GreenRoots Farm tại Đơn Dương, Lâm Đồng với 12 ha canh tác hữu cơ chuẩn VietGAP, thu hoạch lúc 15h chiều và vận chuyển xe lạnh đêm về Urban Hub TP.HCM.",
 };
 
-/**
- * Farm About page presenting GreenRoots Farm history, VietGAP certification, and 3 pillars.
- */
 export default function AboutFarmPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-4 sm:py-6 lg:px-6 lg:py-8">

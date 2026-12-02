@@ -33,9 +33,6 @@ function parseMaintenanceFlag(raw: unknown): boolean {
   return false;
 }
 
-/**
- * Validated runtime environment for the Next.js Storefront.
- */
 export const env = createEnv({
   server: {
     NODE_ENV: z
@@ -62,12 +59,6 @@ export const env = createEnv({
     Boolean(process.env.SKIP_ENV_VALIDATION) || process.env.NODE_ENV === "test",
 });
 
-/**
- * Evaluates whether Storefront maintenance mode is enabled dynamically from runtime env
- * so toggling the flag in deployment does not require rebuilding static assets.
- *
- * @returns `true` when `MAINTENANCE_MODE` is `"true"` or `"1"` (case-insensitive).
- */
 export function isMaintenanceModeEnabled(): boolean {
   return parseMaintenanceFlag(process.env.MAINTENANCE_MODE);
 }
