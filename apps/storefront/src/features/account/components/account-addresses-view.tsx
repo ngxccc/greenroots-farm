@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BUSINESS_RULES } from "@greenroots/shared";
 import { Alert, AlertDescription, Button, Skeleton } from "@greenroots/ui";
 import { AlertCircle, MapPin, Plus } from "lucide-react";
 import { ConfirmActionDialog } from "@/components/common/confirm-action-dialog";
@@ -9,7 +10,6 @@ import {
   deleteAddressAction,
   setDefaultAddressAction,
 } from "@/features/account/actions/address-actions";
-import { MAX_USER_ADDRESSES } from "@/features/account/schemas/address-validation";
 import { invalidateStorefrontClientSession } from "@/features/auth/utils/client-logout";
 import { useAuthStore } from "@/stores/auth.store";
 import { useDeliveryAddressStore } from "@/stores/delivery-address.store";
@@ -64,7 +64,7 @@ export function AccountAddressesListCard({
   onRequestEdit,
   onRequestDelete,
 }: AccountAddressesListCardProps) {
-  const reachedCap = addresses.length >= MAX_USER_ADDRESSES;
+  const reachedCap = addresses.length >= BUSINESS_RULES.MAX_USER_ADDRESSES;
 
   return (
     <section
@@ -77,7 +77,7 @@ export function AccountAddressesListCard({
             Sổ địa chỉ giao hàng
           </h1>
           <span className="text-xs font-semibold text-brand-dark tabular-nums sm:text-sm">
-            {addresses.length} / {MAX_USER_ADDRESSES} địa chỉ
+            {addresses.length} / {BUSINESS_RULES.MAX_USER_ADDRESSES} địa chỉ
           </span>
         </div>
 
@@ -94,8 +94,8 @@ export function AccountAddressesListCard({
 
       {reachedCap ? (
         <p className="text-xs text-gray-600">
-          Bạn đã lưu tối đa {MAX_USER_ADDRESSES} địa chỉ. Vui lòng xóa bớt hoặc
-          chỉnh sửa địa chỉ hiện có.
+          Bạn đã lưu tối đa {BUSINESS_RULES.MAX_USER_ADDRESSES} địa chỉ. Vui
+          lòng xóa bớt hoặc chỉnh sửa địa chỉ hiện có.
         </p>
       ) : null}
 
@@ -199,7 +199,8 @@ export function AccountAddressesView({
   }, [initialAddresses, initialUser, setAddresses, setUser]);
 
   const activeAddresses = isDeliveryHydrated ? addresses : initialAddresses;
-  const reachedCap = activeAddresses.length >= MAX_USER_ADDRESSES;
+  const reachedCap =
+    activeAddresses.length >= BUSINESS_RULES.MAX_USER_ADDRESSES;
 
   function handleSessionInvalidated() {
     invalidateStorefrontClientSession();

@@ -92,20 +92,22 @@ export function clampLoyaltyPoints(
  * @returns MOV threshold, remaining amount, percentage (0..100), and boolean flag.
  */
 export function calculateMovProgress(subtotalVnd: number): MovProgress {
-  const minOrderValueVnd = BUSINESS_RULES.MIN_ORDER_VALUE_VND;
   const safeSubtotal = Math.max(0, Math.round(subtotalVnd));
-  const remainingVnd = Math.max(0, minOrderValueVnd - safeSubtotal);
+  const remainingVnd = Math.max(
+    0,
+    BUSINESS_RULES.MIN_ORDER_VALUE_VND - safeSubtotal,
+  );
   const progressPercent = Math.min(
     100,
-    Math.round((safeSubtotal / minOrderValueVnd) * 100),
+    Math.round((safeSubtotal / BUSINESS_RULES.MIN_ORDER_VALUE_VND) * 100),
   );
 
   return {
-    minOrderValueVnd,
+    minOrderValueVnd: BUSINESS_RULES.MIN_ORDER_VALUE_VND,
     currentSubtotalVnd: safeSubtotal,
     remainingVnd,
     progressPercent,
-    meetsMinOrderValue: safeSubtotal >= minOrderValueVnd,
+    meetsMinOrderValue: safeSubtotal >= BUSINESS_RULES.MIN_ORDER_VALUE_VND,
   };
 }
 

@@ -40,10 +40,7 @@ import {
   createAddressAction,
   listAddressesAction,
 } from "@/features/account/actions/address-actions";
-import {
-  MAX_USER_ADDRESSES,
-  createAddressFormSchema,
-} from "@/features/account/schemas/address-validation";
+import { createAddressFormSchema } from "@/features/account/schemas/address-validation";
 import { invalidateStorefrontClientSession } from "@/features/auth/utils/client-logout";
 import type { PlaceSuggestion } from "@/features/geocoding/types/geocoding.types";
 import { formatVnd } from "@/lib/format";
@@ -322,7 +319,7 @@ function AddressDialogAuthenticatedContent({
     }
   }
 
-  const reachedCap = savedAddresses.length >= MAX_USER_ADDRESSES;
+  const reachedCap = savedAddresses.length >= BUSINESS_RULES.MAX_USER_ADDRESSES;
   const selectedSavedAddress: CustomerAddress | null =
     findActiveDeliveryAddress(savedAddresses, draftAddressId);
 
@@ -427,7 +424,8 @@ function AddressDialogAuthenticatedContent({
         <>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-gray-700 tabular-nums">
-              Sổ địa chỉ của bạn ({savedAddresses.length}/{MAX_USER_ADDRESSES})
+              Sổ địa chỉ của bạn ({savedAddresses.length}/
+              {BUSINESS_RULES.MAX_USER_ADDRESSES})
             </span>
             <div className="flex items-center gap-2">
               <Link

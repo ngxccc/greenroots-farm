@@ -1,4 +1,3 @@
-import { BUSINESS_RULES } from "@greenroots/shared";
 import { z } from "zod";
 import {
   VN_PHONE_ERROR_MESSAGE,
@@ -19,11 +18,6 @@ export const ADDRESS_RECEIVER_NAME_MAX_LENGTH = 100;
  * Maximum character length for street address lines matching `CreateAddressDto`.
  */
 export const ADDRESS_STREET_MAX_LENGTH = 500;
-
-/**
- * Maximum saved addresses allowed per customer (`BUSINESS_RULES.MAX_USER_ADDRESSES`).
- */
-export const MAX_USER_ADDRESSES = BUSINESS_RULES.MAX_USER_ADDRESSES;
 
 /**
  * Collapses repeated internal whitespace and trims leading/trailing spacing on address text fields.
