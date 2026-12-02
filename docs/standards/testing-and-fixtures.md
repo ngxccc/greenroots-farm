@@ -25,7 +25,7 @@ describe("SeasonsService", () => {
 - Unit Level 1 is `"<Subject>"`; Level 2 is `"<method>"` or `"<Feature Group>"` (fold `when <condition>` into Level 3 instead of nesting `describe("when ...")`).
 - Level 3 is `"<active verb> <behavior> [when <condition>]"`. Start `it()`/`test()` with a third-person singular verb (`reserves`, `rejects`, `rotates`; hyphenated verbs such as `short-circuits` are allowed), never `should`, leading adverbs (`silently`, `atomically`), or noun subjects.
 - Keep test IDs, HTTP statuses/phrases, and expected outcome error codes (`AUTH_*`, `ORDER_NOT_FOUND`) out of titles; assert them in the body. Input/subject constants (PG SQLSTATE codes such as `23505`/`P0001`, tested dictionary keys in `error-dictionary.spec.ts`, and domain/env constants) remain allowed only when naming the tested input.
-- Cite invariants as comments (`// Invariant: INV-AUTH-1`), not in the title.
+- Omit `// Invariant: INV-*` tag comments in tests; express the expected behavior in the `it()` title and assertions, and add a Tier 2 comment citing the concrete ADR/spec file only when non-obvious rationale is needed.
 
 ## 2. Factories and Mothers
 
