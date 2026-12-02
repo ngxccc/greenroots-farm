@@ -1,22 +1,4 @@
 #!/usr/bin/env bun
-/**
- * Single source of truth product version, mirrored across workspace manifests.
- *
- * Manifests synchronized:
- *   - package.json (root)
- *   - apps/api/package.json (when present)
- *   - apps/storefront/package.json (when present)
- *   - apps/backoffice/package.json (when present)
- *   - packages/shared/package.json
- *
- * The API OpenAPI document reads `apps/api/package.json` at runtime, so it
- * follows this script without a second version constant.
- *
- * Usage:
- *   bun scripts/version.ts check                    # exit 1 if manifests disagree
- *   bun scripts/version.ts current                  # print current root version
- *   bun scripts/version.ts bump <1.2.3|patch|minor|major>
- */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const CANDIDATES = [
@@ -33,7 +15,6 @@ export const MANIFESTS = CANDIDATES.filter((path) => existsSync(path));
 export const SEMVER =
   /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
-/** Read the declared version from a package.json manifest. */
 export function readVersion(path: string): string | undefined {
   try {
     const json = JSON.parse(readFileSync(path, "utf8")) as { version?: string };
@@ -43,18 +24,15 @@ export function readVersion(path: string): string | undefined {
   }
 }
 
-/** Version declared by the root package.json. */
 export function currentVersion(): string | undefined {
   return readVersion(MANIFESTS[0] ?? "package.json");
 }
 
-/** Manifest paths whose version disagrees with the root package.json. */
 export function mismatchedManifests(): string[] {
   const root = currentVersion();
   return MANIFESTS.filter((path) => readVersion(path) !== root);
 }
 
-/** Write the version into a single manifest, preserving formatting. */
 export function writeManifest(path: string, version: string): void {
   const content = readFileSync(path, "utf8");
   const updated = content.replace(
@@ -64,7 +42,6 @@ export function writeManifest(path: string, version: string): void {
   writeFileSync(path, updated, "utf8");
 }
 
-/** Write the version to every existing workspace manifest. */
 export function setVersion(version: string): void {
   for (const path of MANIFESTS) {
     console.log(`  Writing v${version} -> ${path}`);
@@ -72,7 +49,6 @@ export function setVersion(version: string): void {
   }
 }
 
-/** -1 / 0 / 1 comparison across major, minor, patch. */
 export function compareVersions(a: string, b: string): number {
   const clean = (v: string) => v.replace(/^v/, "").split("-")[0] ?? "";
   const left = clean(a).split(".").map(Number);
@@ -84,7 +60,6 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
-/** Resolve a target version from an explicit semver or patch|minor|major. */
 export function resolveTarget(
   input: string,
   baseVersion: string = currentVersion() ?? "0.1.0",

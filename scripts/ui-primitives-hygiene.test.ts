@@ -170,14 +170,6 @@ function parseSourceFile(filePath: string, sourceText: string): ts.SourceFile {
   );
 }
 
-/**
- * Inspects a TypeScript or TSX source string for raw `<label>` JSX elements, missing
- * `htmlFor` attributes on shared `<Label>` usages, and interactive controls nested inside `<Label>`.
- *
- * @param filePath Virtual or real workspace file path for TSX parser selection.
- * @param sourceText Source code text to scan via the TypeScript AST.
- * @returns Human-readable violation descriptors; empty when the file complies with UI-2.
- */
 export function evaluateUiLabelHygiene(
   filePath: string,
   sourceText: string,
@@ -231,14 +223,6 @@ function collectLabelViolations(sourceFile: ts.SourceFile): string[] {
   return violations;
 }
 
-/**
- * Inspects a Backoffice TypeScript or TSX source string for raw HTML table, button,
- * and textarea elements that bypass `@greenroots/ui` primitives.
- *
- * @param filePath Virtual or real workspace file path for TSX parser selection.
- * @param sourceText Source code text to scan via the TypeScript AST.
- * @returns Human-readable violation descriptors; empty when only shared primitives are used.
- */
 export function evaluateBackofficePrimitiveHygiene(
   filePath: string,
   sourceText: string,
@@ -249,14 +233,6 @@ export function evaluateBackofficePrimitiveHygiene(
   );
 }
 
-/**
- * Inspects a Storefront TypeScript or TSX source string for raw HTML `<button>` elements
- * that bypass `@greenroots/ui` `Button` / `DropdownMenuTrigger` primitives.
- *
- * @param filePath Virtual or real workspace file path for TSX parser selection.
- * @param sourceText Source code text to scan via the TypeScript AST.
- * @returns Human-readable violation descriptors; empty when no raw `<button>` tags exist.
- */
 export function evaluateStorefrontButtonHygiene(
   filePath: string,
   sourceText: string,
@@ -267,14 +243,6 @@ export function evaluateStorefrontButtonHygiene(
   );
 }
 
-/**
- * Inspects a Storefront Server Component or app route for uncached server session/API
- * loader calls without an explicit `await connection()` outside `try/catch` (`UI-3`).
- *
- * @param filePath Virtual or real workspace file path for TSX parser selection.
- * @param sourceText Source code text to scan via the TypeScript AST.
- * @returns Violation descriptors when an RSC references `getServerSession`/`fetchApiHealth` without top-level `connection()`.
- */
 export function evaluateStorefrontConnectionHygiene(
   filePath: string,
   sourceText: string,
@@ -361,14 +329,6 @@ function collectRawElementViolations(
   return violations;
 }
 
-/**
- * Inspects a shared UI package source string for `@/*` cross-app path alias imports
- * that resolve into the consuming application's `./src/*` directory instead of `packages/ui/src/*`.
- *
- * @param filePath Virtual or real workspace file path for TSX parser selection.
- * @param sourceText Source code text to scan via the TypeScript AST.
- * @returns Human-readable violation descriptors; empty when no `@/*` alias imports exist.
- */
 export function evaluateUiAliasHygiene(
   filePath: string,
   sourceText: string,

@@ -22,7 +22,6 @@ const REPO_ROOT = path.resolve(import.meta.dir, "..");
 describe("check-tailwind-canonical", () => {
   describe("collectRootCssVariables", () => {
     it("extracts root custom properties across imported workspace stylesheets", () => {
-      // Invariant: Storefront and Backoffice inherit :root --radius from @greenroots/ui/globals.css.
       const storefrontVars = collectRootCssVariables(
         path.join(REPO_ROOT, "apps/storefront/src/styles/globals.css"),
       );
@@ -154,7 +153,6 @@ describe("check-tailwind-canonical", () => {
     });
 
     it("accepts CSS hex-escaped selectors for digit-prefixed utilities and suppresses root radius false positives", async () => {
-      // Invariant: Custom :root --radius overrides must never be forced to mismatching rounded-* classes.
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tw-canon-fp-"));
       try {
         const uiTarget = UI_WORKSPACES.find((w) => w.name === "packages/ui");
