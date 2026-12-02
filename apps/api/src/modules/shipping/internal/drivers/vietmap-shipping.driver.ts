@@ -2,8 +2,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import type { GeoCoordinate } from "@greenroots/shared";
 import { env } from "@/common/config/env.config";
 import { RedisService } from "@/common/services/redis.service";
+import { redactQueryParamSecret } from "@/common/utils/secret-redaction.util";
 import { TraceCacheService } from "@/modules/farms/trace-cache.service";
-import { redactVietmapSecrets } from "@/modules/geocoding/drivers/vietmap-geocoding.driver";
 import { SHIPPING_ROUTE_TIMEOUT_MS } from "../../shipping.constant";
 import type {
   ShippingDriver,
@@ -45,7 +45,7 @@ export class VietmapShippingDriver implements ShippingDriver {
       traceCacheService: this.traceCacheService,
       haversineDriver: this.haversineDriver,
       logger: this.logger,
-      redactError: (msg) => redactVietmapSecrets(msg, apiKey),
+      redactError: (msg) => redactQueryParamSecret(msg, "apikey", apiKey),
       fetchRoadDistanceKm: (origin, destination) =>
         this.fetchDistanceKm(origin, destination, apiKey),
     });
@@ -117,7 +117,9 @@ export class VietmapShippingDriver implements ShippingDriver {
     } catch (error) {
       const msg =
         error instanceof Error ? error.message : "Vietmap matrix failed";
-      throw new Error(redactVietmapSecrets(msg, apiKey), { cause: error });
+      throw new Error(redactQueryParamSecret(msg, "apikey", apiKey), {
+        cause: error,
+      });
     }
 
     // Check response.ok before JSON parsing because Vietmap 401 returns empty body and 423 returns plain text.

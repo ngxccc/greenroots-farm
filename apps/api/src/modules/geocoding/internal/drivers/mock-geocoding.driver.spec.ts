@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { MOCK_PLACES } from "../geocoding.constant";
+import { MOCK_PLACES } from "../../geocoding.constant";
 import { MockGeocodingDriver } from "./mock-geocoding.driver";
 
 describe("MockGeocodingDriver", () => {

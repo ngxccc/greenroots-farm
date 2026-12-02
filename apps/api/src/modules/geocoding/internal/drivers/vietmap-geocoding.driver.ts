@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { BUSINESS_RULES } from "@greenroots/shared";
 import { env } from "@/common/config/env.config";
-import { GEOCODING_TIMEOUT_MS } from "../geocoding.constant";
+import { redactQueryParamSecret } from "@/common/utils/secret-redaction.util";
+import { GEOCODING_TIMEOUT_MS } from "../../geocoding.constant";
 import type {
   GeocodingDriver,
   PlaceSuggestion,
   ResolvedPlace,
-} from "../geocoding.interface";
+} from "../../geocoding.interface";
 
 const VIETMAP_AUTOCOMPLETE_URL = "https://maps.vietmap.vn/api/autocomplete/v4";
 const VIETMAP_PLACE_URL = "https://maps.vietmap.vn/api/place/v4";
@@ -36,17 +37,6 @@ interface VietmapPlaceResponse {
   readonly lat?: number;
   readonly lng?: number;
   readonly boundaries?: readonly VietmapBoundary[];
-}
-
-/**
- * Strips `apikey` query parameters and raw API key values from error strings (`INV-GEO-2`).
- */
-export function redactVietmapSecrets(message: string, apiKey?: string): string {
-  let sanitized = message.replace(/([?&]apikey=)[^&\s]+/gi, "$1[REDACTED]");
-  if (apiKey && apiKey.length > 0) {
-    sanitized = sanitized.split(apiKey).join("[REDACTED]");
-  }
-  return sanitized;
 }
 
 function extractWardFromParts(params: {
@@ -95,10 +85,6 @@ function extractWardFromParts(params: {
   return BUSINESS_RULES.DEFAULT_DELIVERY_CITY;
 }
 
-/**
- * Live Vietmap Maps API v4 Autocomplete and Place adapter (`GEOCODING_DRIVER=vietmap`)
- * using the 2-level administrative format (`display_type=1`: ward + province/city).
- */
 @Injectable()
 export class VietmapGeocodingDriver implements GeocodingDriver {
   private getApiKey(): string {
@@ -126,7 +112,7 @@ export class VietmapGeocodingDriver implements GeocodingDriver {
     } catch (error) {
       const msg =
         error instanceof Error ? error.message : "Vietmap autocomplete failed";
-      const redacted = redactVietmapSecrets(msg, apiKey);
+      const redacted = redactQueryParamSecret(msg, "apikey", apiKey);
       throw new Error(redacted, { cause: error });
     }
 
@@ -175,7 +161,7 @@ export class VietmapGeocodingDriver implements GeocodingDriver {
     } catch (error) {
       const msg =
         error instanceof Error ? error.message : "Vietmap place detail failed";
-      const redacted = redactVietmapSecrets(msg, apiKey);
+      const redacted = redactQueryParamSecret(msg, "apikey", apiKey);
       throw new Error(redacted, { cause: error });
     }
 

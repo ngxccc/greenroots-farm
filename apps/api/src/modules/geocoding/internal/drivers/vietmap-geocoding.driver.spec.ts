@@ -1,10 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import { BUSINESS_RULES } from "@greenroots/shared";
 import { env, parseApiEnvironment } from "@/common/config/env.config";
-import {
-  VietmapGeocodingDriver,
-  redactVietmapSecrets,
-} from "./vietmap-geocoding.driver";
+import { VietmapGeocodingDriver } from "./vietmap-geocoding.driver";
 
 describe("VietmapGeocodingDriver", () => {
   const originalFetch = globalThis.fetch;
@@ -18,18 +15,6 @@ describe("VietmapGeocodingDriver", () => {
   afterEach(() => {
     globalThis.fetch = originalFetch;
     (env as { VIETMAP_API_KEY?: string }).VIETMAP_API_KEY = originalApiKey;
-  });
-
-  describe("redactVietmapSecrets", () => {
-    // Invariant: INV-GEO-2
-    it("strips apikey query parameters and raw key values from error strings", () => {
-      const raw =
-        "Request to https://maps.vietmap.vn/api/place/v4?apikey=secret-vietmap-key-123&refid=auto:1 failed: secret-vietmap-key-123";
-      const redacted = redactVietmapSecrets(raw, "secret-vietmap-key-123");
-
-      expect(redacted).not.toContain("secret-vietmap-key-123");
-      expect(redacted).toContain("apikey=[REDACTED]");
-    });
   });
 
   describe("autocomplete", () => {

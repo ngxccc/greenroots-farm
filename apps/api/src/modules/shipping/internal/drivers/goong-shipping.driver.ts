@@ -2,8 +2,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import type { GeoCoordinate } from "@greenroots/shared";
 import { env } from "@/common/config/env.config";
 import { RedisService } from "@/common/services/redis.service";
+import { redactQueryParamSecret } from "@/common/utils/secret-redaction.util";
 import { TraceCacheService } from "@/modules/farms/trace-cache.service";
-import { redactGoongSecrets } from "@/modules/geocoding/drivers/goong-geocoding.driver";
 import { SHIPPING_ROUTE_TIMEOUT_MS } from "../../shipping.constant";
 import type {
   ShippingDriver,
@@ -52,7 +52,7 @@ export class GoongShippingDriver implements ShippingDriver {
       traceCacheService: this.traceCacheService,
       haversineDriver: this.haversineDriver,
       logger: this.logger,
-      redactError: (msg) => redactGoongSecrets(msg, apiKey),
+      redactError: (msg) => redactQueryParamSecret(msg, "api_key", apiKey),
       fetchRoadDistanceKm: (origin, destination) =>
         this.fetchDistanceKm(origin, destination, apiKey),
     });
@@ -85,7 +85,9 @@ export class GoongShippingDriver implements ShippingDriver {
     } catch (error) {
       const msg =
         error instanceof Error ? error.message : "Goong distance matrix failed";
-      throw new Error(redactGoongSecrets(msg, apiKey), { cause: error });
+      throw new Error(redactQueryParamSecret(msg, "api_key", apiKey), {
+        cause: error,
+      });
     }
 
     if (!response.ok) {
