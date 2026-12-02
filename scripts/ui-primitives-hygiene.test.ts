@@ -414,6 +414,22 @@ export function evaluateUiAliasHygiene(
 
 const RAW_HEX_TAILWIND_REGEX =
   /\b(?:bg|text|border|ring|fill|stroke)-\[#[0-9a-fA-F]{3,8}\]/;
+const URL_LITERAL_REGEX = /https?:\/\/[^\s"'`<>)]+/g;
+const FORBIDDEN_STITCH_IMAGE_HOST = "lh3.googleusercontent.com";
+
+function containsForbiddenStitchUrl(value: string): boolean {
+  for (const match of value.matchAll(URL_LITERAL_REGEX)) {
+    try {
+      const parsed = new URL(match[0]);
+      if (parsed.hostname.toLowerCase() === FORBIDDEN_STITCH_IMAGE_HOST) {
+        return true;
+      }
+    } catch {
+      // Ignore malformed URL-like fragments.
+    }
+  }
+  return false;
+}
 const STOREFRONT_FEATURE_INDEX_REGEX =
   /^apps\/storefront\/src\/features\/[^/]+\/index\.ts$/;
 const STOREFRONT_ERROR_BOUNDARY_REGEX =
@@ -517,7 +533,7 @@ function evaluateUiTokensAndAssets(
         `Raw hex Tailwind utility found at line ${line}; use semantic @greenroots/ui theme tokens`,
       );
     }
-    if (value.includes("lh3.googleusercontent.com")) {
+    if (containsForbiddenStitchUrl(value)) {
       violations.push(
         `Temporary Stitch lh3.googleusercontent.com URL found at line ${line}`,
       );
