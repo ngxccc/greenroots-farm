@@ -7,9 +7,6 @@ import {
   zPhoneNumber,
 } from "@/common/schemas/zod-primitives";
 
-/**
- * Zod schema for inviting/creating a staff account (`POST /api/v1/admin/users`).
- */
 export const createStaffSchema = z
   .object({
     email: zEmail(),
@@ -19,14 +16,8 @@ export const createStaffSchema = z
   })
   .strict();
 
-/**
- * Validated staff creation input.
- */
 export type CreateStaffInput = z.infer<typeof createStaffSchema>;
 
-/**
- * Request DTO for inviting/creating a staff account (`POST /api/v1/admin/users`).
- */
 export class CreateStaffDto extends createZodDto(createStaffSchema) {
   public static readonly zodSchema = createStaffSchema;
 }

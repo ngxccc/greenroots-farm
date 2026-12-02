@@ -1,14 +1,9 @@
-/**
- * Idempotency configuration and Redis storage constants.
- */
 export const IDEMPOTENCY_HEADER_NAME = "Idempotency-Key";
 
 export const IDEMPOTENCY_KEY_PREFIX = "idempotency:";
 
-/** Short-lived distributed mutex TTL while mutation is being processed (60 seconds). */
 export const PROCESSING_LOCK_TTL_SECONDS = 60;
 
-/** Completed response cache retention window (24 hours). */
 export const COMPLETED_CACHE_TTL_SECONDS = 86_400;
 
 export const IDEMPOTENCY_STATUS = {

@@ -23,9 +23,6 @@ import {
   type OperationsAnalytics,
 } from "./dto";
 
-/**
- * Operational analytics endpoints for Admin and SuperAdmin (`/api/v1/analytics`).
- */
 @ApiTags(ANALYTICS_ROUTES.TAG)
 @Controller({ path: ANALYTICS_ROUTES.BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

@@ -16,9 +16,6 @@ export interface ApiRfc9457ResponseOptions {
   invalidParams?: { name: string; reason: string }[];
 }
 
-/**
- * Documents an RFC 9457 Problem Details error response in Swagger.
- */
 export function ApiRfc9457Response(options: ApiRfc9457ResponseOptions) {
   const {
     status,
@@ -56,9 +53,6 @@ export function ApiRfc9457Response(options: ApiRfc9457ResponseOptions) {
   );
 }
 
-/**
- * Documents a 400 Bad Request RFC 9457 error response.
- */
 export function ApiBadRequestResponseRfc9457(options?: {
   description?: string;
   detail?: string;
@@ -78,9 +72,6 @@ export function ApiBadRequestResponseRfc9457(options?: {
   });
 }
 
-/**
- * Documents a 401 Unauthorized RFC 9457 error response.
- */
 export function ApiUnauthorizedResponseRfc9457(options?: {
   description?: string;
   detail?: string;
@@ -100,9 +91,6 @@ export function ApiUnauthorizedResponseRfc9457(options?: {
   });
 }
 
-/**
- * Documents a 403 Forbidden RFC 9457 error response.
- */
 export function ApiForbiddenResponseRfc9457(options?: {
   description?: string;
   detail?: string;
@@ -120,9 +108,6 @@ export function ApiForbiddenResponseRfc9457(options?: {
   });
 }
 
-/**
- * Documents a 404 Not Found RFC 9457 error response.
- */
 export function ApiNotFoundResponseRfc9457(options?: {
   description?: string;
   detail?: string;
@@ -138,9 +123,6 @@ export function ApiNotFoundResponseRfc9457(options?: {
   });
 }
 
-/**
- * Documents a 409 Conflict RFC 9457 error response.
- */
 export function ApiConflictResponseRfc9457(options?: {
   description?: string;
   detail?: string;
@@ -160,9 +142,6 @@ export function ApiConflictResponseRfc9457(options?: {
   });
 }
 
-/**
- * Documents a 422 Unprocessable Entity RFC 9457 error response.
- */
 export function ApiUnprocessableEntityResponseRfc9457(options?: {
   description?: string;
   detail?: string;
@@ -184,9 +163,6 @@ export function ApiUnprocessableEntityResponseRfc9457(options?: {
   });
 }
 
-/**
- * Documents a 429 Too Many Requests RFC 9457 error response.
- */
 export function ApiTooManyRequestsResponseRfc9457(options?: {
   description?: string;
   detail?: string;
@@ -204,9 +180,6 @@ export function ApiTooManyRequestsResponseRfc9457(options?: {
   });
 }
 
-/**
- * Documents a 500 Internal Server Error RFC 9457 error response.
- */
 export function ApiInternalServerErrorResponseRfc9457(options?: {
   description?: string;
   detail?: string;
@@ -222,9 +195,6 @@ export function ApiInternalServerErrorResponseRfc9457(options?: {
   });
 }
 
-/**
- * Documents a 503 Service Unavailable RFC 9457 error response.
- */
 export function ApiServiceUnavailableResponseRfc9457(options?: {
   description?: string;
   detail?: string;

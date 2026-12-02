@@ -110,7 +110,6 @@ describe("Analytics Integration", () => {
 
   describe("GET /api/v1/analytics/operations", () => {
     it("rejects unauthenticated caller", async () => {
-      // Invariant: INV-1, ADV-2
       const res = await request(app.getHttpServer()).get(
         "/api/v1/analytics/operations",
       );
@@ -119,7 +118,6 @@ describe("Analytics Integration", () => {
     });
 
     it("forbids non-admin roles from accessing operational analytics", async () => {
-      // Invariant: INV-1, ADV-1
       const forbiddenHeaders = [
         salesHeader,
         farmStaffHeader,
@@ -137,7 +135,6 @@ describe("Analytics Integration", () => {
     });
 
     it("returns zero-filled empty analytics when window has no orders or batches", async () => {
-      // Invariant: INV-5, EDGE-1
       const res = await request(app.getHttpServer())
         .get("/api/v1/analytics/operations")
         .query({
@@ -204,7 +201,6 @@ describe("Analytics Integration", () => {
     });
 
     it("rejects inverted date range, span exceeding 365 days, excessive topLimit, and unknown params", async () => {
-      // Invariant: INV-5, EDGE-3
       const invertedRes = await request(app.getHttpServer())
         .get("/api/v1/analytics/operations")
         .query({ from: "2026-11-10", to: "2026-11-01" })
@@ -241,7 +237,6 @@ describe("Analytics Integration", () => {
     });
 
     it("computes gross item revenue anchored on deliveredAt without leaking cashflow fields", async () => {
-      // Invariant: INV-1, INV-2, EDGE-2, EDGE-4
       const category = await createCategory(setup.db);
       const tomato = await createProduct(setup.db, {
         categoryId: category.id,
@@ -256,7 +251,6 @@ describe("Analytics Integration", () => {
         basePrice: 30_000,
       });
 
-      // Delivered 2026-11-03 10:00+07:00 (03:00Z) with loyalty discount & shipping fee
       await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -271,7 +265,6 @@ describe("Analytics Integration", () => {
         ],
       });
 
-      // Replacement 0đ order delivered on 2026-11-03 18:00+07:00
       await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.COMPLETED,
@@ -292,7 +285,6 @@ describe("Analytics Integration", () => {
         items: [{ productId: spinach.id, quantity: "2.00", unitPrice: 30_000 }],
       });
 
-      // Non-delivered orders must be excluded
       await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.SHIPPING,
@@ -340,7 +332,6 @@ describe("Analytics Integration", () => {
         },
       ]);
 
-      // Zero cashflow / deduction leakage
       const serialized = JSON.stringify(body.data);
       for (const forbiddenField of [
         "paymentMethod",
@@ -355,14 +346,13 @@ describe("Analytics Integration", () => {
     });
 
     it("computes cohort waste ratio from approved waste logs without fan-out", async () => {
-      // Invariant: INV-4, EDGE-6
       const season = await createSeason(setup.db);
       const product = await createProduct(setup.db);
 
       const batch1 = await createBatch(setup.db, {
         seasonId: season.id,
         productId: product.id,
-        harvestDate: new Date("2026-11-02T02:00:00.000Z"), // 09:00+07:00
+        harvestDate: new Date("2026-11-02T02:00:00.000Z"),
         expirationDate: new Date("2026-11-09T02:00:00.000Z"),
         initialQuantity: "100.00",
         availableQuantity: "70.00",
@@ -371,7 +361,7 @@ describe("Analytics Integration", () => {
       const batch2 = await createBatch(setup.db, {
         seasonId: season.id,
         productId: product.id,
-        harvestDate: new Date("2026-11-02T04:00:00.000Z"), // 11:00+07:00
+        harvestDate: new Date("2026-11-02T04:00:00.000Z"),
         expirationDate: new Date("2026-11-09T04:00:00.000Z"),
         initialQuantity: "50.00",
         availableQuantity: "50.00",
@@ -382,7 +372,6 @@ describe("Analytics Integration", () => {
         `https://res.cloudinary.com/${cloudName}/image/upload/v1/waste/w1.jpg`,
       ];
 
-      // Two approved logs on batch1 (must sum to 15, without duplicating batch1.initialQuantity)
       await setup.db.insert(wasteLogs).values([
         {
           batchId: batch1.id,
@@ -404,7 +393,6 @@ describe("Analytics Integration", () => {
           status: WasteLogStatus.APPROVED,
           reviewedAt: new Date("2026-11-05T03:00:00.000Z"),
         },
-        // Pending and rejected logs must be excluded
         {
           batchId: batch2.id,
           reportedBy: farmStaffId,
@@ -440,7 +428,6 @@ describe("Analytics Integration", () => {
       expect(res.status).toBe(200);
       const body = res.body as ApiResponse<OperationsAnalytics>;
 
-      // Total initial = 150, approved discarded = 15 => 15 / 150 = 0.1
       expect(body.data.summary.totalInitialQuantity).toBe(150);
       expect(body.data.summary.totalDiscardedQuantity).toBe(15);
       expect(body.data.summary.wasteRatio).toBe(0.1);
@@ -461,7 +448,6 @@ describe("Analytics Integration", () => {
     });
 
     it("ranks topProducts by grossItemRevenueVnd and retains soft-deleted products", async () => {
-      // Invariant: INV-2, EDGE-5
       const category = await createCategory(setup.db);
       const deletedTopProduct = await createProduct(setup.db, {
         categoryId: category.id,
@@ -537,11 +523,10 @@ describe("Analytics Integration", () => {
     });
 
     it("aggregates revenue and waste across week and month granularities", async () => {
-      // Invariant: INV-5
       await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
-        deliveredAt: new Date("2026-11-25T05:00:00.000Z"), // Week of 2026-11-23
+        deliveredAt: new Date("2026-11-25T05:00:00.000Z"),
         items: [
           {
             productId: (await createProduct(setup.db)).id,
@@ -590,7 +575,6 @@ describe("Analytics Integration", () => {
 
   describe("GET /api/v1/analytics/finance", () => {
     it("rejects unauthenticated caller", async () => {
-      // Invariant: INV-6, ADV-4
       const res = await request(app.getHttpServer()).get(
         "/api/v1/analytics/finance",
       );
@@ -599,7 +583,6 @@ describe("Analytics Integration", () => {
     });
 
     it("forbids ADMIN and all lower roles from accessing financial analytics", async () => {
-      // Invariant: INV-6, ADV-3
       const forbiddenHeaders = [
         adminHeader,
         salesHeader,
@@ -618,7 +601,6 @@ describe("Analytics Integration", () => {
     });
 
     it("returns zero-filled cashflowSeries and live pendingCodReceivableVnd when window has no paid payments", async () => {
-      // Invariant: INV-9, INV-10, EDGE-7
       const product = await createProduct(setup.db);
       await createOrder(setup.db, {
         customerId,
@@ -696,7 +678,6 @@ describe("Analytics Integration", () => {
     });
 
     it("rejects inverted date range, span exceeding 365 days, and unknown query params", async () => {
-      // Invariant: INV-10
       const invertedRes = await request(app.getHttpServer())
         .get("/api/v1/analytics/finance")
         .query({ from: "2026-11-10", to: "2026-11-01" })
@@ -726,7 +707,6 @@ describe("Analytics Integration", () => {
     });
 
     it("aggregates cash-basis PayOS order and subscription inflows, COD inflows, and negative net refunds anchored on paidAt", async () => {
-      // Invariant: INV-7, EDGE-8, EDGE-9, EDGE-10, EDGE-11
       const product = await createProduct(setup.db, { basePrice: 100_000 });
       const plan = await createSubscriptionPlan(setup.db, { price: 500_000 });
 
@@ -778,7 +758,6 @@ describe("Analytics Integration", () => {
         paidAt: new Date("2026-11-02T03:00:00.000Z"),
       });
 
-      // COD inflow on 2026-11-03 14:00+07:00 (07:00Z)
       const { order: codOrder } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.COMPLETED,
@@ -875,10 +854,8 @@ describe("Analytics Integration", () => {
     });
 
     it("isolates pendingCodReceivableVnd to shipping and delivered pending COD orders", async () => {
-      // Invariant: INV-9, EDGE-12
       const product = await createProduct(setup.db);
 
-      // Included: shipping + delivered pending COD
       await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.SHIPPING,
@@ -896,7 +873,6 @@ describe("Analytics Integration", () => {
         items: [{ productId: product.id, quantity: "1.00", unitPrice: 70_000 }],
       });
 
-      // Excluded: pending_confirmation, confirmed, packing, cancelled, and PayOS pending
       for (const excludedStatus of [
         OrderStatus.PENDING_CONFIRMATION,
         OrderStatus.CONFIRMED,
@@ -941,7 +917,6 @@ describe("Analytics Integration", () => {
     });
 
     it("aggregates cashflow across week and month granularities", async () => {
-      // Invariant: INV-10
       const product = await createProduct(setup.db);
       await createOrder(setup.db, {
         customerId,
@@ -949,7 +924,7 @@ describe("Analytics Integration", () => {
         paymentMethod: PaymentMethod.PAYOS,
         paymentStatus: PaymentStatus.PAID,
         shippingFee: 0,
-        paidAt: new Date("2026-11-25T05:00:00.000Z"), // Week of 2026-11-23
+        paidAt: new Date("2026-11-25T05:00:00.000Z"),
         items: [{ productId: product.id, quantity: "1.00", unitPrice: 90_000 }],
       });
 
@@ -992,7 +967,6 @@ describe("Analytics Integration", () => {
 
   describe("Database Invariants", () => {
     it("rejects inserting a delivered order with null deliveredAt", async () => {
-      // Invariant: INV-3
       const user = await createUser(setup.db);
       const product = await createProduct(setup.db);
 
@@ -1019,7 +993,6 @@ describe("Analytics Integration", () => {
     });
 
     it("rejects inserting a paid or refunded payment with null paidAt", async () => {
-      // Invariant: INV-8
       const user = await createUser(setup.db);
       const product = await createProduct(setup.db);
 

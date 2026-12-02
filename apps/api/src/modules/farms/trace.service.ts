@@ -77,10 +77,6 @@ const TRACE_LOG_COLUMNS = {
   loggedAt: farmingLogs.loggedAt,
 } as const;
 
-/**
- * Serves public batch QR traceability records with Redis cache-aside,
- * singleflight miss coalescing, and redacted historical provenance projections.
- */
 @Injectable()
 export class TraceService {
   private readonly logger = new Logger(TraceService.name);
@@ -99,12 +95,6 @@ export class TraceService {
     private readonly traceCacheService: TraceCacheService,
   ) {}
 
-  /**
-   * Lists the most recently harvested active batches for the public `/trace` directory.
-   *
-   * @param limit Maximum number of batches to return (default 4).
-   * @returns Redacted recent batch summaries ordered newest-first.
-   */
   async listRecentTraceBatches(
     limit = TRACE_RECENT_DEFAULT_LIMIT,
   ): Promise<RecentTraceBatchItemProjection[]> {
@@ -175,12 +165,6 @@ export class TraceService {
     return items;
   }
 
-  /**
-   * Resolves the redacted public provenance record for a normalized batch code.
-   *
-   * @param batchCode Trimmed uppercase batch code.
-   * @returns Public batch traceability projection.
-   */
   async getTraceByBatchCode(batchCode: string): Promise<TraceRecordProjection> {
     const startedAtMs = Date.now();
     const cached = await this.traceCacheService.readCachedTrace(batchCode);

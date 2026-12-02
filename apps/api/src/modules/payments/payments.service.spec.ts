@@ -77,7 +77,6 @@ describe("PaymentsService", () => {
       });
     });
 
-    // Invariant: INV-5
     it("maps hydrated ledger rows and omits rawPayload and paymentUrl", async () => {
       const createdAt = new Date("2026-11-26T05:00:00.000Z");
       const updatedAt = new Date("2026-11-26T05:05:00.000Z");
@@ -150,7 +149,6 @@ describe("PaymentsService", () => {
       ).toMatchObject({ code: API_ERROR_CODES.PAYMENT_NOT_FOUND });
     });
 
-    // Invariant: INV-3
     it("rejects subscription, PayOS, and refund payments as not eligible for COD confirmation", async () => {
       const ineligibleLookups = [
         {
@@ -193,7 +191,6 @@ describe("PaymentsService", () => {
       }
     });
 
-    // Invariant: INV-3
     it("rejects terminal non-paid payment statuses with invalid status transition", async () => {
       for (const status of [
         PaymentStatus.CANCELLED,
@@ -240,7 +237,6 @@ describe("PaymentsService", () => {
       }
     });
 
-    // Invariant: INV-3
     it("rejects COD confirmation when parent order is not in shipping or delivered status", async () => {
       for (const orderStatus of [
         OrderStatus.PENDING_CONFIRMATION,
@@ -287,7 +283,6 @@ describe("PaymentsService", () => {
       }
     });
 
-    // Invariant: INV-4
     it("returns persisted projection idempotently when payment is already PAID without overwriting verifiedBy or paidAt", async () => {
       const originalPaidAt = new Date("2026-11-26T04:00:00.000Z");
       const createdAt = new Date("2026-11-26T03:00:00.000Z");

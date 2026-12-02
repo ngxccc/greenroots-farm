@@ -43,11 +43,6 @@ export class CloudinaryService {
     private readonly db?: DrizzleDB,
   ) {}
 
-  /**
-   * Generates a signed upload signature for direct client-to-Cloudinary uploads.
-   * Enforces INV-MEDIA-1 (<=5MB for images, <=15MB for videos) and role-to-folder permissions.
-   * Binds `public_id` to `<userId>/<uuid>` for `complaints` uploads when `userId` is provided.
-   */
   createUploadSignature(
     input: SignedUploadInput,
     userRole?: UserRole,
@@ -124,10 +119,6 @@ export class CloudinaryService {
     };
   }
 
-  /**
-   * Deletes an unsubmitted complaint media asset owned by `userId` from Cloudinary.
-   * Rejects assets outside `complaints/<userId>/` (`403`) and assets already linked to a complaint (`409`).
-   */
   async deleteComplaintMedia(
     input: DeleteComplaintMediaQuery,
     userId: string,
@@ -206,11 +197,6 @@ export class CloudinaryService {
     }
   }
 
-  /**
-   * Verifies complaint proof images and optional video against Cloudinary's Admin Resource API
-   * outside any database transaction, enforcing actual byte limits and `<= 15s` video duration.
-   * Skips remote HTTP verification when `CLOUDINARY_API_SECRET` is unset in dev/test (`ADR-0009`).
-   */
   async verifyComplaintMedia(
     imageUrls: readonly string[],
     videoUrl?: string | null,

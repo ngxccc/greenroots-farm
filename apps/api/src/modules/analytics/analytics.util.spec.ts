@@ -36,9 +36,9 @@ describe("AnalyticsUtil", () => {
 
   describe("getIsoWeekMonday", () => {
     it("returns Monday of the ISO week for weekdays and Sunday", () => {
-      expect(getIsoWeekMonday("2026-11-23")).toBe("2026-11-23"); // Monday
-      expect(getIsoWeekMonday("2026-11-27")).toBe("2026-11-23"); // Friday
-      expect(getIsoWeekMonday("2026-11-29")).toBe("2026-11-23"); // Sunday
+      expect(getIsoWeekMonday("2026-11-23")).toBe("2026-11-23");
+      expect(getIsoWeekMonday("2026-11-27")).toBe("2026-11-23");
+      expect(getIsoWeekMonday("2026-11-29")).toBe("2026-11-23");
     });
   });
 
@@ -64,7 +64,6 @@ describe("AnalyticsUtil", () => {
 
   describe("computeWasteRatio and roundQuantity2dp", () => {
     it("returns 0 when initialQuantity is zero and rounds non-zero ratios to 4 decimal places", () => {
-      // Invariant: INV-4
       expect(computeWasteRatio(5, 0)).toBe(0);
       expect(computeWasteRatio(0, 0)).toBe(0);
       expect(computeWasteRatio(1, 3)).toBe(0.3333);

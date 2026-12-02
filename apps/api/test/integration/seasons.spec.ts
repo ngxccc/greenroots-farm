@@ -260,7 +260,6 @@ describe("Seasons Integration", () => {
   });
 
   describe("POST /api/v1/seasons", () => {
-    // Invariant: INV-SEASON-5
     it("creates a planning season with plot summary and rejects unknown or soft-deleted plots", async () => {
       const livePlot = await createPlot(setup.db, {
         plotCode: "PLOT-LIVE",
@@ -321,7 +320,6 @@ describe("Seasons Integration", () => {
       );
     });
 
-    // Invariant: INV-SEASON-4
     it("rejects inverted dates, invalid calendar dates, unknown fields, and enforces DB date check", async () => {
       const plot = await createPlot(setup.db);
 
@@ -403,7 +401,6 @@ describe("Seasons Integration", () => {
   });
 
   describe("PATCH /api/v1/seasons/:id", () => {
-    // Invariant: INV-SEASON-1
     it("advances linearly planning -> active -> harvested -> completed and rejects skipped or reversed transitions", async () => {
       const plot = await createPlot(setup.db);
       const season = await createSeason(
@@ -411,7 +408,6 @@ describe("Seasons Integration", () => {
         SeasonMother.planning({ plotId: plot.id }),
       );
 
-      // Skipped from planning -> harvested / completed.
       for (const target of [SeasonStatus.HARVESTED, SeasonStatus.COMPLETED]) {
         const skippedRes = await request(app.getHttpServer())
           .patch(`/api/v1/seasons/${season.id}`)
@@ -423,7 +419,6 @@ describe("Seasons Integration", () => {
         );
       }
 
-      // planning -> active
       const activeRes = await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${season.id}`)
         .set(farmStaffHeader)
@@ -433,7 +428,6 @@ describe("Seasons Integration", () => {
         SeasonStatus.ACTIVE,
       );
 
-      // Same-status no-op with valid mutable field in active -> 200 OK.
       const noopActiveRes = await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${season.id}`)
         .set(farmStaffHeader)
@@ -447,7 +441,6 @@ describe("Seasons Integration", () => {
           .expectedHarvestDate,
       ).toBe("2026-12-28");
 
-      // Reversed/skipped from active -> planning / completed.
       for (const target of [SeasonStatus.PLANNING, SeasonStatus.COMPLETED]) {
         const invalidRes = await request(app.getHttpServer())
           .patch(`/api/v1/seasons/${season.id}`)
@@ -459,7 +452,6 @@ describe("Seasons Integration", () => {
         );
       }
 
-      // active -> harvested
       const harvestedRes = await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${season.id}`)
         .set(farmStaffHeader)
@@ -469,7 +461,6 @@ describe("Seasons Integration", () => {
         SeasonStatus.HARVESTED,
       );
 
-      // Reversed or same-status from harvested -> planning / active / harvested.
       for (const target of [
         SeasonStatus.PLANNING,
         SeasonStatus.ACTIVE,
@@ -485,7 +476,6 @@ describe("Seasons Integration", () => {
         );
       }
 
-      // harvested -> completed
       const completedRes = await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${season.id}`)
         .set(farmStaffHeader)
@@ -495,7 +485,6 @@ describe("Seasons Integration", () => {
         SeasonStatus.COMPLETED,
       );
 
-      // Terminal completed rejects every PATCH (even same-status or metadata).
       for (const payload of [
         { status: SeasonStatus.PLANNING },
         { status: SeasonStatus.ACTIVE },
@@ -513,7 +502,6 @@ describe("Seasons Integration", () => {
         );
       }
 
-      // Missing ID -> 404; empty payload, inverted dates, and non-UUIDv7 :id -> 400.
       const missingPatchRes = await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${UNKNOWN_UUID_V7}`)
         .set(farmStaffHeader)
@@ -548,7 +536,6 @@ describe("Seasons Integration", () => {
       ).toBe(API_ERROR_CODES.INVALID_FORMAT);
     });
 
-    // Invariant: INV-SEASON-2, INV-SEASON-4
     it("enforces phase-scoped field locks and rejects partial date range inversions", async () => {
       const farm = await createFarm(setup.db);
       const plotA = await createPlot(setup.db, { farmId: farm.id });
@@ -568,7 +555,6 @@ describe("Seasons Integration", () => {
         }),
       );
 
-      // Partial startDate later than persisted expectedHarvestDate -> 422.
       const badDateRes = await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${planningSeason.id}`)
         .set(farmStaffHeader)
@@ -578,7 +564,6 @@ describe("Seasons Integration", () => {
         API_ERROR_CODES.SEASON_INVALID_DATE_RANGE,
       );
 
-      // Cannot move planning season onto soft-deleted plot -> 404.
       const movedDeletedRes = await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${planningSeason.id}`)
         .set(farmStaffHeader)
@@ -588,7 +573,6 @@ describe("Seasons Integration", () => {
         API_ERROR_CODES.PLOT_NOT_FOUND,
       );
 
-      // Planning allows changing plotId, seasonName, and dates.
       const movedRes = await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${planningSeason.id}`)
         .set(farmStaffHeader)
@@ -603,7 +587,6 @@ describe("Seasons Integration", () => {
         plotB.id,
       );
 
-      // Move to active, then verify plotId & startDate are locked.
       await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${planningSeason.id}`)
         .set(farmStaffHeader)
@@ -624,7 +607,6 @@ describe("Seasons Integration", () => {
         );
       }
 
-      // Move to harvested, then verify all metadata edits are locked.
       await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${planningSeason.id}`)
         .set(farmStaffHeader)
@@ -647,7 +629,6 @@ describe("Seasons Integration", () => {
         );
       }
 
-      // Even after the historical plot is soft-deleted, invalid activation returns 422 instead of 404.
       await request(app.getHttpServer())
         .delete(`/api/v1/plots/${plotB.id}`)
         .set(adminHeader)
@@ -663,7 +644,6 @@ describe("Seasons Integration", () => {
       ).toBe(API_ERROR_CODES.SEASON_INVALID_STATUS_TRANSITION);
     });
 
-    // Invariant: INV-SEASON-3
     it("allows at most one active season per plot and serializes concurrent activations", async () => {
       const plot = await createPlot(setup.db);
       const seasonA = await createSeason(
@@ -697,7 +677,6 @@ describe("Seasons Integration", () => {
         API_ERROR_CODES.SEASON_PLOT_ACTIVE_CONFLICT,
       );
 
-      // Complete the winning active season, then activating seasonB succeeds.
       const winnerId = resA.status === 200 ? seasonA.id : seasonB.id;
       const loserId = resA.status === 200 ? seasonB.id : seasonA.id;
 
@@ -724,7 +703,6 @@ describe("Seasons Integration", () => {
   });
 
   describe("DELETE /api/v1/seasons/:id", () => {
-    // Invariant: INV-SEASON-6
     it("deletes clean planning seasons and rejects missing, non-planning, batch-linked, and log-linked seasons", async () => {
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });

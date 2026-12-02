@@ -237,7 +237,6 @@ describe("Batches Integration", () => {
 
   describe("POST /api/v1/batches", () => {
     it("creates an in_stock batch with server-generated code, computed expirationDate, and equal stock", async () => {
-      // Invariant: INV-BATCH-1, INV-BATCH-2, INV-BATCH-4, INV-BATCH-DROP-1
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });
       const season = await createSeason(
@@ -254,7 +253,7 @@ describe("Batches Integration", () => {
       });
 
       const harvestDate = new Date(Date.now() - 2 * TIME_IN_MS.HOUR);
-      const shelfLifeDays = 4; // 94h left >= 48h
+      const shelfLifeDays = 4;
 
       const res = await request(app.getHttpServer())
         .post("/api/v1/batches")
@@ -293,7 +292,6 @@ describe("Batches Integration", () => {
         harvestDate.getTime() + shelfLifeDays * TIME_IN_MS.DAY,
       );
 
-      // Verify public traceability resolves the newly minted batch with ISO timestamps
       const traceRes = await request(app.getHttpServer())
         .get(`/api/v1/trace/${body.data.batchCode}`)
         .expect(200);
@@ -313,7 +311,6 @@ describe("Batches Integration", () => {
     });
 
     it("derives near_expiry from configured FarmSettings flashSaleConfig hoursThreshold", async () => {
-      // Invariant: INV-BATCH-3
       const farm = await createFarm(setup.db, {
         flashSaleConfig: {
           hoursThreshold: 72,
@@ -330,7 +327,6 @@ describe("Batches Integration", () => {
       );
       const product = await createProduct(setup.db, ProductMother.inactive());
 
-      // Harvested 10h ago with 3 days shelf life -> 62h left (< 72h custom threshold)
       const harvestDate = new Date(Date.now() - 10 * TIME_IN_MS.HOUR);
 
       const res = await request(app.getHttpServer())
@@ -351,7 +347,6 @@ describe("Batches Integration", () => {
     });
 
     it("enforces Idempotency-Key presence, identical replay, and payload mismatch rejection", async () => {
-      // Invariant: INV-BATCH-6
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });
       const season = await createSeason(
@@ -419,7 +414,6 @@ describe("Batches Integration", () => {
     });
 
     it("serializes concurrent requests sharing the same Idempotency-Key without creating duplicate batches", async () => {
-      // Invariant: INV-BATCH-6
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });
       const season = await createSeason(
@@ -463,7 +457,6 @@ describe("Batches Integration", () => {
     });
 
     it("evicts a pre-existing negative trace cache marker after committing batch creation", async () => {
-      // Invariant: INV-BATCH-6
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });
       const season = await createSeason(
@@ -532,7 +525,6 @@ describe("Batches Integration", () => {
     });
 
     it("rejects client-supplied batchCode, qrCodeUrl, availableQuantity, missing timezone offset, and invalid quantities", async () => {
-      // Invariant: INV-BATCH-1, INV-BATCH-4, INV-BATCH-DROP-2
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });
       const season = await createSeason(
@@ -597,7 +589,6 @@ describe("Batches Integration", () => {
           .expect(400);
       }
 
-      // Reject bare YYYY-MM-DD or offset-less datetime
       for (const badDate of ["2026-11-20", "2026-11-20T04:00:00"]) {
         await request(app.getHttpServer())
           .post("/api/v1/batches")
@@ -615,7 +606,6 @@ describe("Batches Integration", () => {
     });
 
     it("rejects past expiration, future harvestDate, planning/completed seasons, and soft-deleted products", async () => {
-      // Invariant: INV-BATCH-2, INV-BATCH-5
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });
       const activeSeason = await createSeason(
@@ -636,7 +626,6 @@ describe("Batches Integration", () => {
         ProductMother.softDeleted(),
       );
 
-      // Past expiry (harvested 4 days ago, 3 days shelf life)
       const expiredRes = await request(app.getHttpServer())
         .post("/api/v1/batches")
         .set(farmStaffHeader)
@@ -653,7 +642,6 @@ describe("Batches Integration", () => {
         API_ERROR_CODES.BATCH_EXPIRED_AT_INTAKE,
       );
 
-      // Future harvest timestamp
       const futureRes = await request(app.getHttpServer())
         .post("/api/v1/batches")
         .set(farmStaffHeader)
@@ -670,7 +658,6 @@ describe("Batches Integration", () => {
         API_ERROR_CODES.BATCH_HARVEST_DATE_INVALID,
       );
 
-      // Planning & completed seasons rejected
       for (const badSeason of [planningSeason, completedSeason]) {
         const seasonRes = await request(app.getHttpServer())
           .post("/api/v1/batches")
@@ -689,7 +676,6 @@ describe("Batches Integration", () => {
         );
       }
 
-      // Soft-deleted product rejected with 404
       const deletedProdRes = await request(app.getHttpServer())
         .post("/api/v1/batches")
         .set(farmStaffHeader)
@@ -708,7 +694,6 @@ describe("Batches Integration", () => {
     });
 
     it("compares harvestDate against season.startDate in Asia/Ho_Chi_Minh rather than UTC", async () => {
-      // Invariant: INV-BATCH-5
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });
 
@@ -764,7 +749,6 @@ describe("Batches Integration", () => {
 
   describe("GET /api/v1/batches", () => {
     it("supports productId, seasonId, status, search filters, sort, pagination metadata, and strict query validation", async () => {
-      // Invariant: INV-BATCH-DROP-1
       const farm = await createFarm(setup.db);
       const plot1 = await createPlot(setup.db, { farmId: farm.id });
       const plot2 = await createPlot(setup.db, { farmId: farm.id });
@@ -829,7 +813,6 @@ describe("Batches Integration", () => {
         hasPrevPage: false,
       });
 
-      // seasonId filter + sort by expirationDate:asc + pagination page/limit
       const pagedRes = await request(app.getHttpServer())
         .get(
           `/api/v1/batches?seasonId=${season2.id}&sort=expirationDate:asc&page=1&limit=1`,
@@ -872,7 +855,6 @@ describe("Batches Integration", () => {
         hasPrevPage: true,
       });
 
-      // Out-of-range page retains true total count
       const outOfRangeRes = await request(app.getHttpServer())
         .get(`/api/v1/batches?seasonId=${season2.id}&page=3&limit=1`)
         .set(farmStaffHeader)
@@ -884,7 +866,6 @@ describe("Batches Integration", () => {
       expect(outOfRangeBody.data).toEqual([]);
       expect(outOfRangeBody.meta?.total).toBe(2);
 
-      // Escaped wildcard search
       const bySearch = await request(app.getHttpServer())
         .get("/api/v1/batches?search=100_PCT")
         .set(farmStaffHeader)
@@ -894,7 +875,6 @@ describe("Batches Integration", () => {
           .data,
       ).toHaveLength(1);
 
-      // Unknown query param rejected
       await request(app.getHttpServer())
         .get("/api/v1/batches?unknown=1")
         .set(farmStaffHeader)
@@ -904,7 +884,6 @@ describe("Batches Integration", () => {
 
   describe("GET /api/v1/batches/:id", () => {
     it("returns batch detail even after product soft-delete and rejects missing ID", async () => {
-      // Invariant: INV-BATCH-DROP-1
       const product = await createProduct(setup.db);
       const batch = await createBatch(setup.db, { productId: product.id });
 
@@ -933,7 +912,6 @@ describe("Batches Integration", () => {
 
   describe("GET /api/v1/batches/:id/qr-label", () => {
     it("returns deterministic QR label payload built dynamically from configured public origin", async () => {
-      // Invariant: INV-QR-LABEL-2, INV-QR-LABEL-4, INV-BATCH-DROP-3
       const product = await createProduct(setup.db, {
         name: "Rau cải ngọt hữu cơ",
         unit: "500g",
@@ -1000,7 +978,6 @@ describe("Batches Integration", () => {
     });
 
     it("returns QR label for expired, sold-out, and soft-deleted-product batches", async () => {
-      // Invariant: INV-QR-LABEL-3
       const product = await createProduct(setup.db, {
         name: "Xà lách thủy canh",
         unit: "300g",
@@ -1032,10 +1009,9 @@ describe("Batches Integration", () => {
     });
 
     it("rejects malformed batch identifiers and returns not-found for missing batches", async () => {
-      // Invariant: INV-QR-LABEL-3
       for (const invalidId of [
         "not-a-uuid",
-        "550e8400-e29b-41d4-a716-446655440000", // UUIDv4
+        "550e8400-e29b-41d4-a716-446655440000",
       ]) {
         const invalidRes = await request(app.getHttpServer())
           .get(`/api/v1/batches/${invalidId}/qr-label`)
@@ -1058,7 +1034,6 @@ describe("Batches Integration", () => {
 
   describe("Database CHECK Constraints", () => {
     it("enforces positive initial_quantity, available <= initial, and expiration > harvest at PostgreSQL level", async () => {
-      // Invariant: INV-BATCH-2, INV-BATCH-4
       const season = await createSeason(setup.db, SeasonMother.active());
       const product = await createProduct(setup.db);
       const now = new Date();
@@ -1186,14 +1161,12 @@ describe("Batches Integration", () => {
         expirationDate: exp12h,
         status: BatchStatus.IN_STOCK,
       });
-      // Outside 48h threshold
       await createBatch(setup.db, {
         productId: product.id,
         seasonId: season.id,
         expirationDate: exp72h,
         status: BatchStatus.IN_STOCK,
       });
-      // Already expired
       await createBatch(setup.db, {
         productId: product.id,
         seasonId: season.id,

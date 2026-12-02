@@ -14,9 +14,6 @@ export class MailService {
     private readonly mailQueue: Queue<SendEmailPayload>,
   ) {}
 
-  /**
-   * Enqueues an email for asynchronous delivery via BullMQ.
-   */
   async sendMail(payload: SendEmailPayload): Promise<void> {
     await this.mailQueue.add(SEND_MAIL_JOB, payload, {
       attempts: 3,
@@ -33,9 +30,6 @@ export class MailService {
     );
   }
 
-  /**
-   * Enqueues an account email verification message.
-   */
   async sendVerificationEmail(
     to: string,
     fullName: string,
@@ -65,9 +59,6 @@ export class MailService {
     });
   }
 
-  /**
-   * Enqueues a password reset email routed to the user's surface origin.
-   */
   async sendPasswordResetEmail(
     to: string,
     fullName: string,
@@ -133,9 +124,6 @@ export class MailService {
     });
   }
 
-  /**
-   * Enqueues a Backoffice staff onboarding invitation email with a 24-hour password-setup link.
-   */
   async sendStaffInvitationEmail(
     to: string,
     fullName: string,
@@ -156,9 +144,6 @@ export class MailService {
     });
   }
 
-  /**
-   * Enqueues an administrator-initiated Backoffice credential reset email with a 24-hour link.
-   */
   async sendStaffCredentialResetEmail(
     to: string,
     fullName: string,

@@ -23,7 +23,6 @@ describe("MockPaymentDriver", () => {
 
   describe("createPaymentLink", () => {
     it("returns deterministic link metadata and stores the record", async () => {
-      // Invariant: INV-PAY-3
       const result = await driver.createPaymentLink({
         orderCode: 123456,
         amountVnd: 250_000,
@@ -43,7 +42,6 @@ describe("MockPaymentDriver", () => {
     });
 
     it("rejects invalid orderCode, amountVnd, or oversized description", async () => {
-      // Invariant: INV-PAY-3
       await expectErrorMessage(
         driver.createPaymentLink({
           orderCode: 0,

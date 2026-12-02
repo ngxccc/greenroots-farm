@@ -7,10 +7,6 @@ import { InventoryController } from "./inventory.controller";
 import { WasteLogsController } from "./waste-logs.controller";
 import { WasteLogsService } from "./waste-logs.service";
 
-/**
- * Inventory module hosting batch intake, shelf-life tracking,
- * periodic expiry transitions, QR label generation, and two-step waste write-off workflows.
- */
 @Module({
   imports: [FarmsModule],
   controllers: [BatchesController, InventoryController, WasteLogsController],

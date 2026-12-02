@@ -3,7 +3,6 @@ import { redactQueryParamSecret } from "./secret-redaction.util";
 
 describe("secret-redaction.util", () => {
   describe("redactQueryParamSecret", () => {
-    // Invariant: INV-GEO-2
     it("strips matching query parameters case-insensitively and removes raw secret occurrences", () => {
       const goongMsg =
         "Request to https://rsapi.goong.io/Place/Detail?API_KEY=secret-goong-123&place_id=p1 failed: secret-goong-123";
@@ -30,7 +29,6 @@ describe("secret-redaction.util", () => {
       expect(redactedVietmap).toContain("refid=r1");
     });
 
-    // Invariant: INV-GEO-2
     it("redacts matching query parameters when secret is omitted or empty", () => {
       const raw = "https://rsapi.goong.io/DistanceMatrix?api_key=leak-val&ok=1";
 

@@ -66,9 +66,6 @@ export class AuthService {
     private readonly mailService: MailService,
   ) {}
 
-  /**
-   * Checks whether a user's role is permitted on the given authentication surface.
-   */
   private isRoleAllowedForSurface(
     role: UserRole,
     surface: AuthSurface,
@@ -79,9 +76,6 @@ export class AuthService {
     return isStaffRole(role);
   }
 
-  /**
-   * Generates a short-lived access token with standard claims and an opaque refresh token.
-   */
   private async createTokenSession(
     userId: string,
     email: string,
@@ -127,13 +121,6 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  /**
-   * Lists non-expired active customer sessions for the authenticated user.
-   *
-   * @param userId Authenticated customer UUID (`jwt.sub`).
-   * @param currentSessionId Refresh session ID from `jwt.sid` to flag `isCurrent`.
-   * @returns Bounded closed projection ordered newest-first.
-   */
   async listCustomerSessions(
     userId: string,
     currentSessionId: string,
@@ -167,9 +154,6 @@ export class AuthService {
     }));
   }
 
-  /**
-   * Registers a customer account with unverified status and dispatches an activation email.
-   */
   async register(dto: RegisterDto): Promise<void> {
     const normalizedEmail = dto.email.toLowerCase().trim();
 
@@ -221,9 +205,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Verifies email token, activating the account for login.
-   */
   async verifyEmail(token: string): Promise<void> {
     const hashedToken = sha256(token);
 
@@ -262,9 +243,6 @@ export class AuthService {
       .where(eq(users.id, user.id));
   }
 
-  /**
-   * Resends verification email with anti-enumeration protection and 60-second cooldown.
-   */
   async resendVerificationEmail(dto: ResendVerificationDto): Promise<void> {
     const normalizedEmail = dto.email.toLowerCase().trim();
 
@@ -291,7 +269,6 @@ export class AuthService {
       return;
     }
 
-    // Enforce 60-second cooldown between resend attempts via Redis
     const cooldownKey = `auth:cooldown:resend:${user.id}`;
     let inCooldown = false;
     try {
@@ -338,9 +315,6 @@ export class AuthService {
     }
   }
 
-  /**
-   * Authenticates credentials, verifying surface role, email verification, and active status.
-   */
   async login(
     dto: LoginDto,
     surface: AuthSurface,
@@ -423,9 +397,6 @@ export class AuthService {
     };
   }
 
-  /**
-   * Rotates surface-bound refresh token atomically via DELETE ... RETURNING and issues a new pair.
-   */
   async refreshToken(
     dto: RefreshTokenDto,
     surface: AuthSurface,
@@ -511,9 +482,6 @@ export class AuthService {
     };
   }
 
-  /**
-   * Revokes current refresh session and optionally blacklists active access token in Redis.
-   */
   async logout(refreshToken?: string, accessToken?: string): Promise<void> {
     if (refreshToken) {
       const hashedIncoming = sha256(refreshToken);
@@ -543,9 +511,6 @@ export class AuthService {
     }
   }
 
-  /**
-   * Revokes all active refresh sessions for user and records global Redis blacklist key.
-   */
   async logoutAll(userId: string): Promise<void> {
     if (!userId) {
       throw new UnauthorizedException({
@@ -558,9 +523,6 @@ export class AuthService {
     await this.redisService.revokeUser(userId, AUTH_REVOCATION_TTL_SECONDS);
   }
 
-  /**
-   * Generates password recovery token with anti-enumeration protection.
-   */
   async forgotPassword(dto: ForgotPasswordDto): Promise<void> {
     const normalizedEmail = dto.email.toLowerCase().trim();
 
@@ -602,9 +564,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Resets password with valid token, marks email verified, and invalidates all existing sessions globally.
-   */
   async resetPassword(dto: ResetPasswordDto): Promise<void> {
     const hashedToken = sha256(dto.token);
 
@@ -652,18 +611,12 @@ export class AuthService {
       })
       .where(eq(users.id, user.id));
 
-    // Invalidate all active sessions in DB and access tokens in Redis
     await this.db
       .delete(refreshTokens)
       .where(eq(refreshTokens.userId, user.id));
     await this.redisService.revokeUser(user.id, AUTH_REVOCATION_TTL_SECONDS);
   }
 
-  /**
-   * Generates cryptographic credentials outside a database transaction for staff onboarding or resets.
-   *
-   * @returns Unusable scrypt password hash plus 24-hour raw/hashed reset token pair.
-   */
   async prepareStaffCredentials(): Promise<{
     unusablePasswordHash: string;
     rawToken: string;
@@ -681,11 +634,6 @@ export class AuthService {
     };
   }
 
-  /**
-   * Generates a fresh 24-hour staff reset token pair outside a database transaction.
-   *
-   * @returns Raw hex token, SHA-256 digest, and 24-hour expiration date.
-   */
   generateStaffResetToken(): {
     rawToken: string;
     tokenHash: string;
@@ -699,13 +647,6 @@ export class AuthService {
     };
   }
 
-  /**
-   * Creates an invited staff user row inside the caller's transaction per ADR-0020.
-   *
-   * @param tx Active database transaction.
-   * @param input Normalized staff identity and hashed reset credentials.
-   * @returns Created staff projection excluding secret columns.
-   */
   async createStaffIdentity(
     tx: DrizzleTx,
     input: {
@@ -740,14 +681,6 @@ export class AuthService {
     return created;
   }
 
-  /**
-   * Persists a SHA-256 credential-reset token inside the caller's transaction per ADR-0020.
-   *
-   * @param tx Active database transaction.
-   * @param userId Target staff user ID.
-   * @param tokenHash SHA-256 digest of the new reset token.
-   * @param expiresAt Expiration timestamp for the reset token.
-   */
   async issueStaffResetToken(
     tx: DrizzleTx,
     userId: string,

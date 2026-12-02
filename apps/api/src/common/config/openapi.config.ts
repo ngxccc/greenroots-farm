@@ -5,9 +5,6 @@ import type { Request, Response } from "express";
 import { API_VERSION } from "./version.config";
 import { cleanupOpenApiDoc } from "nestjs-zod";
 
-/**
- * Builds the OpenAPI 3.1 document for the GreenRoots Farm API.
- */
 export function createOpenApiDocument(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle("GreenRoots Farm API")
@@ -66,10 +63,6 @@ export function createOpenApiDocument(app: INestApplication) {
   return document;
 }
 
-/**
- * Serves the raw OpenAPI JSON at `/openapi.json` and interactive Scalar
- * documentation at `/api/docs`.
- */
 export function setupOpenApiAndScalar(app: INestApplication): void {
   const document = createOpenApiDocument(app);
 

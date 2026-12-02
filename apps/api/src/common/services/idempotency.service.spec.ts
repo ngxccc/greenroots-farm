@@ -96,7 +96,6 @@ describe("IdempotencyService", () => {
     });
 
     it("fails closed when stored Redis record is corrupted JSON", () => {
-      // Invariant: INV-IDEMP-4
       mockRedis.store.set(`${IDEMPOTENCY_KEY_PREFIX}${validKey}`, {
         value: "not-valid-json",
       });
@@ -106,7 +105,6 @@ describe("IdempotencyService", () => {
     });
 
     it("returns cached response when replayed with identical payload", async () => {
-      // Invariant: INV-IDEMP-1
       const canonicalPayload = { items: [{ id: "prod-1", quantity: 2 }] };
       const reorderedPayload = { items: [{ quantity: 2, id: "prod-1" }] };
 
@@ -124,7 +122,6 @@ describe("IdempotencyService", () => {
     });
 
     it("rejects request when payload differs from original request", async () => {
-      // Invariant: INV-IDEMP-2
       await service.acquire(validKey, { amount: 1000 });
       await service.complete(validKey, 200, { success: true });
 
@@ -134,7 +131,6 @@ describe("IdempotencyService", () => {
     });
 
     it("rejects concurrent request when existing key is still PROCESSING", () => {
-      // Invariant: INV-IDEMP-3
       void service.acquire(validKey, defaultPayload);
 
       expect(service.acquire(validKey, defaultPayload)).rejects.toThrow(
@@ -143,7 +139,6 @@ describe("IdempotencyService", () => {
     });
 
     it("rejects request on SET NX race condition", () => {
-      // Invariant: INV-IDEMP-3
       mockRedis.setForceNxNull(true);
 
       expect(service.acquire(validKey, defaultPayload)).rejects.toThrow(
@@ -152,7 +147,6 @@ describe("IdempotencyService", () => {
     });
 
     it("fails closed when Redis GET fails while checking existing record", () => {
-      // Invariant: INV-IDEMP-4
       mockRedis.setForceNxNull(true);
       mockRedis.setThrowOnGet(true);
 
@@ -162,7 +156,6 @@ describe("IdempotencyService", () => {
     });
 
     it("fails closed when Redis connection is lost", () => {
-      // Invariant: INV-IDEMP-4
       mockRedis.setThrow(true);
 
       expect(service.acquire(validKey, defaultPayload)).rejects.toThrow(
@@ -289,7 +282,6 @@ describe("IdempotencyService", () => {
 
   describe("release", () => {
     it("deletes record from Redis so client can retry", async () => {
-      // Invariant: INV-IDEMP-5
       await service.acquire(validKey, defaultPayload);
       expect(mockRedis.store.has(`${IDEMPOTENCY_KEY_PREFIX}${validKey}`)).toBe(
         true,

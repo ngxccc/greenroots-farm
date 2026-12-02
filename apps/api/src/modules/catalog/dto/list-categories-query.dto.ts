@@ -30,30 +30,18 @@ function withCategoryFilterGuard<
   );
 }
 
-/**
- * Zod schema for public paginated category listing (`GET /api/v1/categories`).
- */
 export const listCategoriesQuerySchema = withCategoryFilterGuard(
   z.object(baseListCategoriesShape).strict(),
 );
 
-/**
- * Validated public category listing query parameters.
- */
 export type ListCategoriesQuery = z.infer<typeof listCategoriesQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/categories`.
- */
 export class ListCategoriesQueryDto extends createZodDto(
   listCategoriesQuerySchema,
 ) {
   public static readonly zodSchema = listCategoriesQuerySchema;
 }
 
-/**
- * Zod schema for backoffice paginated category listing (`GET /api/v1/admin/categories`).
- */
 export const adminListCategoriesQuerySchema = withCategoryFilterGuard(
   z
     .object({
@@ -63,16 +51,10 @@ export const adminListCategoriesQuerySchema = withCategoryFilterGuard(
     .strict(),
 );
 
-/**
- * Validated backoffice category listing query parameters.
- */
 export type AdminListCategoriesQuery = z.infer<
   typeof adminListCategoriesQuerySchema
 >;
 
-/**
- * Query parameters DTO for `GET /api/v1/admin/categories`.
- */
 export class AdminListCategoriesQueryDto extends createZodDto(
   adminListCategoriesQuerySchema,
 ) {

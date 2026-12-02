@@ -71,10 +71,6 @@ const CATEGORY_SORT_EXPRESSIONS = new Map<CategorySortOption, SQL[]>([
   ["createdAt:desc", [desc(categories.createdAt), desc(categories.id)]],
 ]);
 
-/**
- * Manages catalog categories CRUD, two-level hierarchy constraints,
- * soft-delete dependency guards, and public/admin visibility scopes.
- */
 @Injectable()
 export class CategoriesService {
   constructor(
@@ -82,9 +78,6 @@ export class CategoriesService {
     private readonly db: DrizzleDB,
   ) {}
 
-  /**
-   * Lists non-deleted categories with pagination, filtering, and whitelisted sorting.
-   */
   async listCategories(
     query: ListCategoriesQuery | AdminListCategoriesQuery,
     scope: CatalogVisibilityScope,
@@ -144,9 +137,6 @@ export class CategoriesService {
     };
   }
 
-  /**
-   * Fetches a single non-deleted category by UUIDv7 for backoffice management.
-   */
   async getAdminCategoryById(categoryId: string): Promise<CategoryProjection> {
     const [row] = await this.db
       .select(CATEGORY_COLUMNS)
@@ -164,9 +154,6 @@ export class CategoriesService {
     return this.toCategoryProjection(row);
   }
 
-  /**
-   * Creates a category while enforcing two-level hierarchy and active uniqueness.
-   */
   async createCategory(
     input: CreateCategoryInput,
   ): Promise<CategoryProjection> {
@@ -226,9 +213,6 @@ export class CategoriesService {
     }
   }
 
-  /**
-   * Updates mutable category fields while preserving two-level hierarchy and uniqueness.
-   */
   async updateCategory(
     categoryId: string,
     input: UpdateCategoryInput,
@@ -338,9 +322,6 @@ export class CategoriesService {
     }
   }
 
-  /**
-   * Soft-deletes a category after verifying no live child categories or products depend on it.
-   */
   async deleteCategory(categoryId: string): Promise<void> {
     await this.db.transaction(async (tx) => {
       // Lock the category row first (categories -> products) to serialize against concurrent product assignments.

@@ -187,7 +187,6 @@ describe("VietmapShippingDriver", () => {
     });
 
     it("surfaces Vietmap error code and messages when matrix returns non-OK payload", async () => {
-      // Invariant: INV-SHIP-1
       const loggedWarnings: string[] = [];
       const logger = (
         driver as unknown as { logger: { warn: (msg: string) => void } }
@@ -234,8 +233,6 @@ describe("VietmapShippingDriver", () => {
     });
 
     it("falls back to HaversineShippingDriver on locked or unauthorized upstream responses and redacts secrets", async () => {
-      // Invariant: INV-GEO-2
-      // Invariant: INV-SHIP-1
       const loggedWarnings: string[] = [];
       const logger = (
         driver as unknown as { logger: { warn: (msg: string) => void } }

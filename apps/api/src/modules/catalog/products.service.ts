@@ -127,10 +127,6 @@ const PRODUCT_SORT_EXPRESSIONS = new Map<ProductSortOption, SQL[]>([
   ["name:desc", [desc(products.name), desc(products.id)]],
 ]);
 
-/**
- * Manages catalog products CRUD, effective-price filtering/sorting,
- * two-level category filtering, and category lock ordering.
- */
 @Injectable()
 export class ProductsService {
   constructor(
@@ -138,9 +134,6 @@ export class ProductsService {
     private readonly db: DrizzleDB,
   ) {}
 
-  /**
-   * Lists non-deleted products with pagination, certification/price/category filters, and sorting.
-   */
   async listProducts(
     query: ListProductsQuery | AdminListProductsQuery,
     scope: CatalogVisibilityScope,
@@ -246,10 +239,6 @@ export class ProductsService {
     };
   }
 
-  /**
-   * Fetches an active, non-deleted product by slug (requiring an active category)
-   * along with its deterministic FEFO active batch trace and near-expiry rescue summary.
-   */
   async getPublicProductBySlug(slug: string): Promise<ProductDetailProjection> {
     const [row] = await this.db
       .select({
@@ -287,9 +276,6 @@ export class ProductsService {
     };
   }
 
-  /**
-   * Fetches a non-deleted product by UUIDv7 regardless of `isActive` for backoffice management.
-   */
   async getAdminProductById(productId: string): Promise<ProductProjection> {
     const [row] = await this.db
       .select({
@@ -318,9 +304,6 @@ export class ProductsService {
     return this.toProductProjection(row);
   }
 
-  /**
-   * Creates a product while locking its target category `FOR SHARE` to prevent concurrent category deletion.
-   */
   async createProduct(input: CreateProductInput): Promise<ProductProjection> {
     try {
       const joined = await this.db.transaction(async (tx) => {
@@ -377,10 +360,6 @@ export class ProductsService {
     }
   }
 
-  /**
-   * Updates mutable fields on an active/non-deleted product while enforcing
-   * cross-field `salePrice <= basePrice` invariants under a row lock.
-   */
   async updateProduct(
     productId: string,
     input: UpdateProductInput,
@@ -524,9 +503,6 @@ export class ProductsService {
     }
   }
 
-  /**
-   * Soft-deletes a product while leaving historical batches and order items intact.
-   */
   async deleteProduct(productId: string): Promise<void> {
     const now = new Date();
     const [deleted] = await this.db

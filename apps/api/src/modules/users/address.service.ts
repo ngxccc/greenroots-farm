@@ -24,10 +24,6 @@ import { GeocodingService } from "@/modules/geocoding/geocoding.service";
 import type { Address, CreateAddressInput, UpdateAddressInput } from "./dto";
 import type { ResolvedQuoteAddress } from "./users.interface";
 
-/**
- * Closed Drizzle column projection for customer address responses.
- * Excludes `userId` and internal cached `latitude`/`longitude` coordinates (`INV-SHIP-2`).
- */
 export const ADDRESS_COLUMNS = {
   id: userAddresses.id,
   receiverName: userAddresses.receiverName,
@@ -50,9 +46,6 @@ const ADDRESS_QUOTE_COLUMNS = {
 type AddressRow = Pick<UserAddress, keyof typeof ADDRESS_COLUMNS>;
 type AddressQuoteRow = Pick<UserAddress, keyof typeof ADDRESS_QUOTE_COLUMNS>;
 
-/**
- * Manages customer delivery addresses, server-side place geocoding, 10-row caps, and single-default guarantees.
- */
 @Injectable()
 export class AddressService {
   constructor(
@@ -117,12 +110,6 @@ export class AddressService {
     }
   }
 
-  /**
-   * Lists saved delivery addresses for a live user ordered with the default address first.
-   *
-   * @param sub Authenticated user ID from JWT `sub`.
-   * @returns Closed `Address` array ordered by `isDefault DESC, createdAt DESC`.
-   */
   async listAddresses(sub: string): Promise<Address[]> {
     await this.ensureLiveUser(this.db, sub, false);
 
@@ -135,13 +122,6 @@ export class AddressService {
     return rows.map((row) => this.toAddress(row));
   }
 
-  /**
-   * Creates a new delivery address with server-resolved place coordinates and district metadata (`INV-GEO-1`).
-   *
-   * @param sub Authenticated user ID from JWT `sub`.
-   * @param input Validated creation payload (`placeId` only, no client coordinates or `city`).
-   * @returns Newly persisted `Address` projection.
-   */
   async createAddress(
     sub: string,
     input: CreateAddressInput,
@@ -199,14 +179,6 @@ export class AddressService {
     });
   }
 
-  /**
-   * Updates mutable content fields on an owned address and recomputes cached coordinates on placeId change.
-   *
-   * @param sub Authenticated user ID from JWT `sub`.
-   * @param addressId Target address UUIDv7 identifier.
-   * @param patch Validated partial patch containing at least one mutable field.
-   * @returns Updated `Address` projection.
-   */
   async updateAddress(
     sub: string,
     addressId: string,
@@ -250,13 +222,6 @@ export class AddressService {
     });
   }
 
-  /**
-   * Marks an owned address as the account's sole default delivery address.
-   *
-   * @param sub Authenticated user ID from JWT `sub`.
-   * @param addressId Target address UUIDv7 identifier.
-   * @returns Updated (or already default) `Address` projection.
-   */
   async setDefaultAddress(sub: string, addressId: string): Promise<Address> {
     return this.db.transaction(async (tx) => {
       await this.ensureLiveUser(tx, sub, true);
@@ -300,12 +265,6 @@ export class AddressService {
     });
   }
 
-  /**
-   * Hard-deletes an owned address and promotes the most recently created remaining address if it was default.
-   *
-   * @param sub Authenticated user ID from JWT `sub`.
-   * @param addressId Target address UUIDv7 identifier.
-   */
   async removeAddress(sub: string, addressId: string): Promise<void> {
     await this.db.transaction(async (tx) => {
       await this.ensureLiveUser(tx, sub, true);
@@ -361,14 +320,6 @@ export class AddressService {
     };
   }
 
-  /**
-   * Resolves an owned address (or the account's default address) with persisted server-resolved coordinates
-   * for downstream checkout and subscription fee estimation.
-   *
-   * @param sub Authenticated user ID from JWT `sub`.
-   * @param addressId Optional address UUIDv7; falls back to the account's default address when omitted.
-   * @returns Formatted shipping address snapshot, recipient contact details, and persisted coordinates.
-   */
   async resolveAddressForQuote(
     sub: string,
     addressId?: string,
@@ -392,12 +343,6 @@ export class AddressService {
     return this.toResolvedQuoteAddress(row);
   }
 
-  /**
-   * Resolves the account's default saved address when present, returning `null` if no address exists yet.
-   *
-   * @param sub Authenticated user ID from JWT `sub`.
-   * @returns Default `ResolvedQuoteAddress` or `null` when the customer has no saved addresses.
-   */
   async resolveOptionalDefaultAddressForQuote(
     sub: string,
   ): Promise<ResolvedQuoteAddress | null> {

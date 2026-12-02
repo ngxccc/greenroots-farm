@@ -45,18 +45,11 @@ redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[3])
 return 1
 `;
 
-/**
- * Outcome returned by `TraceCacheService.readCachedTrace` for a batch lookup.
- */
 export type TraceCacheReadResult =
   | { readonly status: "hit"; readonly data: TraceRecordProjection }
   | { readonly status: "negative_hit" }
   | { readonly status: "miss"; readonly redisError: boolean };
 
-/**
- * Manages fail-open Redis cache-aside reads, UUID farm-epoch versioning,
- * 30s negative miss markers, and race-safe `UNLINK` invalidation for batch traces.
- */
 @Injectable()
 export class TraceCacheService {
   private readonly logger = new Logger(TraceCacheService.name);
@@ -67,12 +60,6 @@ export class TraceCacheService {
     private readonly redisService: RedisService,
   ) {}
 
-  /**
-   * Reads a cached batch trace or negative-miss marker in a single Redis `MGET` round-trip.
-   *
-   * @param batchCode Normalized uppercase batch code.
-   * @returns Cache hit, negative hit, or miss status (failing open on Redis errors).
-   */
   async readCachedTrace(batchCode: string): Promise<TraceCacheReadResult> {
     let mgetResult: (string | null)[];
 
@@ -109,12 +96,6 @@ export class TraceCacheService {
     return { status: "hit", data: parsedEnvelope.data };
   }
 
-  /**
-   * Ensures `trace:farm_ver:v1` holds an opaque UUID nonce before DB backfill,
-   * preventing post-eviction integer version collisions.
-   *
-   * @returns Active farm version nonce, or `null` if Redis is unavailable.
-   */
   async ensureFarmVersion(): Promise<string | null> {
     try {
       const client = this.redisService.getClient();
@@ -133,16 +114,6 @@ export class TraceCacheService {
     }
   }
 
-  /**
-   * Atomically backfills a serialized trace projection via Lua if `trace:farm_ver:v1`
-   * still matches `farmVersion` and no concurrent write invalidated the batch code
-   * after `readStartedAtMs`.
-   *
-   * @param batchCode Normalized uppercase batch code.
-   * @param farmVersion Farm epoch nonce observed before the DB read.
-   * @param data Complete redacted public trace projection.
-   * @param readStartedAtMs Epoch milliseconds captured before reading PostgreSQL.
-   */
   async backfillTrace(
     batchCode: string,
     farmVersion: string,
@@ -171,11 +142,6 @@ export class TraceCacheService {
     }
   }
 
-  /**
-   * Stores a 30-second negative-cache marker for a syntactically valid missing batch code.
-   *
-   * @param batchCode Normalized uppercase batch code.
-   */
   async writeNegativeCache(batchCode: string): Promise<void> {
     try {
       await this.redisService
@@ -188,9 +154,6 @@ export class TraceCacheService {
     }
   }
 
-  /**
-   * Rotates the singleton farm epoch nonce in `O(1)` after `farms` updates commit.
-   */
   async rotateFarmVersion(): Promise<void> {
     try {
       const client = this.redisService.getClient();
@@ -207,12 +170,6 @@ export class TraceCacheService {
     }
   }
 
-  /**
-   * Invalidates cached trace projections and negative-cache markers for a list of batch codes.
-   * Exported through `FarmsModule` for downstream batch/inventory/order mutations.
-   *
-   * @param batchCodes Raw or normalized batch codes to unlink.
-   */
   async invalidateByBatchCodes(batchCodes: readonly string[]): Promise<void> {
     const normalizedCodes = Array.from(
       new Set(
@@ -258,11 +215,6 @@ export class TraceCacheService {
     }
   }
 
-  /**
-   * Invalidates cached trace projections for every batch belonging to a cultivation season.
-   *
-   * @param seasonId Season UUIDv7 whose logs or metadata changed.
-   */
   async invalidateBySeasonId(seasonId: string): Promise<void> {
     try {
       const rows = await this.db
@@ -278,11 +230,6 @@ export class TraceCacheService {
     }
   }
 
-  /**
-   * Invalidates cached trace projections for every batch produced on a cultivation plot.
-   *
-   * @param plotId Plot UUIDv7 whose metadata or laboratory results changed.
-   */
   async invalidateByPlotId(plotId: string): Promise<void> {
     try {
       const rows = await this.db
@@ -336,12 +283,6 @@ export class TraceCacheService {
     return `${TRACE_RECENT_CACHE_PREFIX}${limit}`;
   }
 
-  /**
-   * Reads the cached list of recent harvested batches for a given limit.
-   *
-   * @param limit Requested list size.
-   * @returns Cached list when present and valid, or `null` on miss/Redis error.
-   */
   async readCachedRecentBatches(
     limit: number,
   ): Promise<RecentTraceBatchItemProjection[] | null> {
@@ -370,12 +311,6 @@ export class TraceCacheService {
     }
   }
 
-  /**
-   * Caches the public list of recent harvested batches with a short 60s TTL.
-   *
-   * @param limit Requested list size.
-   * @param items Redacted recent batch projections.
-   */
   async writeCachedRecentBatches(
     limit: number,
     items: readonly RecentTraceBatchItemProjection[],

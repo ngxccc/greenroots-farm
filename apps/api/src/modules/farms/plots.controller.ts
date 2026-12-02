@@ -41,9 +41,6 @@ import {
 import { FARMS_ROUTES } from "./farms.routes";
 import { PlotsService } from "./plots.service";
 
-/**
- * Cultivation plots CRUD endpoints (`/api/v1/plots`).
- */
 @ApiTags(FARMS_ROUTES.TAG)
 @Controller({ path: FARMS_ROUTES.PLOTS_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

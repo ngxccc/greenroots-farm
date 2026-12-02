@@ -65,10 +65,6 @@ const BLOCKING_SEASON_STATUSES = [
   SeasonStatus.ACTIVE,
 ] as const;
 
-/**
- * Manages cultivation plots CRUD, soft-delete filtering, active-code uniqueness,
- * and active-season deletion protection.
- */
 @Injectable()
 export class PlotsService {
   constructor(
@@ -77,9 +73,6 @@ export class PlotsService {
     private readonly traceCacheService: TraceCacheService,
   ) {}
 
-  /**
-   * Lists active (non-soft-deleted) plots with pagination, search, and whitelisted sorting.
-   */
   async listPlots(
     query: ListPlotsQuery,
   ): Promise<{ items: PlotProjection[]; meta: PaginationMetaDto }> {
@@ -123,9 +116,6 @@ export class PlotsService {
     };
   }
 
-  /**
-   * Fetches a single active plot by UUIDv7, excluding soft-deleted rows.
-   */
   async getPlotById(plotId: string): Promise<PlotProjection> {
     const [row] = await this.db
       .select(PLOT_COLUMNS)
@@ -143,9 +133,6 @@ export class PlotsService {
     return this.toPlotProjection(row);
   }
 
-  /**
-   * Creates a plot under the singleton farm while enforcing active `plotCode` uniqueness.
-   */
   async createPlot(input: CreatePlotInput): Promise<PlotProjection> {
     const [singletonFarm] = await this.db
       .select({ id: farms.id })
@@ -184,9 +171,6 @@ export class PlotsService {
     }
   }
 
-  /**
-   * Updates mutable fields on an active plot while preserving active `plotCode` uniqueness.
-   */
   async updatePlot(
     plotId: string,
     input: UpdatePlotInput,
@@ -227,10 +211,6 @@ export class PlotsService {
     }
   }
 
-  /**
-   * Soft-deletes a plot inside a transaction after verifying no `planning` or
-   * `active` season still depends on it.
-   */
   async deletePlot(plotId: string): Promise<void> {
     await this.db.transaction(async (tx) => {
       // Lock the parent plot first (plots -> seasons) so concurrent season creation serializes cleanly.

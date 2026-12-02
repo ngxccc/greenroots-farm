@@ -793,7 +793,6 @@ describe("AuthService", () => {
     });
 
     it("passes isStaff=true when dispatching password reset email for staff roles", async () => {
-      // Invariant: INV-3
       mockDb.setSelectResult([
         {
           id: "staff-id",

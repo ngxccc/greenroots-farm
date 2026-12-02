@@ -7,9 +7,6 @@ import { GEOCODING_DRIVER_TOKEN } from "./geocoding.constant";
 import { GeocodingController } from "./geocoding.controller";
 import { GeocodingService } from "./geocoding.service";
 
-/**
- * Provides place autocomplete and server-side `placeId` coordinate resolution.
- */
 @Module({
   controllers: [GeocodingController],
   providers: [

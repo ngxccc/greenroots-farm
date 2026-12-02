@@ -111,7 +111,6 @@ describe("Catalog Integration", () => {
 
   describe("GET /api/v1/categories", () => {
     it("lists only active non-deleted categories with pagination and sorting", async () => {
-      // Invariant: INV-CAT-1
       const c1 = await createCategory(
         setup.db,
         CategoryMother.root({
@@ -236,7 +235,6 @@ describe("Catalog Integration", () => {
 
   describe("POST / PATCH / DELETE /api/v1/categories", () => {
     it("enforces RBAC, kebab-case slug, two-level hierarchy, and soft-delete slug reuse", async () => {
-      // Invariant: INV-CAT-2, INV-CAT-3, INV-CAT-4
       await request(app.getHttpServer())
         .post("/api/v1/categories")
         .set(customerHeader)
@@ -274,7 +272,6 @@ describe("Catalog Integration", () => {
         .expect(201);
       const childId = (childRes.body as ApiResponse<CategorySchema>).data.id;
 
-      // Grandchild (depth 3) rejected
       const depthRes = await request(app.getHttpServer())
         .post("/api/v1/categories")
         .set(salesHeader)
@@ -284,7 +281,6 @@ describe("Catalog Integration", () => {
         API_ERROR_CODES.CATEGORY_HIERARCHY_INVALID,
       );
 
-      // Demoting root that already has child rejected
       const otherRoot = await createCategory(setup.db, CategoryMother.root());
       const demoteRes = await request(app.getHttpServer())
         .patch(`/api/v1/categories/${rootId}`)
@@ -295,7 +291,6 @@ describe("Catalog Integration", () => {
         API_ERROR_CODES.CATEGORY_HIERARCHY_INVALID,
       );
 
-      // Cannot delete root while child exists
       const hasChildrenRes = await request(app.getHttpServer())
         .delete(`/api/v1/categories/${rootId}`)
         .set(salesHeader)
@@ -304,7 +299,6 @@ describe("Catalog Integration", () => {
         API_ERROR_CODES.CATEGORY_HAS_CHILDREN,
       );
 
-      // Link product to child, then verify delete blocks until product is soft-deleted
       const prod = await createProduct(setup.db, { categoryId: childId });
       const hasProductsRes = await request(app.getHttpServer())
         .delete(`/api/v1/categories/${childId}`)
@@ -324,7 +318,6 @@ describe("Catalog Integration", () => {
         .set(superAdminHeader)
         .expect(204);
 
-      // Reuse deleted child's slug and name immediately
       await request(app.getHttpServer())
         .post("/api/v1/categories")
         .set(salesHeader)
@@ -352,7 +345,6 @@ describe("Catalog Integration", () => {
 
   describe("GET /api/v1/products and GET /api/v1/products/:slug", () => {
     it("filters by VietGAP, USDA, effective price range, two-level categoryId/categorySlug, and sort", async () => {
-      // Invariant: INV-CAT-1, INV-PROD-1
       const rootCat = await createCategory(
         setup.db,
         CategoryMother.root({ name: "Rau củ quả", slug: "rau-cu-qua" }),
@@ -394,7 +386,6 @@ describe("Catalog Integration", () => {
           isUsda: true,
         }),
       );
-      // Hidden product + product inside inactive category must never appear publicly
       await createProduct(
         setup.db,
         ProductMother.inactive({
@@ -408,7 +399,6 @@ describe("Catalog Integration", () => {
         isActive: true,
       });
 
-      // Filter by root categoryId includes childCat's tomato
       const byRootIdRes = await request(app.getHttpServer())
         .get(`/api/v1/products?categoryId=${rootCat.id}`)
         .expect(200);
@@ -418,7 +408,6 @@ describe("Catalog Integration", () => {
         ),
       ).toEqual([tomatoSale.id]);
 
-      // Filter by root categorySlug includes childCat's tomato
       const byRootSlugRes = await request(app.getHttpServer())
         .get("/api/v1/products?categorySlug=rau-cu-qua")
         .expect(200);
@@ -428,7 +417,6 @@ describe("Catalog Integration", () => {
         ),
       ).toEqual([tomatoSale.id]);
 
-      // Filter effective price <= 30000 matches tomatoSale (basePrice 45k, salePrice 28k)
       const priceRes = await request(app.getHttpServer())
         .get("/api/v1/products?minPriceVnd=20000&maxPriceVnd=30000")
         .expect(200);
@@ -436,7 +424,6 @@ describe("Catalog Integration", () => {
         (priceRes.body as ApiResponse<ProductSchema[]>).data.map((p) => p.id),
       ).toEqual([tomatoSale.id]);
 
-      // Filter isUsda=true & sort=price:asc
       const usdaRes = await request(app.getHttpServer())
         .get("/api/v1/products?isVietGap=true&isUsda=true")
         .expect(200);
@@ -451,7 +438,6 @@ describe("Catalog Integration", () => {
         (sortedRes.body as ApiResponse<ProductSchema[]>).data.map((p) => p.id),
       ).toEqual([tomatoSale.id, spinachUsda.id]);
 
-      // Public slug lookup returns active product and hides inactive/inactive-category items
       const slugRes = await request(app.getHttpServer())
         .get("/api/v1/products/ca-chua-bi")
         .expect(200);
@@ -466,7 +452,6 @@ describe("Catalog Integration", () => {
         .get("/api/v1/products/trong-danh-muc-an")
         .expect(404);
 
-      // Admin route still exposes active product under inactive category
       const adminVisibleRes = await request(app.getHttpServer())
         .get("/api/v1/admin/products?q=trong-danh-muc-an")
         .set(salesHeader)
@@ -505,7 +490,6 @@ describe("Catalog Integration", () => {
     });
 
     it("aggregates sellable in_stock and near_expiry batches while excluding expired, sold_out, pending waste, and hidden products", async () => {
-      // Invariant: INV-PROD-3, INV-PROD-5
       const activeCat = await createCategory(setup.db, CategoryMother.root());
       const inactiveCat = await createCategory(
         setup.db,
@@ -558,7 +542,6 @@ describe("Catalog Integration", () => {
       });
 
       const nowMs = Date.now();
-      // Sellable: in_stock (12.50) + near_expiry (3.25) = 15.75
       const tomatoInStockBatch = await createBatch(
         setup.db,
         BatchMother.inStock({
@@ -621,7 +604,6 @@ describe("Catalog Integration", () => {
         }),
       );
 
-      // Product with only expired batch remains readable with availableQuantity 0
       await createBatch(
         setup.db,
         BatchMother.expired({
@@ -710,7 +692,6 @@ describe("Catalog Integration", () => {
         .get(`/api/v1/products/${deletedCategoryProduct.slug}`)
         .expect(404);
 
-      // Admin endpoints also exclude soft-deleted products/categories even with sellable batches
       const adminListRes = await request(app.getHttpServer())
         .get("/api/v1/admin/products")
         .set(salesHeader)
@@ -734,7 +715,6 @@ describe("Catalog Integration", () => {
     });
 
     it("excludes a batch whose expiration_date equals NOW() exactly", async () => {
-      // Invariant: INV-PROD-3
       const cat = await createCategory(setup.db, CategoryMother.root());
       const product = await createProduct(setup.db, {
         categoryId: cat.id,
@@ -765,7 +745,6 @@ describe("Catalog Integration", () => {
     });
 
     it("returns null activeBatchTrace and rescueProgress when product has only non-sellable batches", async () => {
-      // Invariant: INV-PROD-6
       const cat = await createCategory(setup.db, CategoryMother.root());
       const product = await createProduct(setup.db, {
         categoryId: cat.id,
@@ -792,7 +771,6 @@ describe("Catalog Integration", () => {
     });
 
     it("selects earliest FEFO sellable batch with deterministic id tie-break and omits rescueProgress for in_stock", async () => {
-      // Invariant: INV-PROD-6, INV-PROD-7
       const cat = await createCategory(setup.db, CategoryMother.root());
       const product = await createProduct(setup.db, {
         categoryId: cat.id,
@@ -864,7 +842,6 @@ describe("Catalog Integration", () => {
     });
 
     it("exposes redacted rescueProgress without leaking batch quantities or discount fields when FEFO batch is near_expiry", async () => {
-      // Invariant: INV-PROD-6, INV-PROD-7, INV-PROD-8
       const cat = await createCategory(setup.db, CategoryMother.root());
       const product = await createProduct(setup.db, {
         categoryId: cat.id,
@@ -901,7 +878,6 @@ describe("Catalog Integration", () => {
         }),
       );
 
-      // Soft-delete plot post-harvest to confirm historical trace continuity (INV-PROD-8)
       await setup.db
         .update(plots)
         .set({ deletedAt: new Date() })
@@ -935,7 +911,6 @@ describe("Catalog Integration", () => {
     });
 
     it("computes zero claimedPercent when near_expiry batch has full availableQuantity", async () => {
-      // Invariant: INV-PROD-7
       const cat = await createCategory(setup.db, CategoryMother.root());
       const product = await createProduct(setup.db, {
         categoryId: cat.id,
@@ -965,10 +940,8 @@ describe("Catalog Integration", () => {
 
   describe("GET /api/v1/admin/products and mutations POST / PATCH / DELETE /api/v1/products", () => {
     it("creates, updates, enforces price and media invariants, and reuses slug after soft delete", async () => {
-      // Invariant: INV-CAT-4, INV-PROD-1, INV-PROD-2
       const cat = await createCategory(setup.db, CategoryMother.root());
 
-      // RBAC check
       await request(app.getHttpServer())
         .post("/api/v1/products")
         .set(customerHeader)
@@ -980,7 +953,6 @@ describe("Catalog Integration", () => {
         })
         .expect(403);
 
-      // Negative price and salePrice > basePrice rejected
       await request(app.getHttpServer())
         .post("/api/v1/products")
         .set(salesHeader)
@@ -1004,7 +976,6 @@ describe("Catalog Integration", () => {
         })
         .expect(400);
 
-      // Cross-folder or duplicate image URL rejected
       await request(app.getHttpServer())
         .post("/api/v1/products")
         .set(salesHeader)
@@ -1032,7 +1003,6 @@ describe("Catalog Integration", () => {
         })
         .expect(400);
 
-      // Valid create with null imageUrls normalizes to [] and strips XSS
       const nullImgRes = await request(app.getHttpServer())
         .post("/api/v1/products")
         .set(salesHeader)
@@ -1051,7 +1021,6 @@ describe("Catalog Integration", () => {
       expect(nullImgProduct.name).toBe("Rau cải xanh");
       expect(nullImgProduct.description).toBe("Tươi sạch");
 
-      // Path traversal in imageUrls rejected
       await request(app.getHttpServer())
         .post("/api/v1/products")
         .set(salesHeader)
@@ -1066,7 +1035,6 @@ describe("Catalog Integration", () => {
         })
         .expect(400);
 
-      // Valid create with imageUrls
       const createRes = await request(app.getHttpServer())
         .post("/api/v1/products")
         .set(salesHeader)
@@ -1086,7 +1054,6 @@ describe("Catalog Integration", () => {
       expect(created.imageUrls).toEqual([img]);
       expect(created.availableQuantity).toBe(0);
 
-      // Admin reads inactive product by list & :id (while rejecting unauthorized roles)
       await request(app.getHttpServer())
         .get("/api/v1/admin/products")
         .expect(401);
@@ -1117,7 +1084,6 @@ describe("Catalog Integration", () => {
         (adminDetailRes.body as ApiResponse<ProductSchema>).data.slug,
       ).toBe("bi-do-ho-lo");
 
-      // Partial PATCH raising salePrice above persisted basePrice -> 422 PRODUCT_PRICE_INVALID
       const badPatchRes = await request(app.getHttpServer())
         .patch(`/api/v1/products/${created.id}`)
         .set(salesHeader)
@@ -1127,7 +1093,6 @@ describe("Catalog Integration", () => {
         API_ERROR_CODES.PRODUCT_PRICE_INVALID,
       );
 
-      // Partial PATCH updating name keeps slug immutable & clears salePriceVnd
       const patchRes = await request(app.getHttpServer())
         .patch(`/api/v1/products/${created.id}`)
         .set(adminHeader)
@@ -1138,7 +1103,6 @@ describe("Catalog Integration", () => {
       expect(patched.slug).toBe("bi-do-ho-lo");
       expect(patched.salePriceVnd).toBeNull();
 
-      // Attach a batch to confirm soft-deleting product keeps historical batch FK intact
       await createBatch(setup.db, {
         productId: created.id,
         batchCode: "BATCH-BI-01",
@@ -1155,7 +1119,6 @@ describe("Catalog Integration", () => {
         .where(eq(products.id, created.id));
       expect(deletedRow?.deletedAt).not.toBeNull();
 
-      // Reuse slug after soft delete
       await request(app.getHttpServer())
         .post("/api/v1/products")
         .set(salesHeader)
@@ -1169,7 +1132,6 @@ describe("Catalog Integration", () => {
     });
 
     it("exposes live availableQuantity on admin product reads and PATCH responses", async () => {
-      // Invariant: INV-PROD-3
       const cat = await createCategory(setup.db, CategoryMother.root());
       const product = await createProduct(
         setup.db,
@@ -1227,7 +1189,6 @@ describe("Catalog Integration", () => {
     it("persists, sanitizes, updates, and clears storageInstructions on products", async () => {
       const cat = await createCategory(setup.db, CategoryMother.root());
 
-      // Reject > 1000 chars
       await request(app.getHttpServer())
         .post("/api/v1/products")
         .set(salesHeader)
@@ -1240,7 +1201,6 @@ describe("Catalog Integration", () => {
         })
         .expect(400);
 
-      // Persist sanitized storageInstructions
       const createRes = await request(app.getHttpServer())
         .post("/api/v1/products")
         .set(salesHeader)
@@ -1255,7 +1215,6 @@ describe("Catalog Integration", () => {
       const created = (createRes.body as ApiResponse<ProductSchema>).data;
       expect(created.storageInstructions).toBe("Bảo quản ngăn mát 4-8°C");
 
-      // Public slug detail reflects storageInstructions
       const detailRes = await request(app.getHttpServer())
         .get(`/api/v1/products/${created.slug}`)
         .expect(200);
@@ -1264,7 +1223,6 @@ describe("Catalog Integration", () => {
           .storageInstructions,
       ).toBe("Bảo quản ngăn mát 4-8°C");
 
-      // Whitespace-only PATCH normalizes to null
       const clearRes = await request(app.getHttpServer())
         .patch(`/api/v1/products/${created.id}`)
         .set(adminHeader)
@@ -1278,7 +1236,6 @@ describe("Catalog Integration", () => {
 
   describe("Concurrency invariants", () => {
     it("serializes concurrent category re-parenting without deadlocks and prevents two-node cycles", async () => {
-      // Invariant: INV-CAT-2
       const catA = await createCategory(setup.db, CategoryMother.root());
       const catB = await createCategory(setup.db, CategoryMother.root());
 
@@ -1308,7 +1265,6 @@ describe("Catalog Integration", () => {
     });
 
     it("serializes concurrent category soft-delete against product creation on the same category", async () => {
-      // Invariant: INV-CAT-3
       const cat = await createCategory(setup.db, CategoryMother.root());
 
       const [delRes, prodRes] = await Promise.all([
@@ -1331,7 +1287,6 @@ describe("Catalog Integration", () => {
     });
 
     it("rejects duplicate concurrent product creation on identical active slug", async () => {
-      // Invariant: INV-CAT-4
       const cat = await createCategory(setup.db, CategoryMother.root());
 
       const [res1, res2] = await Promise.all([
@@ -1361,7 +1316,6 @@ describe("Catalog Integration", () => {
     });
 
     it("serializes concurrent price updates so effective salePrice never exceeds basePrice", async () => {
-      // Invariant: INV-PROD-1
       const prod = await createProduct(setup.db, {
         basePrice: 50000,
         salePrice: 30000,

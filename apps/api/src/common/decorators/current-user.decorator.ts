@@ -10,9 +10,6 @@ export interface JwtPayload {
   [key: string]: unknown;
 }
 
-/**
- * Injects the authenticated JWT payload, or a single field of it.
- */
 export const CurrentUser = createParamDecorator(
   (data: keyof JwtPayload | undefined, ctx: ExecutionContext) => {
     const request = ctx.switchToHttp().getRequest<{ user?: JwtPayload }>();

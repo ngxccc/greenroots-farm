@@ -22,9 +22,6 @@ import {
 import { FARMS_ROUTES } from "./farms.routes";
 import { TraceService } from "./trace.service";
 
-/**
- * Public QR batch traceability endpoints (`/api/v1/trace`).
- */
 @ApiTags(FARMS_ROUTES.TAG)
 @Controller({ path: FARMS_ROUTES.TRACE_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

@@ -82,10 +82,6 @@ const SEASON_SORT_EXPRESSIONS = new Map<SeasonSortOption, SQL[]>([
   ],
 ]);
 
-/**
- * Manages cultivation season CRUD, linear lifecycle state transitions,
- * single-active-season-per-plot invariants, and planning-only delete guards.
- */
 @Injectable()
 export class SeasonsService {
   constructor(
@@ -94,10 +90,6 @@ export class SeasonsService {
     private readonly traceCacheService: TraceCacheService,
   ) {}
 
-  /**
-   * Lists cultivation seasons with pagination, status/plotId/search filters,
-   * and nested plot summaries (including historical soft-deleted plots).
-   */
   async listSeasons(
     query: ListSeasonsQuery,
   ): Promise<{ items: SeasonProjection[]; meta: PaginationMetaDto }> {
@@ -145,10 +137,6 @@ export class SeasonsService {
     };
   }
 
-  /**
-   * Fetches a single cultivation season by UUIDv7, preserving plot metadata
-   * even if the linked plot was soft-deleted after harvest.
-   */
   async getSeasonById(seasonId: string): Promise<SeasonProjection> {
     const [row] = await this.db
       .select({
@@ -170,10 +158,6 @@ export class SeasonsService {
     return this.toSeasonProjection(row.season, row.plot);
   }
 
-  /**
-   * Creates a cultivation season in `planning` status after locking the live
-   * parent plot row (`plots -> seasons` lock order per ADR-0021).
-   */
   async createSeason(input: CreateSeasonInput): Promise<SeasonProjection> {
     return this.db.transaction(async (tx) => {
       const [livePlot] = await tx
@@ -214,10 +198,6 @@ export class SeasonsService {
     });
   }
 
-  /**
-   * Updates mutable season fields or advances the linear lifecycle state machine
-   * while preserving `plots -> seasons` lock ordering.
-   */
   async updateSeason(
     seasonId: string,
     input: UpdateSeasonInput,
@@ -318,10 +298,6 @@ export class SeasonsService {
     return updatedProjection;
   }
 
-  /**
-   * Hard-deletes a `planning` season only when zero `batches` and zero
-   * `farming_logs` reference it (`409 SEASON_NOT_DELETABLE` otherwise).
-   */
   async deleteSeason(seasonId: string): Promise<void> {
     await this.db.transaction(async (tx) => {
       const [lockedSeason] = await tx

@@ -8,9 +8,6 @@ import {
 } from "@/common/schemas/zod-primitives";
 import { SEASON_SORT_OPTIONS } from "../farms.constant";
 
-/**
- * Zod schema for paginated season listing filters and sorting (`GET /api/v1/seasons`).
- */
 export const listSeasonsQuerySchema = z
   .object({
     status: z.enum(SeasonStatus).optional(),
@@ -22,14 +19,8 @@ export const listSeasonsQuerySchema = z
   })
   .strict();
 
-/**
- * Validated season listing query parameters.
- */
 export type ListSeasonsQuery = z.infer<typeof listSeasonsQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/seasons`.
- */
 export class ListSeasonsQueryDto extends createZodDto(listSeasonsQuerySchema) {
   public static readonly zodSchema = listSeasonsQuerySchema;
 }

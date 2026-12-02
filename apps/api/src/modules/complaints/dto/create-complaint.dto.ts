@@ -13,9 +13,6 @@ import {
   COMPLAINT_REASON_MIN_LENGTH,
 } from "../complaints.constant";
 
-/**
- * Zod schema for submitting a post-delivery customer complaint (`POST /api/v1/orders/:id/complaints`).
- */
 export const createComplaintSchema = z
   .object({
     category: z
@@ -64,12 +61,8 @@ export const createComplaintSchema = z
   })
   .strict();
 
-/** Validated complaint submission payload consumed by `ComplaintsService`. */
 export type CreateComplaintInput = z.infer<typeof createComplaintSchema>;
 
-/**
- * Request body DTO for `POST /api/v1/orders/:id/complaints`.
- */
 export class CreateComplaintDto extends createZodDto(createComplaintSchema) {
   public static readonly zodSchema = createComplaintSchema;
 }

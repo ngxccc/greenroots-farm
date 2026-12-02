@@ -9,7 +9,6 @@ describe("MailModule", () => {
 
   describe("resolveMailDriver", () => {
     it("selects MockMailDriver when NODE_ENV is test even if MAIL_DRIVER is resend", () => {
-      // Invariant: INV-PAY-7
       const driver = resolveMailDriver(
         {
           NODE_ENV: "test",
@@ -24,7 +23,6 @@ describe("MailModule", () => {
     });
 
     it("selects ResendMailDriver when MAIL_DRIVER is resend with RESEND_API_KEY in non-test", () => {
-      // Invariant: INV-PAY-7
       const driver = resolveMailDriver(
         {
           NODE_ENV: "development",
@@ -39,7 +37,6 @@ describe("MailModule", () => {
     });
 
     it("throws when MAIL_DRIVER is resend without RESEND_API_KEY in non-test", () => {
-      // Invariant: INV-PAY-7
       expect(() =>
         resolveMailDriver(
           {

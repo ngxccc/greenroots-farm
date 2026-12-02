@@ -1,9 +1,6 @@
 const MIN_REDIS_DB_INDEX = 0;
 const MAX_REDIS_DB_INDEX = 15;
 
-/**
- * Plain Redis connection shape shared by ioredis, BullMQ and Nest providers.
- */
 export interface RedisConnectionConfig {
   host: string;
   port: number;
@@ -30,12 +27,6 @@ function parseRedisDbIndex(pathname: string): number | undefined {
   return undefined;
 }
 
-/**
- * Parses a Redis URL into connection options with TLS and optional logical DB index (`0..15`)
- * support for managed Redis providers (Upstash, Redis Cloud, Dragonfly) and isolated workers.
- *
- * @param redisUrl Redis connection string (`redis://` or `rediss://`).
- */
 export function parseRedisOptions(redisUrl?: string): RedisConnectionConfig {
   if (redisUrl && redisUrl.trim().length > 0) {
     try {

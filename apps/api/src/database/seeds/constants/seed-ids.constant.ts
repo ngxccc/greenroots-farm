@@ -1,7 +1,3 @@
-/**
- * Deterministic seed identifiers (UUIDv7-shaped) so fixtures can reference each
- * other without querying intermediate rows.
- */
 export const SEED_IDS = {
   farm: "0193f000-0000-7000-8000-000000000001",
 

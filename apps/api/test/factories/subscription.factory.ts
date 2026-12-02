@@ -8,10 +8,6 @@ import {
 
 /**
  * Inserts a subscription plan test fixture with sensible defaults.
- *
- * @param db Isolated worker Drizzle database instance.
- * @param overrides Partial column overrides.
- * @returns Inserted `subscription_plans` row.
  */
 export async function createSubscriptionPlan(
   db: DrizzleDB,

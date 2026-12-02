@@ -52,12 +52,6 @@ function trimHyphens(value: string): string {
   return value.slice(start, end);
 }
 
-/**
- * Generates a lowercase kebab-case slug from a Vietnamese or ASCII plan name.
- *
- * @param name Sanitized plan display name.
- * @returns Non-empty kebab-case slug capped at 255 characters.
- */
 export function generateSubscriptionPlanSlug(name: string): string {
   const collapsed = name
     .normalize("NFD")
@@ -71,18 +65,10 @@ export function generateSubscriptionPlanSlug(name: string): string {
   return normalized.length > 0 ? normalized : `plan-${Date.now().toString(36)}`;
 }
 
-/**
- * Domain service managing seasonal subscription plans CRUD and public/admin projections.
- */
 @Injectable()
 export class SubscriptionPlansService {
   constructor(@Inject(DATABASE_CONNECTION) private readonly db: DrizzleDB) {}
 
-  /**
-   * Lists active, non-deleted subscription plans for the public storefront.
-   *
-   * @returns Deterministically ordered active subscription plans.
-   */
   async listPublicPlans(): Promise<SubscriptionPlanProjection[]> {
     const rows = await this.db
       .select(SUBSCRIPTION_PLAN_COLUMNS)
@@ -98,11 +84,6 @@ export class SubscriptionPlansService {
     return rows.map((row) => this.toPlanProjection(row));
   }
 
-  /**
-   * Lists all non-deleted subscription plans (including retired plans) for backoffice admins.
-   *
-   * @returns Deterministically ordered non-deleted subscription plans.
-   */
   async listAdminPlans(): Promise<SubscriptionPlanProjection[]> {
     const [rows, countRows] = await Promise.all([
       this.db
@@ -132,13 +113,6 @@ export class SubscriptionPlansService {
     );
   }
 
-  /**
-   * Creates a new subscription plan, auto-generating its slug from `name` when omitted.
-   *
-   * @param input Validated creation payload.
-   * @returns Created subscription plan projection.
-   * @throws ConflictException When an active plan with the same slug already exists.
-   */
   async createPlan(
     input: CreateSubscriptionPlanInput,
   ): Promise<SubscriptionPlanProjection> {
@@ -170,16 +144,6 @@ export class SubscriptionPlansService {
     }
   }
 
-  /**
-   * Partially updates or soft-retires (`isActive = false`) an existing non-deleted plan.
-   * Existing `subscriptions` rows keep their checkout-time plan snapshots untouched.
-   *
-   * @param id Target subscription plan UUIDv7.
-   * @param input Validated partial update payload.
-   * @returns Updated subscription plan projection.
-   * @throws NotFoundException When the plan does not exist or is soft-deleted.
-   * @throws ConflictException When the updated slug collides with another active plan.
-   */
   async updatePlan(
     id: string,
     input: UpdateSubscriptionPlanInput,

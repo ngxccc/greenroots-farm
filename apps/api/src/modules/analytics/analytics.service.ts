@@ -49,22 +49,10 @@ import type {
   OperationsAnalyticsQuery,
 } from "./dto";
 
-/**
- * Read-only operational analytics service (`ADR-0048`).
- *
- * Computes `grossItemRevenueVnd` anchored on `orders.delivered_at`, harvest-cohort
- * `wasteRatio` over `batches.harvest_date`, and `topProducts` without joining `payments`.
- */
 @Injectable()
 export class AnalyticsService {
   constructor(@Inject(DATABASE_CONNECTION) private readonly db: DrizzleDB) {}
 
-  /**
-   * Aggregates operational revenue, cohort waste ratio, and top products for `[from, to]`.
-   *
-   * @param query Validated analytics query parameters.
-   * @returns Zero-filled operational analytics payload in `Asia/Ho_Chi_Minh`.
-   */
   async getOperationsAnalytics(
     query: OperationsAnalyticsQuery,
   ): Promise<OperationsAnalytics> {
@@ -144,13 +132,6 @@ export class AnalyticsService {
     };
   }
 
-  /**
-   * Aggregates cash-basis PayOS vs. COD cashflow anchored on `payments.paid_at`
-   * alongside a live `pendingCodReceivableVnd` snapshot (`ADR-0049`).
-   *
-   * @param query Validated financial analytics query parameters.
-   * @returns Zero-filled financial cashflow payload in `Asia/Ho_Chi_Minh`.
-   */
   async getFinanceAnalytics(
     query: FinanceAnalyticsQuery,
   ): Promise<FinanceAnalytics> {

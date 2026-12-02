@@ -49,7 +49,6 @@ describe("parseApiEnvironment", () => {
   });
 
   it("fails fast in production when SHIPPING_DRIVER requires missing provider API keys", () => {
-    // Invariant: INV-GEO-2
     expect(() =>
       parseApiEnvironment({
         ...PROD_BASE_ENV,
@@ -66,7 +65,6 @@ describe("parseApiEnvironment", () => {
   });
 
   it("fails fast in production when PAYMENT_DRIVER is payos without PayOS credentials", () => {
-    // Invariant: INV-PAY-1
     expect(() =>
       parseApiEnvironment({
         ...PROD_BASE_ENV,
@@ -143,7 +141,6 @@ describe("parseApiEnvironment", () => {
   });
 
   it("fails fast in production when STOREFRONT_URL is missing, non-HTTPS, or loopback", () => {
-    // Invariant: INV-QR-LABEL-1
     expect(() =>
       parseApiEnvironment({
         ...PROD_BASE_ENV,

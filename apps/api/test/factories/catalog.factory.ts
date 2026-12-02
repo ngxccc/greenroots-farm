@@ -12,10 +12,6 @@ import {
 
 /**
  * Inserts a catalog category row with unique defaults for isolated integration tests.
- *
- * @param db Drizzle database client.
- * @param overrides Optional column overrides.
- * @returns Inserted `categories` row.
  */
 export async function createCategory(
   db: DrizzleDB,
@@ -42,18 +38,13 @@ export async function createCategory(
   return category;
 }
 
-/**
- * Named domain presets for catalog category test fixtures.
- */
 export const CategoryMother = {
-  /** Active root category (`parentId: null`). */
   root: (overrides: Partial<NewCategory> = {}): Partial<NewCategory> => ({
     parentId: null,
     isActive: true,
     ...overrides,
   }),
 
-  /** Active child category linked to a root parent. */
   child: (
     parentId: string,
     overrides: Partial<NewCategory> = {},
@@ -63,13 +54,11 @@ export const CategoryMother = {
     ...overrides,
   }),
 
-  /** Hidden inactive category preserving its slug. */
   inactive: (overrides: Partial<NewCategory> = {}): Partial<NewCategory> => ({
     isActive: false,
     ...overrides,
   }),
 
-  /** Soft-deleted category excluded from live queries and releasing its slug. */
   softDeleted: (
     overrides: Partial<NewCategory> = {},
   ): Partial<NewCategory> => ({
@@ -80,10 +69,6 @@ export const CategoryMother = {
 
 /**
  * Inserts a catalog product row, provisioning a parent category automatically if omitted.
- *
- * @param db Drizzle database client.
- * @param overrides Optional column overrides.
- * @returns Inserted `products` row.
  */
 export async function createProduct(
   db: DrizzleDB,
@@ -121,11 +106,7 @@ export async function createProduct(
   return product;
 }
 
-/**
- * Named domain presets for catalog product test fixtures.
- */
 export const ProductMother = {
-  /** Active VietGAP product with catalog markdown price. */
   vietGapMarkdown: (
     overrides: Partial<NewProduct> = {},
   ): Partial<NewProduct> => ({
@@ -137,7 +118,6 @@ export const ProductMother = {
     ...overrides,
   }),
 
-  /** Active dual-certified VietGAP + USDA Organic product at regular price. */
   usdaOrganic: (overrides: Partial<NewProduct> = {}): Partial<NewProduct> => ({
     basePrice: 75000,
     salePrice: null,
@@ -147,13 +127,11 @@ export const ProductMother = {
     ...overrides,
   }),
 
-  /** Hidden inactive SKU preserving its slug. */
   inactive: (overrides: Partial<NewProduct> = {}): Partial<NewProduct> => ({
     isActive: false,
     ...overrides,
   }),
 
-  /** Soft-deleted product excluded from catalog reads while retaining batch provenance. */
   softDeleted: (overrides: Partial<NewProduct> = {}): Partial<NewProduct> => ({
     deletedAt: new Date(),
     ...overrides,

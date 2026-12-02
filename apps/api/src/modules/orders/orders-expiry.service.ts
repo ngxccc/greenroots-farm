@@ -9,9 +9,6 @@ import { SubscriptionsService } from "@/modules/subscriptions/subscriptions.serv
 import { EXPIRY_SWEEP_INTERVAL_MS } from "./orders.constant";
 import { OrdersService } from "./orders.service";
 
-/**
- * Periodically sweeps expired order and subscription reservations (`INV-ORD-22`, `INV-EXP-4`).
- */
 @Injectable()
 export class OrdersExpiryService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OrdersExpiryService.name);
@@ -41,9 +38,6 @@ export class OrdersExpiryService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /**
-   * Executes one expiry sweep pass for orders and subscriptions unless another pass is already in flight.
-   */
   async runSweep(now: Date = new Date()): Promise<number> {
     if (this.isRunning) {
       return 0;

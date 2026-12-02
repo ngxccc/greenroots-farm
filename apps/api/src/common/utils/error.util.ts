@@ -1,6 +1,3 @@
-/**
- * PostgreSQL error signature used by Drizzle's wrapped query errors.
- */
 export interface DatabaseErrorDetails {
   isDatabaseError: boolean;
   code?: string;
@@ -25,13 +22,6 @@ function readString(
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-/**
- * Walks the error cause chain (Drizzle wraps driver errors) and extracts
- * PostgreSQL SQLSTATE metadata without leaking it to API clients.
- *
- * @param exception Any thrown value.
- * @returns Normalized database error details.
- */
 export function extractDatabaseErrorDetails(
   exception: unknown,
 ): DatabaseErrorDetails {

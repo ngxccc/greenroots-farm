@@ -111,10 +111,6 @@ const BATCH_SORT_EXPRESSIONS = new Map<BatchSortOption, SQL[]>([
   ["harvestDate:asc", [asc(batches.harvestDate), desc(batches.id)]],
 ]);
 
-/**
- * Manages harvested batch intake, server-side batch code generation,
- * instant-based shelf-life classification, and inventory listing queries.
- */
 @Injectable()
 export class BatchesService {
   private readonly logger = new Logger(BatchesService.name);
@@ -126,13 +122,6 @@ export class BatchesService {
     private readonly traceCacheService: TraceCacheService,
   ) {}
 
-  /**
-   * Creates a harvested inventory batch with server-generated `batchCode`,
-   * computed `expirationDate`, initial stock equality, and threshold-derived status.
-   *
-   * @param input Validated batch intake payload.
-   * @returns Created batch projection including nested product and season summaries.
-   */
   async createBatch(input: CreateBatchInput): Promise<BatchProjection> {
     const now = new Date();
     const harvestDate = new Date(input.harvestDate);
@@ -292,12 +281,6 @@ export class BatchesService {
     return this.toProjection(createdRow);
   }
 
-  /**
-   * Lists batches with pagination, product/season/status/code filters, and whitelisted sorting.
-   *
-   * @param query Validated query parameters.
-   * @returns Paginated batch projections and metadata.
-   */
   async listBatches(
     query: ListBatchesQuery,
   ): Promise<{ items: BatchProjection[]; meta: PaginationMetaDto }> {
@@ -361,12 +344,6 @@ export class BatchesService {
     };
   }
 
-  /**
-   * Retrieves a single inventory batch by UUIDv7 identifier.
-   *
-   * @param id Batch UUIDv7 identifier.
-   * @returns Batch projection with nested product and season summaries.
-   */
   async getBatchById(id: string): Promise<BatchProjection> {
     const [row] = await this.db
       .select({
@@ -390,12 +367,6 @@ export class BatchesService {
     return this.toProjection(row);
   }
 
-  /**
-   * Lists live sellable batches expiring within the farm's near-expiry threshold in FEFO order.
-   *
-   * @param query Validated pagination parameters.
-   * @returns Paginated near-expiry batch projections with computed rescue pricing and hours remaining.
-   */
   async listNearExpiryBatches(
     query: ListNearExpiryQuery,
   ): Promise<{ items: NearExpiryBatchProjection[]; meta: PaginationMetaDto }> {
@@ -473,13 +444,6 @@ export class BatchesService {
     };
   }
 
-  /**
-   * Toggles 48-hour Rescue Flash Sale eligibility on a single batch under `SELECT ... FOR UPDATE`.
-   *
-   * @param id Batch UUIDv7 identifier.
-   * @param input Validated flash-sale toggle payload.
-   * @returns Updated batch projection.
-   */
   async toggleBatchFlashSale(
     id: string,
     input: ToggleBatchFlashSaleInput,
@@ -587,12 +551,6 @@ export class BatchesService {
     return this.toProjection(updatedRow);
   }
 
-  /**
-   * Builds a deterministic QR label payload and public storefront trace URL for an existing batch.
-   *
-   * @param id Batch UUIDv7 identifier.
-   * @returns Deterministic QR label payload independent of mutable stock or batch lifecycle status.
-   */
   async getBatchQrLabel(id: string): Promise<BatchQrLabelProjection> {
     const [row] = await this.db
       .select({
@@ -637,9 +595,6 @@ export class BatchesService {
     };
   }
 
-  /**
-   * Generates a server-side batch code formatted as `BATCH-<YYYYMMDD>-<PRODUCT_TAG>-<RAND6>`.
-   */
   protected buildBatchCode(yyyymmdd: string, productSlug: string): string {
     const cleanTag = productSlug
       .toUpperCase()
@@ -651,9 +606,6 @@ export class BatchesService {
     return `BATCH-${yyyymmdd}-${productTag}-${suffix}`;
   }
 
-  /**
-   * Generates a 6-character Crockford Base32 random suffix with zero modulo bias.
-   */
   protected generateRandomCodeSuffix(): string {
     const bytes = randomBytes(BATCH_CODE_RANDOM_LENGTH);
     let suffix = "";

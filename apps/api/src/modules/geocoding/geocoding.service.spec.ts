@@ -99,7 +99,6 @@ describe("GeocodingService", () => {
   });
 
   describe("resolvePlace", () => {
-    // Invariant: INV-GEO-1
     it("fails closed with ServiceUnavailableException when uncached resolution fails", async () => {
       driverResolvePlaceMock.mockRejectedValueOnce(new Error("HTTP 503"));
 

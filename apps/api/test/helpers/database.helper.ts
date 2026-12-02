@@ -57,7 +57,6 @@ export async function createWorkerTestDatabase(
   const shouldCloseAdminPool = !existingAdminPool;
 
   try {
-    // Probe database connectivity
     await adminPool.query("SELECT 1;");
     await adminPool.query(`CREATE SCHEMA IF NOT EXISTS "${schemaName}";`);
 
@@ -72,7 +71,6 @@ export async function createWorkerTestDatabase(
       await ensureTemplateSchemaMigrated(adminPool).catch(() => undefined);
     }
 
-    // Attempt instant table + FK + trigger cloning from template
     const cloneQuery = `
       DO $$
       DECLARE

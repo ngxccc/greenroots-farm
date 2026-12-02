@@ -22,18 +22,11 @@ import {
 } from "./inventory.constant";
 import { resolveFlashSaleHoursThreshold } from "./inventory.helper";
 
-/**
- * Counts of batches transitioned during one `BatchesExpiryService.runSweep` execution.
- */
 export interface BatchExpirySweepResult {
   readonly expired: number;
   readonly nearExpiry: number;
 }
 
-/**
- * Periodically transitions expired and near-expiry inventory batches in bounded chunks
- * (`INV-BEXP-1`..`INV-BEXP-5`) and invalidates public trace projections post-commit.
- */
 @Injectable()
 export class BatchesExpiryService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(BatchesExpiryService.name);
@@ -47,9 +40,6 @@ export class BatchesExpiryService implements OnModuleInit, OnModuleDestroy {
     private readonly traceCacheService: TraceCacheService,
   ) {}
 
-  /**
-   * Registers an unrefed 5-minute interval sweep outside the `test` environment.
-   */
   onModuleInit(): void {
     if (env.NODE_ENV === "test") {
       return;
@@ -61,9 +51,6 @@ export class BatchesExpiryService implements OnModuleInit, OnModuleDestroy {
     this.timer.unref();
   }
 
-  /**
-   * Clears the active interval timer on module shutdown.
-   */
   onModuleDestroy(): void {
     if (this.timer) {
       clearInterval(this.timer);
@@ -71,12 +58,6 @@ export class BatchesExpiryService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /**
-   * Executes one two-pass batch lifecycle sweep unless another pass is already in flight.
-   *
-   * @param now Reference timestamp for deterministic expiry and flash-sale window evaluation.
-   * @returns Number of batches transitioned to `EXPIRED` and `NEAR_EXPIRY`.
-   */
   async runSweep(now: Date = new Date()): Promise<BatchExpirySweepResult> {
     if (this.isRunning) {
       return { expired: 0, nearExpiry: 0 };

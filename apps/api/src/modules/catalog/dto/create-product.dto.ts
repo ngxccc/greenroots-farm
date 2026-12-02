@@ -9,9 +9,6 @@ import {
   zProductImageUrls,
 } from "./catalog-primitives";
 
-/**
- * Zod schema for creating a catalog product (`POST /api/v1/products`).
- */
 export const createProductSchema = z
   .object({
     categoryId: zUuidV7(),
@@ -40,14 +37,8 @@ export const createProductSchema = z
     },
   );
 
-/**
- * Validated payload for creating a product.
- */
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 
-/**
- * Request body DTO for `POST /api/v1/products`.
- */
 export class CreateProductDto extends createZodDto(createProductSchema) {
   public static readonly zodSchema = createProductSchema;
 }

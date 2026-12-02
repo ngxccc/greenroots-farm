@@ -72,9 +72,6 @@ const updateFarmFlashSaleConfigSchema = z
   })
   .strict();
 
-/**
- * Zod schema for partial updates to the singleton farm settings (`PATCH /api/v1/farms/settings`).
- */
 export const updateFarmSettingsSchema = z
   .object({
     name: zSanitizedString({ min: 1, max: 255 }).optional(),
@@ -107,14 +104,8 @@ export const updateFarmSettingsSchema = z
     },
   );
 
-/**
- * Validated partial update payload for `PATCH /api/v1/farms/settings`.
- */
 export type UpdateFarmSettingsInput = z.infer<typeof updateFarmSettingsSchema>;
 
-/**
- * Request body DTO for `PATCH /api/v1/farms/settings`.
- */
 export class UpdateFarmSettingsDto extends createZodDto(
   updateFarmSettingsSchema,
 ) {

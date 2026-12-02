@@ -9,7 +9,6 @@ describe("PaymentsModule", () => {
 
   describe("resolvePaymentDriver", () => {
     it("selects MockPaymentDriver when NODE_ENV is test even if PAYMENT_DRIVER is payos", () => {
-      // Invariant: INV-PAY-2
       const driver = resolvePaymentDriver(
         {
           NODE_ENV: "test",
@@ -26,7 +25,6 @@ describe("PaymentsModule", () => {
     });
 
     it("selects MockPaymentDriver when PAYMENT_DRIVER is mock in non-test environments", () => {
-      // Invariant: INV-PAY-2
       const driver = resolvePaymentDriver(
         {
           NODE_ENV: "development",
@@ -43,7 +41,6 @@ describe("PaymentsModule", () => {
     });
 
     it("selects PayOSAdapter when PAYMENT_DRIVER is payos with all credentials in non-test", () => {
-      // Invariant: INV-PAY-2
       const driver = resolvePaymentDriver(
         {
           NODE_ENV: "development",
@@ -60,7 +57,6 @@ describe("PaymentsModule", () => {
     });
 
     it("throws when PAYMENT_DRIVER is payos with missing credentials in non-test", () => {
-      // Invariant: INV-PAY-2
       expect(() =>
         resolvePaymentDriver(
           {

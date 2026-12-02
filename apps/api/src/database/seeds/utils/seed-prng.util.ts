@@ -1,9 +1,6 @@
 export const DEFAULT_RICH_SEED = 2026;
 export const SEED_INSERT_CHUNK_SIZE = 500;
 
-/**
- * Deterministic 32-bit PRNG (`mulberry32`) for reproducible rich datasets.
- */
 export interface SeedPrng {
   next(): number;
   int(min: number, max: number): number;
@@ -13,10 +10,6 @@ export interface SeedPrng {
   uuid(namespace: number, sequence: number): string;
 }
 
-/**
- * Creates a seeded pseudo-random generator so repeated runs with the same
- * seed produce identical entity graphs, dates, and relational distributions.
- */
 export function createSeedPrng(seed = DEFAULT_RICH_SEED): SeedPrng {
   let state = seed >>> 0;
 
@@ -65,10 +58,6 @@ export function createSeedPrng(seed = DEFAULT_RICH_SEED): SeedPrng {
   return { next, int, float, pick, chance, uuid };
 }
 
-/**
- * Inserts rows in fixed-size chunks to avoid PostgreSQL bind-parameter limits
- * on large `--scale` runs while remaining idempotent.
- */
 export async function insertInChunks<T extends Record<string, unknown>>(
   rows: readonly T[],
   insertChunk: (chunk: T[]) => Promise<unknown>,

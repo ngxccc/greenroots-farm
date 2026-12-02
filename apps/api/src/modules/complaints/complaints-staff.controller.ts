@@ -45,9 +45,6 @@ import {
   type StaffComplaintProjection,
 } from "./dto";
 
-/**
- * Staff complaint listing and triage endpoints (`/api/v1/complaints`, `ADR-0045`).
- */
 @ApiTags(COMPLAINTS_ROUTES.TAG)
 @Controller({ path: COMPLAINTS_ROUTES.BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

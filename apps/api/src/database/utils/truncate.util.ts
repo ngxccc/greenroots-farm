@@ -4,14 +4,6 @@ import type { DrizzleDB } from "@/database/database.module";
 
 const qualifiedTablesCache = new WeakMap<DrizzleDB, Map<string, string>>();
 
-/**
- * Truncates every application table in the target schema with cascading
- * identity reset. Migration metadata is preserved and resolved table lists
- * are cached per database client and schema to avoid repeated `pg_tables` scans.
- *
- * @param db Drizzle client.
- * @param schemaName PostgreSQL schema (defaults to `public`).
- */
 export async function truncateAllTables(
   db: DrizzleDB,
   schemaName = "public",

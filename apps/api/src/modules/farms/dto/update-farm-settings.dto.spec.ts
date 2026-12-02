@@ -37,7 +37,6 @@ describe("UpdateFarmSettingsDto", () => {
     }
   }
 
-  // Invariant: INV-FARM-5
   it("accepts valid shippingConfig with required radii and boundary equality", () => {
     const equalBoundary = {
       shippingConfig: {
@@ -51,7 +50,6 @@ describe("UpdateFarmSettingsDto", () => {
     expect(pipe.transform(equalBoundary, metadata)).toEqual(equalBoundary);
   });
 
-  // Invariant: INV-FARM-5
   it("rejects shippingConfig payloads omitting maxRadiusKm or subscriptionFreeRadiusKm", () => {
     const missingBoth = captureValidationError({
       shippingConfig: {
@@ -109,7 +107,6 @@ describe("UpdateFarmSettingsDto", () => {
     ]);
   });
 
-  // Invariant: INV-FARM-5
   it("rejects zero or negative maxRadiusKm and subscriptionFreeRadiusKm", () => {
     const res = captureValidationError({
       shippingConfig: {
@@ -134,7 +131,6 @@ describe("UpdateFarmSettingsDto", () => {
     );
   });
 
-  // Invariant: INV-FARM-6
   it("rejects subscriptionFreeRadiusKm exceeding maxRadiusKm with dedicated validation code", () => {
     const res = captureValidationError({
       shippingConfig: {
@@ -155,7 +151,6 @@ describe("UpdateFarmSettingsDto", () => {
     ]);
   });
 
-  // Invariant: INV-FARM-6
   it("rejects freeKmThreshold exceeding maxRadiusKm with dedicated validation code", () => {
     const res = captureValidationError({
       shippingConfig: {
@@ -176,7 +171,6 @@ describe("UpdateFarmSettingsDto", () => {
     ]);
   });
 
-  // Invariant: INV-FARM-6
   it("reports both radius violations independently when both thresholds exceed maxRadiusKm", () => {
     const res = captureValidationError({
       shippingConfig: {

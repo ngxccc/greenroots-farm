@@ -103,7 +103,6 @@ describe("ShippingService", () => {
     );
   });
 
-  // Invariant: INV-ADDR-1, INV-SHIP-2
   it("resolves placeId via GeocodingService using FarmSettings shippingConfig radii", async () => {
     const result = await service.quoteForCustomer("user-1", {
       placeId: hocMon.placeId,
@@ -129,7 +128,6 @@ describe("ShippingService", () => {
     ]);
   });
 
-  // Invariant: INV-SHIP-1
   it("resolves owned addressId via AddressService and respects subscription free radius", async () => {
     const result = await service.quoteForCustomer("user-1", {
       addressId: resolvedAddress.id,
@@ -145,7 +143,6 @@ describe("ShippingService", () => {
     expect(result.feeVnd).toBe(0);
   });
 
-  // Invariant: INV-SHIP-2
   it("uses dynamic maxRadiusKm and subscriptionFreeRadiusKm from FarmSettings when present", async () => {
     getSettingsMock.mockResolvedValueOnce({
       ...baseFarmSettings,
@@ -186,7 +183,6 @@ describe("ShippingService", () => {
     expect(getSettingsMock).not.toHaveBeenCalled();
   });
 
-  // Invariant: INV-SHIP-2
   it("fails closed when the singleton farm settings record is missing", async () => {
     getSettingsMock.mockRejectedValueOnce(
       new NotFoundException({

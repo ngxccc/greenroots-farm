@@ -150,7 +150,6 @@ describe("Payments Integration", () => {
   }
 
   describe("GET /api/v1/payments", () => {
-    // Invariant: INV-1
     it("enforces staff RBAC allowing sales, admin, super_admin and rejecting farm_staff, customer, guest, and unauthenticated", async () => {
       await request(app.getHttpServer()).get("/api/v1/payments").expect(401);
 
@@ -169,7 +168,6 @@ describe("Payments Integration", () => {
       }
     });
 
-    // Invariant: INV-5
     it("returns sanitized hydrated ledger items ordered by createdAt DESC, id DESC without rawPayload or paymentUrl", async () => {
       const { order: order1 } = await createOrder(setup.db, {
         customerId,
@@ -225,7 +223,6 @@ describe("Payments Integration", () => {
       expect("paymentUrl" in second).toBe(false);
     });
 
-    // Invariant: INV-5
     it("supports status, paymentMethod, transactionType, orderId, subscriptionId, date range, and case-insensitive search filters", async () => {
       const { order } = await createOrder(setup.db, {
         customerId,
@@ -297,7 +294,6 @@ describe("Payments Integration", () => {
   });
 
   describe("POST /api/v1/payments/:id/confirm-cod", () => {
-    // Invariant: INV-1
     it("enforces staff RBAC allowing sales, admin, super_admin and rejecting farm_staff, customer, guest, unauthenticated, and invalid UUIDs", async () => {
       const { order } = await createOrder(setup.db, {
         customerId,
@@ -333,7 +329,6 @@ describe("Payments Integration", () => {
         .expect(200);
     });
 
-    // Invariant: INV-2, INV-4
     it("serializes concurrent confirm-cod requests under orders -> payments lock without overwriting attribution", async () => {
       const { order } = await createOrder(setup.db, {
         customerId,
@@ -374,7 +369,6 @@ describe("Payments Integration", () => {
       expect(orderAfter?.paymentStatus).toBe(PaymentStatus.PAID);
     });
 
-    // Invariant: INV-2, INV-4, INV-PAID-COMPLETE
     it("settles payment PAID, verifiedBy, paidAt, syncs orders.paymentStatus, preserves attribution on replay, and unblocks order completion", async () => {
       const { order } = await createOrder(setup.db, {
         customerId,
@@ -388,7 +382,6 @@ describe("Payments Integration", () => {
         .from(payments)
         .where(eq(payments.orderId, order.id));
 
-      // Before COD confirmation, delivered -> completed is blocked
       const blockedCompleteRes = await request(app.getHttpServer())
         .patch(`/api/v1/orders/${order.id}/status`)
         .set(salesHeader)
@@ -398,7 +391,6 @@ describe("Payments Integration", () => {
         API_ERROR_CODES.ORDER_PAYMENT_REQUIRED,
       );
 
-      // Confirm COD as sales
       const confirmRes = await request(app.getHttpServer())
         .post(`/api/v1/payments/${paymentRow!.id}/confirm-cod`)
         .set(salesHeader)
@@ -411,7 +403,6 @@ describe("Payments Integration", () => {
       expect(confirmed.verifiedByName).toBe(salesName);
       expect(confirmed.paidAt).not.toBeNull();
 
-      // Verify order paymentStatus synced without mutating orderStatus
       const [orderAfter] = await setup.db
         .select()
         .from(orders)
@@ -419,7 +410,6 @@ describe("Payments Integration", () => {
       expect(orderAfter?.paymentStatus).toBe(PaymentStatus.PAID);
       expect(orderAfter?.orderStatus).toBe(OrderStatus.DELIVERED);
 
-      // Idempotent replay as admin preserves original sales verifiedBy and paidAt
       const replayRes = await request(app.getHttpServer())
         .post(`/api/v1/payments/${paymentRow!.id}/confirm-cod`)
         .set(adminHeader)
@@ -430,7 +420,6 @@ describe("Payments Integration", () => {
       expect(replayed.verifiedByName).toBe(salesName);
       expect(replayed.paidAt).toBe(confirmed.paidAt);
 
-      // Now delivered -> completed succeeds
       await request(app.getHttpServer())
         .patch(`/api/v1/orders/${order.id}/status`)
         .set(salesHeader)
@@ -438,7 +427,6 @@ describe("Payments Integration", () => {
         .expect(200);
     });
 
-    // Invariant: INV-3
     it("rejects missing, non-COD, ineligible order statuses, and terminal non-paid payment statuses", async () => {
       const missingRes = await request(app.getHttpServer())
         .post(
@@ -450,7 +438,6 @@ describe("Payments Integration", () => {
         API_ERROR_CODES.PAYMENT_NOT_FOUND,
       );
 
-      // Ineligible order status (packing)
       const { order: packingOrder } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.PACKING,
@@ -471,7 +458,6 @@ describe("Payments Integration", () => {
         API_ERROR_CODES.PAYMENT_COD_NOT_ELIGIBLE,
       );
 
-      // Terminal non-paid payment status (cancelled)
       const { order: cancelledOrder } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,

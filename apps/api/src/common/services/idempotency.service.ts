@@ -51,10 +51,6 @@ export class IdempotencyService {
       : `${IDEMPOTENCY_KEY_PREFIX}${key}`;
   }
 
-  /**
-   * Evaluates or acquires the idempotency key lock.
-   * Fail-closed: Throws ServiceUnavailableException if Redis is down.
-   */
   async acquire(
     key: string,
     body: unknown,
@@ -97,12 +93,10 @@ export class IdempotencyService {
       });
     }
 
-    // If NX succeeded, key was completely new: lock acquired in 1 round trip
     if (setResult === "OK") {
       return { isNew: true, cached: null };
     }
 
-    // Key already exists (either concurrent PROCESSING or COMPLETED)
     let rawRecord: string | null = null;
     try {
       rawRecord = await client.get(redisKey);
@@ -158,9 +152,6 @@ export class IdempotencyService {
     };
   }
 
-  /**
-   * Finalizes the idempotency record with the completed response and sets 24h TTL.
-   */
   async complete(
     key: string,
     statusCode: number,
@@ -186,7 +177,7 @@ export class IdempotencyService {
             payloadHash = existing.payloadHash;
             createdAt = existing.createdAt;
           } catch {
-            // Ignore parse errors on fallback
+            // Best-effort fallback parse
           }
         }
       }
@@ -215,9 +206,6 @@ export class IdempotencyService {
     }
   }
 
-  /**
-   * Releases/deletes the idempotency record if the domain transaction or controller failed.
-   */
   async release(key: string, scope?: string): Promise<void> {
     const redisKey = this.buildRedisKey(key, scope);
     const client = this.redisService.getClient();

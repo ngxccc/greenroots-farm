@@ -42,9 +42,6 @@ import {
 } from "./dto";
 import { INVENTORY_ROUTES } from "./inventory.routes";
 
-/**
- * Inventory batch intake and stock inspection endpoints (`/api/v1/batches`).
- */
 @ApiTags(INVENTORY_ROUTES.TAG)
 @Controller({ path: INVENTORY_ROUTES.BATCHES_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

@@ -11,9 +11,6 @@ import {
   SLUG_REGEX,
 } from "../catalog.constant";
 
-/**
- * Validates a strict lowercase kebab-case catalog slug (1..255 chars).
- */
 export function zCatalogSlug() {
   return z
     .string()
@@ -33,25 +30,14 @@ function zNullableOptionalSanitizedText(max: number) {
   );
 }
 
-/**
- * Validates an optional/nullable sanitized catalog description field,
- * normalizing empty/whitespace-only inputs to `null`.
- */
 export function zCatalogDescription() {
   return zNullableOptionalSanitizedText(MAX_CATALOG_DESCRIPTION_LENGTH);
 }
 
-/**
- * Validates an optional/nullable sanitized product storage instructions field,
- * normalizing empty/whitespace-only inputs to `null`.
- */
 export function zCatalogStorageInstructions() {
   return zNullableOptionalSanitizedText(MAX_STORAGE_INSTRUCTIONS_LENGTH);
 }
 
-/**
- * Validates up to `MAX_PRODUCT_IMAGES` unique Cloudinary HTTPS image URLs scoped to folder `products`.
- */
 export function zProductImageUrls() {
   return z
     .array(
@@ -66,9 +52,6 @@ export function zProductImageUrls() {
     });
 }
 
-/**
- * Checks whether a partial PATCH object specifies at least one defined field.
- */
 export function hasAtLeastOneDefinedField(
   data: Record<string, unknown>,
 ): boolean {

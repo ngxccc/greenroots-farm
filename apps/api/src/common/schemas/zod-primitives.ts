@@ -3,26 +3,13 @@ import { env } from "@/common/config/env.config";
 import { MESSAGES } from "@/common/constants/messages.constant";
 import { sanitizeString } from "@/common/utils/sanitize.util";
 
-/**
- * UUIDv7 format regular expression conforming to RFC 9562 specification (version digit 7).
- */
 export const UUID_V7_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/**
- * Vietnamese 10-digit mobile phone number regular expression (03x, 05x, 07x, 08x, 09x).
- */
 export const VN_PHONE_REGEX = /^(0[35789])\d{8}$/;
 
-/**
- * Vietnamese Tax ID (Mã số thuế) regular expression conforming to Circular 105/2020/TT-BTC.
- * Validates 10-digit primary enterprise codes and 13-digit branch codes (10 digits + hyphen + 3 digits).
- */
 export const VN_TAX_ID_REGEX = /^\d{10}(-\d{3})?$/;
 
-/**
- * Builds a sanitized string schema that strips HTML tags (XSS protection) and trims extra whitespace.
- */
 export function zSanitizedString(options?: { min?: number; max?: number }) {
   let schema = z.string().transform((val) => {
     const sanitized = sanitizeString(val);
@@ -50,16 +37,10 @@ export function zSanitizedString(options?: { min?: number; max?: number }) {
   return schema;
 }
 
-/**
- * Builds a sanitized full name schema enforcing 1 to 100 characters after trimming and HTML stripping.
- */
 export function zFullName() {
   return zSanitizedString({ min: 1, max: 100 });
 }
 
-/**
- * Builds a normalized email schema that trims, lowercases, and validates email syntax.
- */
 export function zEmail() {
   return z
     .string()
@@ -68,9 +49,6 @@ export function zEmail() {
     .pipe(z.email({ message: MESSAGES.VALIDATION.INVALID_EMAIL }));
 }
 
-/**
- * Builds an optional and nullable email schema that normalizes empty string inputs into null.
- */
 export function zOptionalEmail() {
   return z.preprocess((val) => {
     if (typeof val === "string" && val.trim() === "") return null;
@@ -78,9 +56,6 @@ export function zOptionalEmail() {
   }, zEmail().nullable().optional());
 }
 
-/**
- * Builds a strict password schema enforcing length and complexity criteria (OWASP).
- */
 export function zPassword() {
   return z
     .string()
@@ -92,9 +67,6 @@ export function zPassword() {
     .meta({ format: "password" });
 }
 
-/**
- * Builds a 10-digit Vietnamese mobile phone number validation schema.
- */
 export function zPhoneNumber() {
   return z
     .string()
@@ -103,9 +75,6 @@ export function zPhoneNumber() {
     .meta({ example: "0912345678" });
 }
 
-/**
- * Builds a Vietnamese Tax ID (Mã số thuế) validation schema.
- */
 export function zTaxId() {
   return z
     .string()
@@ -114,9 +83,6 @@ export function zTaxId() {
     .meta({ example: "0312345678" });
 }
 
-/**
- * Builds an optional and nullable Vietnamese Tax ID schema.
- */
 export function zOptionalTaxId() {
   return z.preprocess((val) => {
     if (typeof val === "string" && val.trim() === "") return null;
@@ -124,9 +90,6 @@ export function zOptionalTaxId() {
   }, zTaxId().nullable().optional());
 }
 
-/**
- * Builds an RFC 9562 UUIDv7 validation schema.
- */
 export function zUuidV7() {
   return z
     .string()
@@ -134,9 +97,6 @@ export function zUuidV7() {
     .meta({ example: "019315bc-3e9a-7a1b-8f3e-2b1d0a5c4e9f" });
 }
 
-/**
- * Builds a safe boolean coercion schema for query strings and JSON payloads.
- */
 export function zBooleanString() {
   return z.union([
     z.boolean(),
@@ -144,12 +104,6 @@ export function zBooleanString() {
   ]);
 }
 
-/**
- * Builds a bounded positive decimal quantity schema enforcing PostgreSQL `numeric(10, 2)` precision.
- *
- * @param options Minimum and maximum inclusive quantity bounds.
- * @returns Validated numeric schema allowing at most 2 decimal places.
- */
 export function zDecimalQuantity(options: { min: number; max: number }) {
   return z
     .number()
@@ -160,9 +114,6 @@ export function zDecimalQuantity(options: { min: number; max: number }) {
     });
 }
 
-/**
- * Builds a safe numeric coercion schema for query parameters and JSON numbers.
- */
 export function zNumericString(options?: {
   min?: number;
   max?: number;
@@ -203,9 +154,6 @@ export function zNumericString(options?: {
   return schema;
 }
 
-/**
- * Builds a strict ISO calendar date (`YYYY-MM-DD`) validation schema.
- */
 export function zIsoDate() {
   return z
     .string()
@@ -214,30 +162,15 @@ export function zIsoDate() {
     .meta({ format: "date", example: "2026-09-01" });
 }
 
-/**
- * Builds a coerced Date schema for query parameters and request bodies,
- * representing an ISO 8601 date-time string in OpenAPI/JSON Schema.
- */
 export function zCoerceDate() {
   return z.coerce.date().meta({ format: "date-time" });
 }
 
-/**
- * Options restricting Cloudinary delivery URL validation by resource type and upload folder.
- */
 export interface CloudinaryMediaUrlOptions {
   readonly resourceTypes: readonly ("image" | "video")[];
   readonly folder?: string;
 }
 
-/**
- * Checks whether a parsed URL targets a configured Cloudinary HTTPS delivery prefix
- * matching the allowed resource types and optional upload folder.
- *
- * @param rawUrl Candidate URL string to inspect.
- * @param options Allowed resource types and optional destination folder constraint.
- * @returns True if the URL uses HTTPS on `res.cloudinary.com` with a matching upload path.
- */
 export function isCloudinaryMediaUrl(
   rawUrl: string,
   options: CloudinaryMediaUrlOptions,
@@ -300,13 +233,6 @@ export function isCloudinaryMediaUrl(
   return true;
 }
 
-/**
- * Builds a Cloudinary HTTPS media URL schema scoped to the active cloud name,
- * allowed resource types, and optional upload folder.
- *
- * @param options Allowed resource types and optional folder scope.
- * @returns Validated URL schema.
- */
 export function zCloudinaryMediaUrl(options: CloudinaryMediaUrlOptions) {
   const folderSegment = options.folder ? `${options.folder}/` : "";
   const primaryType = options.resourceTypes[0] ?? "image";

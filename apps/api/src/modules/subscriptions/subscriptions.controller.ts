@@ -40,9 +40,6 @@ import {
 import { SUBSCRIPTIONS_ROUTES } from "./subscriptions.routes";
 import { SubscriptionsService } from "./subscriptions.service";
 
-/**
- * Customer prepaid subscription checkout and read endpoints (`/api/v1/subscriptions`).
- */
 @ApiTags(SUBSCRIPTIONS_ROUTES.TAG)
 @Controller({ path: SUBSCRIPTIONS_ROUTES.BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

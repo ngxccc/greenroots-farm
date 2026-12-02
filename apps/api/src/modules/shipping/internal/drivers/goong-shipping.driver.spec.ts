@@ -225,8 +225,6 @@ describe("GoongShippingDriver", () => {
     });
 
     it("falls back to HaversineShippingDriver and redacts secrets on upstream failures", async () => {
-      // Invariant: INV-GEO-2
-      // Invariant: INV-SHIP-1
       const loggedWarnings: string[] = [];
       const logger = (
         driver as unknown as { logger: { warn: (msg: string) => void } }

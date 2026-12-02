@@ -3,9 +3,6 @@ import { z } from "zod";
 import { OrderStatus, PaymentMethod, PaymentStatus } from "@greenroots/shared";
 import { zUuidV7 } from "@/common/schemas/zod-primitives";
 
-/**
- * Zod schema for a single closed order line item projection.
- */
 export const orderItemSchema = z.object({
   id: zUuidV7(),
   productId: zUuidV7(),
@@ -18,9 +15,6 @@ export const orderItemSchema = z.object({
   lineTotalVnd: z.number().int().nonnegative(),
 });
 
-/**
- * Zod schema for the closed customer order projection returned by checkout and order reads.
- */
 export const orderSchema = z.object({
   id: zUuidV7(),
   orderCode: z.string(),
@@ -44,22 +38,14 @@ export const orderSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-/** Closed order line item projection type. */
 export type OrderItemProjection = z.infer<typeof orderItemSchema>;
 
-/** Closed order projection type. */
 export type OrderProjection = z.infer<typeof orderSchema>;
 
-/**
- * Response DTO for an order line item.
- */
 export class OrderItemDto extends createZodDto(orderItemSchema) {
   public static readonly zodSchema = orderItemSchema;
 }
 
-/**
- * Response DTO for a created or retrieved customer order.
- */
 export class OrderDto extends createZodDto(orderSchema) {
   public static readonly zodSchema = orderSchema;
 }

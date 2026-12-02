@@ -51,9 +51,6 @@ export interface ParsedE2eCliArgs {
 /**
  * Parses CLI flags (`--concurrency` / `--concurrency=N`), positional test filters,
  * and extra flags forwarded to each `bun test` worker invocation.
- *
- * @param args Raw CLI arguments (`process.argv.slice(2)`).
- * @returns Structured runner configuration and passthrough arguments.
  */
 export function parseE2eCliArgs(args: readonly string[]): ParsedE2eCliArgs {
   let concurrencyOverride: number | undefined;
@@ -98,11 +95,6 @@ export function parseE2eCliArgs(args: readonly string[]): ParsedE2eCliArgs {
 
 /**
  * Resolves bounded E2E worker concurrency, clamping to `[1, min(15, cpuCount)]`.
- *
- * @param cliOverride Optional `--concurrency` CLI flag.
- * @param envValue Optional `E2E_CONCURRENCY` environment override.
- * @param cpuCount Available CPU thread count (defaults to host parallelism).
- * @returns Effective worker pool size in `1..15`.
  */
 export function resolveE2eConcurrency(
   cliOverride?: number,
@@ -128,10 +120,6 @@ export function resolveE2eConcurrency(
 /**
  * Rewrites `redisUrl` to point at an isolated Redis logical database index (`1..15`)
  * so parallel E2E workers never collide on app caches, queues, Lua locks, or revocations.
- *
- * @param redisUrl Base Redis connection URL.
- * @param workerSlot 1-based worker slot identifier (`1..15`).
- * @returns Worker-scoped Redis connection URL.
  */
 export function withRedisWorkerDb(
   redisUrl: string,
@@ -155,10 +143,6 @@ export function withRedisWorkerDb(
 /**
  * Recursively discovers E2E `.spec.*` / `.test.*` files under `testRoot`, skipping
  * helper/mock/factory support directories and ordering largest files first to avoid tail latency.
- *
- * @param testRoot Absolute directory to search (defaults to `apps/api/test`).
- * @param filters Optional substring filters matching relative or basename paths.
- * @returns Ordered list of relative POSIX test file paths from `API_ROOT` (or `testRoot` when custom).
  */
 export function discoverE2eTestFiles(
   testRoot: string = DEFAULT_TEST_ROOT,
@@ -211,11 +195,6 @@ export function discoverE2eTestFiles(
 
 /**
  * Runs E2E test files across a bounded worker pool while preserving fail-closed error tracking.
- *
- * @param files Ordered E2E test file paths.
- * @param concurrency Maximum active worker count.
- * @param runFileWorker Executor invoked for `(filePath, workerSlot)`.
- * @returns Results in execution completion order and aggregate failure status.
  */
 export async function runE2ePool(
   files: readonly string[],
@@ -343,9 +322,6 @@ async function prewarmInfrastructure(
 /**
  * Formats an actionable error message when no E2E test files match the provided filters,
  * including examples for running a single spec file from the repo root.
- *
- * @param filters Positional filter strings supplied on the CLI.
- * @returns Human-readable diagnostic message for stderr.
  */
 export function formatNoE2eMatchMessage(filters: readonly string[]): string {
   const filterNote =

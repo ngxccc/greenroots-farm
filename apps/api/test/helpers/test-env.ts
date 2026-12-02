@@ -1,6 +1,3 @@
-/**
- * Test environment variable defaults before module imports are evaluated.
- */
 process.env.NODE_ENV ??= "test";
 process.env["DB_URL"] ??=
   "postgresql://postgres:postgrespassword@localhost:5432/greenroots_farm";

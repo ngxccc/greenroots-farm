@@ -159,7 +159,6 @@ describe("TraceCacheService", () => {
       expect(result).toEqual({ status: "miss", redisError: false });
     });
 
-    // Invariant: INV-TRACE-6
     it("returns negative hit when short-lived miss marker exists", async () => {
       mockRedisClient.mget.mockResolvedValueOnce([null, "1", "ver-1"]);
 
@@ -168,7 +167,6 @@ describe("TraceCacheService", () => {
       expect(result).toEqual({ status: "negative_hit" });
     });
 
-    // Invariant: INV-TRACE-6
     it("fails open to database miss when Redis raises an error", async () => {
       mockRedisClient.mget.mockRejectedValueOnce(new Error("ECONNREFUSED"));
 
@@ -230,7 +228,6 @@ describe("TraceCacheService", () => {
   });
 
   describe("invalidation operations", () => {
-    // Invariant: INV-TRACE-5
     it("deduplicates codes and pipelines UNLINK for positive and negative keys with invalidation marker", async () => {
       await service.invalidateByBatchCodes([
         " batch-2026-tom-01 ",

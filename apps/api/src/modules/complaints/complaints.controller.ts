@@ -26,9 +26,6 @@ import {
   type ComplaintProjection,
 } from "./dto";
 
-/**
- * Customer post-delivery complaint submission endpoint (`/api/v1/orders/:id/complaints`).
- */
 @ApiTags(COMPLAINTS_ROUTES.TAG)
 @Controller({ path: COMPLAINTS_ROUTES.ORDERS_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

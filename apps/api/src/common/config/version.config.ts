@@ -6,13 +6,6 @@ interface PackageManifest {
 
 const FALLBACK_VERSION = "0.0.0";
 
-/**
- * Reads the API workspace version from its package manifest.
- *
- * The path resolves identically from `src/common/config` and
- * `dist/common/config`, so the OpenAPI document follows the version written by
- * `scripts/version.ts bump` without a second source of truth.
- */
 export function readApiVersion(): string {
   try {
     const manifest = JSON.parse(

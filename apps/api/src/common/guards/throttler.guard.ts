@@ -12,15 +12,6 @@ import { env } from "@/common/config/env.config";
 import { MESSAGES } from "@/common/constants/messages.constant";
 import { resolveTrustedClientIp } from "@/common/utils/client-info.util";
 
-/**
- * Custom rate limiting guard with fail-open resilience and RFC 9457 error payloads.
- *
- * Invariants:
- * 1. Bypassed in non-production environments to avoid blocking automated tests and dev tooling.
- * 2. 2-second timeout protects incoming HTTP requests from hanging if Redis stalls.
- * 3. Catches Redis/network errors and fails open (availability over strictness).
- * 4. Throws HTTP 429 formatted for RFC 9457 Problem Details when limits are exceeded.
- */
 @Injectable()
 export class CustomThrottlerGuard extends ThrottlerGuard {
   protected override readonly logger = new Logger(CustomThrottlerGuard.name);

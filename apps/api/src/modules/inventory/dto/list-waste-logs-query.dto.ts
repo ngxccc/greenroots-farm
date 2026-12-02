@@ -8,9 +8,6 @@ import {
 } from "@/common/schemas/zod-primitives";
 import { WASTE_LOG_SORT_OPTIONS } from "../inventory.constant";
 
-/**
- * Zod schema for paginated waste log listing (`GET /api/v1/waste-logs`).
- */
 export const listWasteLogsQuerySchema = z
   .object({
     status: z.enum(WasteLogStatus).optional(),
@@ -23,12 +20,8 @@ export const listWasteLogsQuerySchema = z
   })
   .strict();
 
-/** Validated waste log listing query parameters. */
 export type ListWasteLogsQuery = z.infer<typeof listWasteLogsQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/waste-logs`.
- */
 export class ListWasteLogsQueryDto extends createZodDto(
   listWasteLogsQuerySchema,
 ) {

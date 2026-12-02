@@ -121,7 +121,6 @@ describe("Waste Logs Integration", () => {
   });
 
   describe("POST /api/v1/waste-logs", () => {
-    // Invariant: INV-WASTE-1
     it("creates a pending waste log without deducting batch or product stock", async () => {
       const product = await createProduct(setup.db);
       const batch = await createBatch(setup.db, {
@@ -280,7 +279,6 @@ describe("Waste Logs Integration", () => {
       );
     });
 
-    // Invariant: INV-WASTE-2
     it("serializes concurrent proposals and rejects over-proposal beyond remaining quota", async () => {
       const batch = await createBatch(setup.db, {
         initialQuantity: "10.00",
@@ -318,7 +316,6 @@ describe("Waste Logs Integration", () => {
       );
     });
 
-    // Invariant: INV-WASTE-5
     it("rejects boundary quantity violations, unrecognized keys, and invalid mediaUrls", async () => {
       const batch = await createBatch(setup.db);
       const videoUrl = `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/video/upload/v1/waste_logs/clip.mp4`;
@@ -613,7 +610,6 @@ describe("Waste Logs Integration", () => {
   });
 
   describe("POST /api/v1/waste-logs/:id/approve", () => {
-    // Invariant: INV-WASTE-2
     it("deducts available quantity atomically and transitions depleted in_stock and near_expiry batches to sold_out", async () => {
       for (const batchPreset of [
         BatchMother.inStock({
@@ -736,7 +732,6 @@ describe("Waste Logs Integration", () => {
       expect(persistedBatch?.availableQuantity).toBe("8.00");
     });
 
-    // Invariant: INV-WASTE-3
     it("enforces RBAC and forbids self-approval across unauthenticated, customer, sales, farm staff, and reporter admins", async () => {
       const adminSelfLog = await createWasteLog(setup.db, {
         reportedBy: adminId,
@@ -776,7 +771,6 @@ describe("Waste Logs Integration", () => {
       );
     });
 
-    // Invariant: INV-WASTE-2
     it("returns conflict and keeps log pending when available quantity dropped below proposal", async () => {
       const batch = await createBatch(setup.db, {
         initialQuantity: "10.00",
@@ -805,7 +799,6 @@ describe("Waste Logs Integration", () => {
       expect(persistedLog?.status).toBe(WasteLogStatus.PENDING_APPROVAL);
     });
 
-    // Invariant: INV-WASTE-4
     it("serializes concurrent approve vs approve and approve vs reject calls so only one reviewer transitions the log", async () => {
       const batch = await createBatch(setup.db, {
         initialQuantity: "20.00",
@@ -877,7 +870,6 @@ describe("Waste Logs Integration", () => {
   });
 
   describe("POST /api/v1/waste-logs/:id/reject", () => {
-    // Invariant: INV-WASTE-4
     it("rejects pending proposal with idempotency support and locks terminal state against re-review", async () => {
       const batch = await createBatch(setup.db, {
         initialQuantity: "10.00",

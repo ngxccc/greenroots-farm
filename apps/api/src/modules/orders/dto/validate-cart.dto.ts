@@ -10,9 +10,6 @@ import {
   ORDER_ITEM_MAX_QUANTITY,
 } from "../orders.constant";
 
-/**
- * Reusable line-item schema for cart validation and checkout requests.
- */
 export const cartLineItemInputSchema = z
   .object({
     productId: zUuidV7(),
@@ -23,9 +20,6 @@ export const cartLineItemInputSchema = z
   })
   .strict();
 
-/**
- * Zod schema for `POST /api/v1/orders/validate-cart` requests.
- */
 export const validateCartRequestSchema = z
   .object({
     items: z
@@ -53,9 +47,6 @@ export const validateCartRequestSchema = z
     }
   });
 
-/**
- * Zod schema for a single normalized line item inside `ValidateCartResponseDto`.
- */
 export const validatedCartItemSchema = z.object({
   productId: zUuidV7(),
   name: z.string().nullable(),
@@ -69,9 +60,6 @@ export const validatedCartItemSchema = z.object({
   issue: z.enum(CART_ITEM_ISSUES).nullable(),
 });
 
-/**
- * Zod schema for `POST /api/v1/orders/validate-cart` diagnostic responses.
- */
 export const validateCartResponseSchema = z.object({
   isValid: z.boolean(),
   meetsMinOrderValue: z.boolean(),
@@ -86,29 +74,20 @@ export const validateCartResponseSchema = z.object({
   totalAmountVnd: z.number().int().nonnegative(),
 });
 
-/** Validated request payload for cart validation. */
 export type ValidateCartRequestInput = z.infer<
   typeof validateCartRequestSchema
 >;
 
-/** Diagnostic cart validation response type. */
 export type ValidateCartResponse = z.infer<typeof validateCartResponseSchema>;
 
-/** Validated cart line item projection type. */
 export type ValidatedCartItem = z.infer<typeof validatedCartItemSchema>;
 
-/**
- * Request DTO for `POST /api/v1/orders/validate-cart`.
- */
 export class ValidateCartRequestDto extends createZodDto(
   validateCartRequestSchema,
 ) {
   public static readonly zodSchema = validateCartRequestSchema;
 }
 
-/**
- * Response DTO for `POST /api/v1/orders/validate-cart`.
- */
 export class ValidateCartResponseDto extends createZodDto(
   validateCartResponseSchema,
 ) {

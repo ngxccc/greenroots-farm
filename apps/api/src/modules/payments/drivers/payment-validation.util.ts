@@ -5,11 +5,6 @@ import type {
   VerifiedPaymentWebhookData,
 } from "../payments.interface";
 
-/**
- * Validates that a PayOS order code is a positive safe integer.
- *
- * @param orderCode Numeric PayOS order code.
- */
 export function assertValidOrderCode(orderCode: number): void {
   if (!Number.isSafeInteger(orderCode) || orderCode < 1) {
     throw new Error(
@@ -18,11 +13,6 @@ export function assertValidOrderCode(orderCode: number): void {
   }
 }
 
-/**
- * Validates common invariants on `CreatePaymentLinkInput` across all payment drivers.
- *
- * @param input Payment link creation payload.
- */
 export function assertValidCreatePaymentLinkInput(
   input: CreatePaymentLinkInput,
 ): void {
@@ -83,13 +73,6 @@ function readOptionalStringField(
   return null;
 }
 
-/**
- * Validates and extracts normalized `VerifiedPaymentWebhookData` from a webhook payload.
- *
- * @param payload Raw webhook payload.
- * @param defaults Optional fallback values for mock driver fields.
- * @returns Normalized verified webhook transaction data.
- */
 export function extractVerifiedWebhookData(
   payload: PayosWebhookPayload,
   defaults?: {

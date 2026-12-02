@@ -129,7 +129,6 @@ describe("Shipping Integration", () => {
   });
 
   describe("POST /api/v1/shipping/quote", () => {
-    // Invariant: INV-SHIP-6
     it("rejects unauthenticated callers and non-customer roles", async () => {
       await request(app.getHttpServer())
         .post("/api/v1/shipping/quote")
@@ -154,7 +153,6 @@ describe("Shipping Integration", () => {
       }
     });
 
-    // Invariant: INV-SHIP-2
     it("fails closed when the farms table has not been seeded", async () => {
       const res = await request(app.getHttpServer())
         .post("/api/v1/shipping/quote")
@@ -167,7 +165,6 @@ describe("Shipping Integration", () => {
       );
     });
 
-    // Invariant: INV-SHIP-1, INV-SHIP-5, INV-SHIP-7
     it("calculates a closed retail quote from placeId without exposing coordinates", async () => {
       await createFarm(setup.db);
 
@@ -192,7 +189,6 @@ describe("Shipping Integration", () => {
       );
     });
 
-    // Invariant: INV-SHIP-1, INV-SHIP-4
     it("resolves owned addressId for both retail fees and subscription free radius", async () => {
       await createFarm(setup.db);
       const [savedAddress] = await setup.db
@@ -234,7 +230,6 @@ describe("Shipping Integration", () => {
       expect(subBody.data.feeVnd).toBe(0);
     });
 
-    // Invariant: INV-SHIP-4, INV-SHIP-5
     it("charges standard fee for subscription deliveries between 20km and 25km", async () => {
       await createFarm(setup.db);
 
@@ -261,7 +256,6 @@ describe("Shipping Integration", () => {
       expect(subQuote.feeVnd).toBeGreaterThan(0);
     });
 
-    // Invariant: INV-SHIP-3
     it("marks destinations beyond the configured maximum radius as undeliverable with a null fee", async () => {
       await createFarm(setup.db);
 
@@ -278,7 +272,6 @@ describe("Shipping Integration", () => {
       expect(body.data.feeVnd).toBeNull();
     });
 
-    // Invariant: INV-SHIP-2, INV-SHIP-3
     it("reflects dynamic FarmSettings updates immediately and guards against subscriptionFreeRadiusKm exceeding maxRadiusKm", async () => {
       const farm = await createFarm(setup.db);
 
@@ -361,7 +354,6 @@ describe("Shipping Integration", () => {
       });
     });
 
-    // Invariant: INV-SHIP-1, INV-SHIP-6
     it("rejects XOR violations, coordinate injection, and invalid addressId format", async () => {
       await createFarm(setup.db);
 
@@ -429,7 +421,6 @@ describe("Shipping Integration", () => {
       );
     });
 
-    // Invariant: INV-SHIP-6
     it("isolates saved address ownership and rejects soft-deleted users on addressId quotes", async () => {
       await createFarm(setup.db);
       const [foreignAddress] = await setup.db

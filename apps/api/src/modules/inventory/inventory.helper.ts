@@ -12,19 +12,11 @@ import {
   FLASH_SALE_DISCOUNT_MIN,
 } from "./inventory.constant";
 
-/**
- * Resolved farm flash-sale threshold and default discount configuration.
- */
 export interface ResolvedFlashSaleConfig {
   readonly hoursThreshold: number;
   readonly discountPercent: number;
 }
 
-/**
- * Resolves the farm's flash-sale hours threshold and default discount percentage per ADR-0026:
- * fails closed in production, falls back to shared defaults in non-production
- * when settings are missing, and rejects invalid values.
- */
 export async function resolveFlashSaleConfig(
   farmSettingsService: Pick<FarmSettingsService, "getSettings">,
   logger: Logger,
@@ -62,9 +54,6 @@ export async function resolveFlashSaleConfig(
   }
 }
 
-/**
- * Resolves the farm's flash-sale hours threshold per ADR-0026.
- */
 export async function resolveFlashSaleHoursThreshold(
   farmSettingsService: Pick<FarmSettingsService, "getSettings">,
   logger: Logger,

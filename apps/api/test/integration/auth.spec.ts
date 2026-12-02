@@ -273,7 +273,6 @@ describe("Authentication Integration", () => {
       expect(capturedToken).toBeDefined();
       expect(capturedToken).toMatch(/^[0-9a-f]{64}$/);
 
-      // Verify that the hash in the DB matches sha256(capturedToken)
       const [createdUser] = await db
         .select()
         .from(users)
@@ -389,13 +388,11 @@ describe("Authentication Integration", () => {
       const password = "Password123!";
       const { rawToken } = await seedUnverifiedUser(email, password);
 
-      // Verify email
       const verifyRes = await request(getHttpServer())
         .post("/api/v1/auth/verify-email")
         .send({ token: rawToken });
       expect(verifyRes.status).toBe(200);
 
-      // Login now succeeds
       const loginRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .send({ email, password });
@@ -411,13 +408,11 @@ describe("Authentication Integration", () => {
         "verify.reused@greenroots.farm",
       );
 
-      // First verification
       const firstRes = await request(getHttpServer())
         .post("/api/v1/auth/verify-email")
         .send({ token: rawToken });
       expect(firstRes.status).toBe(200);
 
-      // Second verification with identical token fails
       const secondRes = await request(getHttpServer())
         .post("/api/v1/auth/verify-email")
         .send({ token: rawToken });
@@ -450,11 +445,10 @@ describe("Authentication Integration", () => {
       const { user } = await seedUnverifiedUser(email);
       const initialTokenHash = user.verificationToken;
 
-      // Advance simulated time past 60s cooldown if needed
       await db
         .update(users)
         .set({
-          verificationExpiresAt: new Date(Date.now() + 23 * 3600 * 1000), // set back to bypass 60s cooldown
+          verificationExpiresAt: new Date(Date.now() + 23 * 3600 * 1000),
         })
         .where(eq(users.id, user.id));
 
@@ -541,7 +535,6 @@ describe("Authentication Integration", () => {
         .post("/api/v1/auth/resend-verification")
         .send({ email });
 
-      // Old token should now be rejected
       const oldVerifyRes = await request(getHttpServer())
         .post("/api/v1/auth/verify-email")
         .send({ token: oldToken });
@@ -599,7 +592,7 @@ describe("Authentication Integration", () => {
       expect(decoded.jti).toMatch(
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
       );
-      expect(decoded.exp - decoded.iat).toBe(900); // 15 minutes TTL
+      expect(decoded.exp - decoded.iat).toBe(900);
     });
 
     it("persists refresh token in database with ~7-day expiration", async () => {
@@ -629,7 +622,6 @@ describe("Authentication Integration", () => {
     });
 
     it("captures client deviceName and ipAddress in refresh token record", async () => {
-      // Invariant: INV-SF-AUTH-9
       const email = "login.metadata@greenroots.farm";
       const password = "Password123!";
       await seedVerifiedUser(email, password);
@@ -691,7 +683,6 @@ describe("Authentication Integration", () => {
 
       const { accessToken } = (loginRes.body as ApiResponse<LoginData>).data;
 
-      // Test accessing protected endpoint POST /api/v1/auth/logout-all
       const protectedRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${accessToken}`);
@@ -796,14 +787,12 @@ describe("Authentication Integration", () => {
       const r1 = randomBytes(32).toString("hex");
       await seedRefreshTokenRecord(user.id, r1);
 
-      // First rotation: R1 -> R2
       const res1 = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: r1 });
       expect(res1.status).toBe(200);
       const r2 = (res1.body as ApiResponse<RefreshData>).data.refreshToken;
 
-      // Second rotation: R2 -> R3
       const res2 = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: r2 });
@@ -889,13 +878,11 @@ describe("Authentication Integration", () => {
         role: user.role,
       });
 
-      // Logout
       await request(getHttpServer())
         .post("/api/v1/auth/logout")
         .set("Authorization", `Bearer ${accessToken}`)
         .send({ refreshToken: rawRefreshToken });
 
-      // Protected request with same token fails
       const protectedRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${accessToken}`);
@@ -1026,12 +1013,10 @@ describe("Authentication Integration", () => {
         role: user.role,
       });
 
-      // Device A logs out all
       await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${tokenDeviceA}`);
 
-      // Device B token is also dead immediately
       const deviceBRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${tokenDeviceB}`);
@@ -1380,7 +1365,6 @@ describe("Authentication Integration", () => {
     });
 
     it("enforces password length boundaries between 8 and 128 characters", async () => {
-      // 7 chars: too short
       const shortRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send({
@@ -1392,7 +1376,6 @@ describe("Authentication Integration", () => {
         });
       expect(shortRes.status).toBe(400);
 
-      // 129 chars: too long
       const longPass = `P1!${"a".repeat(126)}`;
       const longRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
@@ -1405,7 +1388,6 @@ describe("Authentication Integration", () => {
         });
       expect(longRes.status).toBe(400);
 
-      // 8 chars: minimum valid
       const minPass = "Passw12!";
       const validRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
@@ -1418,7 +1400,6 @@ describe("Authentication Integration", () => {
         });
       expect(validRes.status).toBe(201);
 
-      // 128 chars: maximum valid boundary
       const maxPass = `P1!${"a".repeat(125)}`;
       const maxRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
@@ -1433,7 +1414,6 @@ describe("Authentication Integration", () => {
     });
 
     it("rejects registration on missing fields, terms declined, password mismatch, or duplicate email", async () => {
-      // empty payload
       const emptyRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send({});
@@ -1441,7 +1421,6 @@ describe("Authentication Integration", () => {
       const emptyError = emptyRes.body as Rfc9457Error;
       expect(emptyError.code).toBe(API_ERROR_CODES.VALIDATION_FAILED);
 
-      // missing password
       const missingPassRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send({
@@ -1453,7 +1432,6 @@ describe("Authentication Integration", () => {
       const missingPassError = missingPassRes.body as Rfc9457Error;
       expect(missingPassError.code).toBe(API_ERROR_CODES.VALIDATION_FAILED);
 
-      // missing email
       const missingEmailRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send({
@@ -1466,7 +1444,6 @@ describe("Authentication Integration", () => {
       const missingEmailError = missingEmailRes.body as Rfc9457Error;
       expect(missingEmailError.code).toBe(API_ERROR_CODES.VALIDATION_FAILED);
 
-      // agreeTerms false
       const termsRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send({
@@ -1478,7 +1455,6 @@ describe("Authentication Integration", () => {
         });
       expect(termsRes.status).toBe(400);
 
-      // confirmPassword mismatch
       const mismatchRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send({
@@ -1490,7 +1466,6 @@ describe("Authentication Integration", () => {
         });
       expect(mismatchRes.status).toBe(400);
 
-      // duplicate email returns 409 Conflict
       const email = "dupe.boundary@greenroots.farm";
       await seedVerifiedUser(email);
       const dupeRes = await request(getHttpServer())
@@ -1517,7 +1492,6 @@ describe("Authentication Integration", () => {
         rawToken,
       );
 
-      // Expire token in DB
       await db
         .update(users)
         .set({ verificationExpiresAt: new Date(Date.now() - 3600 * 1000) })
@@ -1745,7 +1719,6 @@ describe("Authentication Integration", () => {
     it("rejects expired refresh token", async () => {
       const user = await seedVerifiedUser("refresh.expired@greenroots.farm");
       const rawToken = randomBytes(32).toString("hex");
-      // Seed expired refresh token
       await seedRefreshTokenRecord(user.id, rawToken, -3600 * 1000);
 
       const res = await request(getHttpServer())
@@ -1944,7 +1917,6 @@ describe("Authentication Integration", () => {
         role: user.role,
       });
 
-      // Tamper signature
       const tamperedToken = `${validToken.slice(0, -6)}xxxxxx`;
 
       const res = await request(getHttpServer())
@@ -2044,7 +2016,7 @@ describe("Authentication Integration", () => {
         .update(users)
         .set({
           resetPasswordToken: sha256(rawToken),
-          resetPasswordExpiresAt: new Date(Date.now() - 3600 * 1000), // expired 1h ago
+          resetPasswordExpiresAt: new Date(Date.now() - 3600 * 1000),
         })
         .where(eq(users.id, user.id));
 
@@ -2112,7 +2084,6 @@ describe("Authentication Integration", () => {
         })
         .where(eq(users.id, user.id));
 
-      // First reset
       const firstRes = await request(getHttpServer())
         .post("/api/v1/auth/reset-password")
         .send({
@@ -2122,7 +2093,6 @@ describe("Authentication Integration", () => {
         });
       expect(firstRes.status).toBe(200);
 
-      // Replay reset
       const replayRes = await request(getHttpServer())
         .post("/api/v1/auth/reset-password")
         .send({
@@ -2138,7 +2108,6 @@ describe("Authentication Integration", () => {
   });
 
   describe("Concurrency & Domain Invariants", () => {
-    // Invariant: INV-AUTH-1 (Unique Active Email)
     it("enforces unique active email constraint while allowing re-registration after soft delete", async () => {
       const email = "inv.unique@greenroots.farm";
       const payload = {
@@ -2150,13 +2119,11 @@ describe("Authentication Integration", () => {
         agreeTerms: true,
       };
 
-      // Register first user
       const firstRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send(payload);
       expect(firstRes.status).toBe(201);
 
-      // Attempt duplicate registration
       const dupRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send(payload);
@@ -2164,13 +2131,11 @@ describe("Authentication Integration", () => {
       const dupError = dupRes.body as Rfc9457Error;
       expect(dupError.code).toBe(API_ERROR_CODES.AUTH_EMAIL_ALREADY_EXISTS);
 
-      // Soft-delete first user
       await db
         .update(users)
         .set({ deletedAt: new Date() })
         .where(eq(users.email, email));
 
-      // Re-registration with same email should now succeed
       const reRegRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send({
@@ -2180,13 +2145,11 @@ describe("Authentication Integration", () => {
       expect(reRegRes.status).toBe(201);
     });
 
-    // Invariant: INV-AUTH-2 (Unverified Login Barrier)
     it("enforces unverified login barrier before email verification", async () => {
       const email = "inv.barrier@greenroots.farm";
       const password = "Password123!";
       const { rawToken } = await seedUnverifiedUser(email, password);
 
-      // Unverified login attempt rejected
       const barrierRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .send({ email, password });
@@ -2195,13 +2158,11 @@ describe("Authentication Integration", () => {
       const barrierError = barrierRes.body as Rfc9457Error;
       expect(barrierError.code).toBe(API_ERROR_CODES.AUTH_EMAIL_NOT_VERIFIED);
 
-      // Verify email
       const verifyRes = await request(getHttpServer())
         .post("/api/v1/auth/verify-email")
         .send({ token: rawToken });
       expect(verifyRes.status).toBe(200);
 
-      // Login now succeeds
       const loginRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .send({ email, password });
@@ -2210,13 +2171,11 @@ describe("Authentication Integration", () => {
       expect((loginRes.body as ApiResponse<LoginData>).success).toBe(true);
     });
 
-    // Invariant: INV-AUTH-3 (Single-Use Atomic Refresh Rotation Concurrency Race)
     it("handles concurrent refresh race condition where exactly one succeeds", async () => {
       const user = await seedVerifiedUser("inv.race@greenroots.farm");
       const r1 = randomBytes(32).toString("hex");
       await seedRefreshTokenRecord(user.id, r1);
 
-      // Fire 2 concurrent requests with identical refresh token
       const [resA, resB] = await Promise.all([
         request(getHttpServer())
           .post("/api/v1/auth/customer/refresh")
@@ -2230,7 +2189,6 @@ describe("Authentication Integration", () => {
       expect(statuses).toContain(200);
       expect(statuses).toContain(401);
 
-      // Verify exactly one active refresh token exists for user
       const tokensInDb = await db
         .select()
         .from(refreshTokens)
@@ -2239,19 +2197,16 @@ describe("Authentication Integration", () => {
       expect(tokensInDb.length).toBe(1);
     });
 
-    // Invariant: INV-AUTH-3 (Single-Use Refresh Rotation Serial Replay)
     it("rejects serial replay of already rotated refresh token", async () => {
       const user = await seedVerifiedUser("inv.replay@greenroots.farm");
       const r1 = randomBytes(32).toString("hex");
       await seedRefreshTokenRecord(user.id, r1);
 
-      // First rotation
       const res1 = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: r1 });
       expect(res1.status).toBe(200);
 
-      // Second attempt with old r1
       const res2 = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: r1 });
@@ -2261,7 +2216,6 @@ describe("Authentication Integration", () => {
       expect(error.code).toBe(API_ERROR_CODES.AUTH_TOKEN_INVALID_OR_EXPIRED);
     });
 
-    // Invariant: INV-AUTH-4 (Single-Device Session Isolation)
     it("preserves concurrent device session when logging out a single device", async () => {
       const user = await seedVerifiedUser("inv.isolation@greenroots.farm");
       const rA = randomBytes(32).toString("hex");
@@ -2280,33 +2234,28 @@ describe("Authentication Integration", () => {
         role: user.role,
       });
 
-      // Device A logs out
       const logoutARes = await request(getHttpServer())
         .post("/api/v1/auth/logout")
         .set("Authorization", `Bearer ${tA}`)
         .send({ refreshToken: rA });
       expect(logoutARes.status).toBe(200);
 
-      // Device A access token revoked
       const testARes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${tA}`);
       expect(testARes.status).toBe(401);
 
-      // Device B refresh token remains functional in DB
       const testBRefreshRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: rB });
       expect(testBRefreshRes.status).toBe(200);
 
-      // Device B access token remains valid and functional for authenticated requests
       const testBAccessRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${tB}`);
       expect(testBAccessRes.status).toBe(200);
     });
 
-    // Invariant: INV-AUTH-5 (Global Account Revocation on Logout-All)
     it("revokes all active sessions across all devices on global logout", async () => {
       const user = await seedVerifiedUser("inv.logoutall@greenroots.farm");
       const rA = randomBytes(32).toString("hex");
@@ -2325,13 +2274,11 @@ describe("Authentication Integration", () => {
         role: user.role,
       });
 
-      // Device A calls logout-all
       const logoutAllRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${tA}`);
       expect(logoutAllRes.status).toBe(200);
 
-      // Device A and Device B tokens both rejected immediately
       const testARes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${tA}`);
@@ -2342,7 +2289,6 @@ describe("Authentication Integration", () => {
         .set("Authorization", `Bearer ${tB}`);
       expect(testBRes.status).toBe(401);
 
-      // All refresh tokens deleted from DB
       const dbTokens = await db
         .select()
         .from(refreshTokens)
@@ -2350,7 +2296,6 @@ describe("Authentication Integration", () => {
       expect(dbTokens.length).toBe(0);
     });
 
-    // Invariant: INV-AUTH-5 (Global Account Revocation on Reset Password)
     it("invalidates all device sessions upon password reset", async () => {
       const user = await seedVerifiedUser("inv.resetall@greenroots.farm");
       const rA = randomBytes(32).toString("hex");
@@ -2371,7 +2316,6 @@ describe("Authentication Integration", () => {
         })
         .where(eq(users.id, user.id));
 
-      // Reset password
       const resetRes = await request(getHttpServer())
         .post("/api/v1/auth/reset-password")
         .send({
@@ -2381,13 +2325,11 @@ describe("Authentication Integration", () => {
         });
       expect(resetRes.status).toBe(200);
 
-      // Existing access token immediately rejected
       const testARes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${tA}`);
       expect(testARes.status).toBe(401);
 
-      // Refresh tokens purged
       const dbTokens = await db
         .select()
         .from(refreshTokens)
@@ -2395,13 +2337,11 @@ describe("Authentication Integration", () => {
       expect(dbTokens.length).toBe(0);
     });
 
-    // Invariant: INV-AUTH-6 (Anti-Enumeration Silence)
     it("returns identical success response for existing and non-existing emails", async () => {
       const existingEmail = "inv.exist@greenroots.farm";
       await seedVerifiedUser(existingEmail);
       const ghostEmail = "inv.ghost@greenroots.farm";
 
-      // Forgot password comparison
       const forgotExisting = await request(getHttpServer())
         .post("/api/v1/auth/forgot-password")
         .send({ email: existingEmail });
@@ -2413,7 +2353,6 @@ describe("Authentication Integration", () => {
       expect(forgotGhost.status).toBe(200);
       expect(forgotExisting.body).toEqual(forgotGhost.body);
 
-      // Resend verification comparison
       const resendExisting = await request(getHttpServer())
         .post("/api/v1/auth/resend-verification")
         .send({ email: existingEmail });
@@ -2436,20 +2375,17 @@ describe("Authentication Integration", () => {
         jti,
       });
 
-      // 1. Initial valid request
       const validRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${token}`);
       expect(validRes.status).toBe(200);
 
-      // 2. User-level revocation key in Redis
       await redisClient.set(`auth:revoked:user:${user.id}`, "1", "EX", 900);
       const userRevokedRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${token}`);
       expect(userRevokedRes.status).toBe(401);
 
-      // 3. Clear user revocation, set token-level revocation
       await redisClient.del(`auth:revoked:user:${user.id}`);
       await redisClient.set(`auth:revoked:token:${jti}`, "1", "EX", 900);
       const tokenRevokedRes = await request(getHttpServer())
@@ -2457,7 +2393,6 @@ describe("Authentication Integration", () => {
         .set("Authorization", `Bearer ${token}`);
       expect(tokenRevokedRes.status).toBe(401);
 
-      // 4. Clear token revocation -> works again
       await redisClient.del(`auth:revoked:token:${jti}`);
       const restoredRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
@@ -2470,20 +2405,17 @@ describe("Authentication Integration", () => {
       await seedUnverifiedUser(email);
       mailTokens.clear();
 
-      // First resend call
       const res1 = await request(getHttpServer())
         .post("/api/v1/auth/resend-verification")
         .send({ email });
       expect(res1.status).toBe(200);
       expect(mailTokens.verificationTokens.length).toBe(1);
 
-      // Second immediate call within 60s cooldown
       const res2 = await request(getHttpServer())
         .post("/api/v1/auth/resend-verification")
         .send({ email });
       expect(res2.status).toBe(200);
 
-      // Email count should not increase due to cooldown protection
       expect(mailTokens.verificationTokens.length).toBe(1);
     });
   });
@@ -2494,7 +2426,6 @@ describe("Authentication Integration", () => {
       const password = "SecurePassword123!";
       mailTokens.clear();
 
-      // Step 1: Customer registers
       const regRes = await request(getHttpServer())
         .post("/api/v1/auth/register")
         .send({
@@ -2507,11 +2438,9 @@ describe("Authentication Integration", () => {
         });
       expect(regRes.status).toBe(201);
 
-      // Step 2: Verification email captured by mail spy
       const verificationToken = mailTokens.getLatestVerificationToken(email);
       expect(verificationToken).toBeDefined();
 
-      // Step 3: Customer attempts to log in before verifying email -> Blocked with 403
       const preVerifyLogin = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .send({ email, password });
@@ -2520,7 +2449,6 @@ describe("Authentication Integration", () => {
         API_ERROR_CODES.AUTH_EMAIL_NOT_VERIFIED,
       );
 
-      // Step 3b: Customer requests resend verification email
       const resendRes = await request(getHttpServer())
         .post("/api/v1/auth/resend-verification")
         .send({ email });
@@ -2530,13 +2458,11 @@ describe("Authentication Integration", () => {
         mailTokens.getLatestVerificationToken(email);
       expect(latestVerificationToken).toBeDefined();
 
-      // Step 4: Customer clicks verification link
       const verifyRes = await request(getHttpServer())
         .post("/api/v1/auth/verify-email")
         .send({ token: latestVerificationToken! });
       expect(verifyRes.status).toBe(200);
 
-      // Step 5: Customer logs in successfully
       const postVerifyLogin = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .send({ email, password });
@@ -2544,7 +2470,6 @@ describe("Authentication Integration", () => {
       const { accessToken } = (postVerifyLogin.body as ApiResponse<LoginData>)
         .data;
 
-      // Step 6: Customer accesses authenticated route with issued access token
       const authRouteRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${accessToken}`);
@@ -2556,7 +2481,6 @@ describe("Authentication Integration", () => {
       const password = "Password123!";
       await seedVerifiedUser(email, password);
 
-      // Step 1: Login on Laptop
       const laptopLogin = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .set("User-Agent", "GreenRoots-Storefront/Desktop")
@@ -2565,7 +2489,6 @@ describe("Authentication Integration", () => {
       expect(laptopLogin.status).toBe(200);
       const laptopTokens = (laptopLogin.body as ApiResponse<LoginData>).data;
 
-      // Step 2: Login on Mobile
       const mobileLogin = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .set("User-Agent", "GreenRoots-Storefront/Mobile")
@@ -2574,14 +2497,12 @@ describe("Authentication Integration", () => {
       expect(mobileLogin.status).toBe(200);
       const mobileTokens = (mobileLogin.body as ApiResponse<LoginData>).data;
 
-      // Step 3: Verify 2 distinct refresh tokens stored in DB
       const dbTokensBefore = await db
         .select()
         .from(refreshTokens)
         .where(eq(refreshTokens.userId, laptopTokens.user.id));
       expect(dbTokensBefore.length).toBe(2);
 
-      // Step 4: Mobile session rotates refresh token
       const mobileRefresh = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: mobileTokens.refreshToken });
@@ -2589,26 +2510,22 @@ describe("Authentication Integration", () => {
       const newMobileTokens = (mobileRefresh.body as ApiResponse<RefreshData>)
         .data;
 
-      // Step 5: Laptop performs single logout
       const laptopLogout = await request(getHttpServer())
         .post("/api/v1/auth/logout")
         .set("Authorization", `Bearer ${laptopTokens.accessToken}`)
         .send({ refreshToken: laptopTokens.refreshToken });
       expect(laptopLogout.status).toBe(200);
 
-      // Step 6: Verify Laptop access token rejected
       const laptopCheck = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${laptopTokens.accessToken}`);
       expect(laptopCheck.status).toBe(401);
 
-      // Step 7: Verify Mobile session remains active
       const mobileCheck = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${newMobileTokens.accessToken}`);
       expect(mobileCheck.status).toBe(200);
 
-      // Step 8: Verify all sessions are now terminated
       const finalCheck = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${newMobileTokens.accessToken}`);
@@ -2621,7 +2538,6 @@ describe("Authentication Integration", () => {
       const newPassword = "BrandNewPassword456!";
       const user = await seedVerifiedUser(email, oldPassword);
 
-      // User has existing session
       const existingToken = await generateTestToken(jwtService, {
         sub: user.id,
         email: user.email,
@@ -2629,18 +2545,15 @@ describe("Authentication Integration", () => {
       });
       await seedRefreshTokenRecord(user.id, randomBytes(32).toString("hex"));
 
-      // Step 1: User requests password reset
       mailTokens.clear();
       const forgotRes = await request(getHttpServer())
         .post("/api/v1/auth/forgot-password")
         .send({ email });
       expect(forgotRes.status).toBe(200);
 
-      // Step 2: Capture raw reset token
       const resetToken = mailTokens.getLatestResetToken(email);
       expect(resetToken).toBeDefined();
 
-      // Step 3: Attacker attempts brute-force reset with bad token -> 400
       const badResetRes = await request(getHttpServer())
         .post("/api/v1/auth/reset-password")
         .send({
@@ -2650,7 +2563,6 @@ describe("Authentication Integration", () => {
         });
       expect(badResetRes.status).toBe(400);
 
-      // Step 4: Legitimate user resets password with valid token
       const legitResetRes = await request(getHttpServer())
         .post("/api/v1/auth/reset-password")
         .send({
@@ -2660,25 +2572,21 @@ describe("Authentication Integration", () => {
         });
       expect(legitResetRes.status).toBe(200);
 
-      // Step 5: Verify existing sessions are invalidated immediately
       const oldSessionRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${existingToken}`);
       expect(oldSessionRes.status).toBe(401);
 
-      // Step 6: Old password no longer works
       const oldLoginRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .send({ email, password: oldPassword });
       expect(oldLoginRes.status).toBe(401);
 
-      // Step 7: New password works
       const newLoginRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .send({ email, password: newPassword });
       expect(newLoginRes.status).toBe(200);
 
-      // Step 8: Replay of used reset token fails
       const replayResetRes = await request(getHttpServer())
         .post("/api/v1/auth/reset-password")
         .send({
@@ -2694,7 +2602,6 @@ describe("Authentication Integration", () => {
       const password = "Password123!";
       await seedVerifiedUser(email, password);
 
-      // Step 1: Legitimate user logs in and acquires R1
       const loginRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/login")
         .send({ email, password });
@@ -2702,10 +2609,8 @@ describe("Authentication Integration", () => {
       const { refreshToken: r1 } = (loginRes.body as ApiResponse<LoginData>)
         .data;
 
-      // Step 2: Attacker intercepts R1 (simulation)
       const interceptedR1 = r1;
 
-      // Step 3: Legitimate user rotates R1 -> R2
       const legitimateRefreshRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: r1 });
@@ -2714,18 +2619,15 @@ describe("Authentication Integration", () => {
         legitimateRefreshRes.body as ApiResponse<RefreshData>
       ).data;
 
-      // Step 4: Attacker attempts to replay intercepted R1
       const attackerRefreshRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: interceptedR1 });
 
-      // Immediate 401 rejection due to single-use atomic DELETE ... RETURNING
       expect(attackerRefreshRes.status).toBe(401);
       expect((attackerRefreshRes.body as Rfc9457Error).code).toBe(
         API_ERROR_CODES.AUTH_TOKEN_INVALID_OR_EXPIRED,
       );
 
-      // Step 5: Legitimate user session with R2 remains intact and valid
       const legitUserCheck = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: r2 });
@@ -2734,7 +2636,6 @@ describe("Authentication Integration", () => {
         legitUserCheck.body as ApiResponse<RefreshData>
       ).data;
 
-      // Step 6: Legitimate user invokes emergency global logout
       const emergencyLogoutRes = await request(getHttpServer())
         .post("/api/v1/auth/logout-all")
         .set("Authorization", `Bearer ${t3}`);
@@ -2790,7 +2691,6 @@ describe("Authentication Integration", () => {
     });
 
     it("authenticates staff on staff login via HttpOnly cookie, rotates on staff refresh, and rejects bad Origin", async () => {
-      // Invariant: INV-1, INV-2
       const password = "StaffPassword123!";
       const staff = await seedVerifiedUser(
         "admin.surface@greenroots.farm",
@@ -2819,7 +2719,6 @@ describe("Authentication Integration", () => {
       expect(refreshCookie).toContain("HttpOnly");
       const staffRefresh = refreshCookie!.split(";")[0]!.split("=")[1]!;
 
-      // Mismatched Origin on cookie-based staff refresh and logout must return 403
       const badOriginRes = await request(getHttpServer())
         .post("/api/v1/auth/staff/refresh")
         .set("Origin", "https://evil.example.com")
@@ -2838,7 +2737,6 @@ describe("Authentication Integration", () => {
         API_ERROR_CODES.AUTH_SURFACE_FORBIDDEN,
       );
 
-      // Valid staff refresh rotates cookie and returns { accessToken, user }
       const staffRefreshRes = await request(getHttpServer())
         .post("/api/v1/auth/staff/refresh")
         .set("Cookie", [`gr_staff_refresh=${staffRefresh}`]);
@@ -2854,7 +2752,6 @@ describe("Authentication Integration", () => {
           .data.user.role,
       ).toBe(UserRole.ADMIN);
 
-      // Cross-surface refresh on customer endpoint must return 403 and revoke token
       const crossRefreshRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken: rotatedToken });
@@ -2863,7 +2760,6 @@ describe("Authentication Integration", () => {
         API_ERROR_CODES.AUTH_SURFACE_FORBIDDEN,
       );
 
-      // Replaying the revoked token on staff refresh must now fail with 401
       const replayRes = await request(getHttpServer())
         .post("/api/v1/auth/staff/refresh")
         .set("Cookie", [`gr_staff_refresh=${rotatedToken}`]);
@@ -2886,7 +2782,6 @@ describe("Authentication Integration", () => {
       expect(loginRes.status).toBe(200);
       const { refreshToken } = (loginRes.body as ApiResponse<LoginData>).data;
 
-      // Simulate role change in DB
       await db
         .update(users)
         .set({ role: UserRole.SALES })
@@ -2906,7 +2801,6 @@ describe("Authentication Integration", () => {
     type ActiveSessionDto = components["schemas"]["ActiveSessionDto"];
 
     it("rejects unauthenticated and non-customer callers", async () => {
-      // Invariant: INV-AUTH-SESS-1
       const unauthRes = await request(getHttpServer()).get(
         "/api/v1/auth/customer/sessions",
       );
@@ -2934,7 +2828,6 @@ describe("Authentication Integration", () => {
     });
 
     it("returns closed projection scoped to active customer sessions with isCurrent", async () => {
-      // Invariants: INV-AUTH-SESS-2, INV-AUTH-SESS-3, INV-AUTH-SESS-4
       const password = "CustomerPassword123!";
       const customer = await seedVerifiedUser(
         "sessions.owner@greenroots.farm",
@@ -2959,7 +2852,6 @@ describe("Authentication Integration", () => {
       expect(login2.status).toBe(200);
       const token2 = (login2.body as ApiResponse<LoginData>).data.accessToken;
 
-      // Seed an expired customer session, a staff-surface session for the same user, and another user's session
       await db.insert(refreshTokens).values([
         {
           userId: customer.id,
@@ -2992,11 +2884,9 @@ describe("Authentication Integration", () => {
       const sessions = (res.body as ApiResponse<ActiveSessionDto[]>).data;
       expect(sessions).toHaveLength(2);
 
-      // Ordered newest-first: login2 is current, login1 is older
       expect(sessions[0]?.isCurrent).toBe(true);
       expect(sessions[1]?.isCurrent).toBe(false);
 
-      // Closed projection keys only
       for (const session of sessions) {
         expect(Object.keys(session).sort()).toEqual([
           "createdAt",
@@ -3008,7 +2898,6 @@ describe("Authentication Integration", () => {
         ]);
       }
 
-      // Calling with token1 flips isCurrent to the first session
       const res1 = await request(getHttpServer())
         .get("/api/v1/auth/customer/sessions")
         .set("Authorization", `Bearer ${token1}`);
@@ -3019,7 +2908,6 @@ describe("Authentication Integration", () => {
     });
 
     it("caps returned sessions at 50 rows", async () => {
-      // Invariant: INV-AUTH-SESS-2
       const customer = await seedVerifiedUser(
         "sessions.cap@greenroots.farm",
         "CustomerPassword123!",
@@ -3049,7 +2937,6 @@ describe("Authentication Integration", () => {
     });
 
     it("rejects tokens missing sid and evaluates isCurrent to false for rotated sessions", async () => {
-      // Invariant: INV-AUTH-SESS-4
       const password = "CustomerPassword123!";
       const customer = await seedVerifiedUser(
         "sessions.legacy@greenroots.farm",
@@ -3064,7 +2951,6 @@ describe("Authentication Integration", () => {
         loginRes.body as ApiResponse<LoginData>
       ).data;
 
-      // Token signed without sid claim must be rejected by JwtAuthGuard
       const tokenWithoutSid = await jwtService.signAsync(
         {
           sub: customer.id,
@@ -3079,7 +2965,6 @@ describe("Authentication Integration", () => {
         .set("Authorization", `Bearer ${tokenWithoutSid}`);
       expect(missingSidRes.status).toBe(401);
 
-      // Rotate refresh token: oldAccessToken's sid now points to deleted row
       const refreshRes = await request(getHttpServer())
         .post("/api/v1/auth/customer/refresh")
         .send({ refreshToken });

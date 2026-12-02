@@ -112,9 +112,6 @@ function isCodOrderPayment(row: {
   );
 }
 
-/**
- * Staff payment ledger queries and atomic Cash-on-Delivery (COD) confirmation (`ADR-0043`).
- */
 @Injectable()
 export class PaymentsService {
   private readonly logger = new Logger(PaymentsService.name);
@@ -124,12 +121,6 @@ export class PaymentsService {
     private readonly db: DrizzleDB,
   ) {}
 
-  /**
-   * Lists paginated, filtered, and hydrated payment transactions for authorized staff (`INV-5`).
-   *
-   * @param query Validated pagination, filter, date range, and search parameters.
-   * @returns Sanitized payment ledger entries and pagination metadata.
-   */
   async listPayments(query: ListPaymentsQuery): Promise<{
     items: PaymentLedgerItemProjection[];
     meta: PaginationMetaDto;
@@ -208,13 +199,6 @@ export class PaymentsService {
     };
   }
 
-  /**
-   * Atomically confirms a pending COD payment for a `shipping` or `delivered` order (`INV-2`, `INV-3`, `INV-4`).
-   *
-   * @param paymentId Target payment UUIDv7 identifier.
-   * @param actorUserId Authenticated staff user UUIDv7 confirming COD collection.
-   * @returns Hydrated payment ledger projection.
-   */
   async confirmCod(
     paymentId: string,
     actorUserId: string,

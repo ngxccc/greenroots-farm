@@ -3,10 +3,6 @@ import { z } from "zod";
 import { DeliveryDay, SubscriptionStatus } from "@greenroots/shared";
 import { zUuidV7 } from "@/common/schemas/zod-primitives";
 
-/**
- * Closed customer subscription projection schema (`ADR-0041`).
- * Omits internal payment fields (`rawPayload`, `referenceCode`, `verifiedBy`).
- */
 export const subscriptionSchema = z.object({
   id: zUuidV7(),
   subscriptionCode: z.string(),
@@ -33,14 +29,8 @@ export const subscriptionSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-/**
- * Closed customer subscription projection type (`ADR-0041`).
- */
 export type SubscriptionProjection = z.infer<typeof subscriptionSchema>;
 
-/**
- * Response DTO for a customer subscription.
- */
 export class SubscriptionDto extends createZodDto(subscriptionSchema) {
   public static readonly zodSchema = subscriptionSchema;
 }

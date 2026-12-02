@@ -40,7 +40,6 @@ function hasInterfaceDeclaration(node: ts.Node): boolean {
 describe("API Interface Purity", () => {
   describe("src/**/*.interface.ts and src/**/*.type.ts", () => {
     it("emits zero runtime JavaScript across every interface and type file", () => {
-      // Invariant: ADR-0035 — *.interface.ts and *.type.ts must remain compile-time-only with zero runtime JS.
       const typeOnlyFiles = collectFiles(SRC_ROOT, [
         ".interface.ts",
         ".type.ts",
@@ -78,7 +77,6 @@ describe("API Interface Purity", () => {
 
   describe("src/**/*.constant.ts", () => {
     it("omits standalone interface declarations from constant files", () => {
-      // Invariant: ADR-0035 — *.constant.ts owns runtime constants and derived unions, not standalone interfaces.
       const constantFiles = collectFiles(SRC_ROOT, [".constant.ts"]);
       expect(constantFiles.length).toBeGreaterThan(0);
 

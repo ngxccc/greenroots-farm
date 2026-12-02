@@ -11,9 +11,6 @@ import {
   COMPLAINT_SEARCH_MIN_LENGTH,
 } from "../complaints.constant";
 
-/**
- * Zod schema for paginated staff complaint list queries (`GET /api/v1/complaints`).
- */
 export const listComplaintsQuerySchema = z
   .object({
     page: zNumericString({ integer: true, min: 1 }).default(1),
@@ -41,12 +38,8 @@ export const listComplaintsQuerySchema = z
     },
   );
 
-/** Validated query parameters for staff complaint listing. */
 export type ListComplaintsQuery = z.infer<typeof listComplaintsQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/complaints`.
- */
 export class ListComplaintsQueryDto extends createZodDto(
   listComplaintsQuerySchema,
 ) {

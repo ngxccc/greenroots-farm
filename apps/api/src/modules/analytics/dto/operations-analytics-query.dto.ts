@@ -8,9 +8,6 @@ import {
 } from "../analytics.constant";
 import { refineAnalyticsDateRange } from "../analytics.util";
 
-/**
- * Zod schema for `GET /api/v1/analytics/operations` query parameters.
- */
 export const operationsAnalyticsQuerySchema = z
   .object({
     from: z.iso.date().optional(),
@@ -25,14 +22,10 @@ export const operationsAnalyticsQuerySchema = z
   .strict()
   .superRefine(refineAnalyticsDateRange);
 
-/** Validated query parameters for operational analytics. */
 export type OperationsAnalyticsQuery = z.infer<
   typeof operationsAnalyticsQuerySchema
 >;
 
-/**
- * Query parameters DTO for `GET /api/v1/analytics/operations`.
- */
 export class OperationsAnalyticsQueryDto extends createZodDto(
   operationsAnalyticsQuerySchema,
 ) {

@@ -45,9 +45,6 @@ import {
   type CategoryProjection,
 } from "./dto";
 
-/**
- * Public category read and staff category mutation endpoints (`/api/v1/categories`).
- */
 @ApiTags(CATALOG_ROUTES.TAG)
 @Controller({ path: CATALOG_ROUTES.CATEGORIES_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

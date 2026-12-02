@@ -11,12 +11,6 @@ interface Tier1Result {
   users: number;
 }
 
-/**
- * Tier 1 - reference data: the singleton farm and the six RBAC accounts.
- *
- * @param db Drizzle database or transaction client.
- * @param precomputedPasswordHash Optional pre-hashed password to avoid hashing inside a transaction.
- */
 export async function seedTier1Reference(
   db: DrizzleDB,
   precomputedPasswordHash?: string,

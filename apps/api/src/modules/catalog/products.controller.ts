@@ -48,9 +48,6 @@ import {
 } from "./dto";
 import { ProductsService } from "./products.service";
 
-/**
- * Public product catalog read and staff product mutation endpoints (`/api/v1/products`).
- */
 @ApiTags(CATALOG_ROUTES.TAG)
 @Controller({ path: CATALOG_ROUTES.PRODUCTS_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

@@ -122,15 +122,6 @@ function formatUtcCalendarDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Computes the server-authoritative `startDate` (next matching `deliveryDay` strictly `>= tomorrow` in `Asia/Ho_Chi_Minh`)
- * and `endDate` (the `totalDeliveries`-th delivery date).
- *
- * @param deliveryDay Customer-selected delivery cadence (`tuesday`, `friday`, or `both`).
- * @param totalDeliveries Total prepaid deliveries from the subscription plan (`>= 1`).
- * @param now Reference timestamp (defaults to `new Date()`).
- * @returns ISO `YYYY-MM-DD` schedule bounds and `YYYYMMDD` date stamp for `subscriptionCode`.
- */
 export function calculateSubscriptionSchedule(
   deliveryDay: DeliveryDay,
   totalDeliveries: number,
@@ -165,9 +156,6 @@ export function calculateSubscriptionSchedule(
   };
 }
 
-/**
- * Orchestrates prepaid subscription checkout (`ADR-0041`) and customer subscription read projections.
- */
 @Injectable()
 export class SubscriptionsService {
   private readonly logger = new Logger(SubscriptionsService.name);
@@ -182,13 +170,6 @@ export class SubscriptionsService {
     private readonly paymentDriver: PaymentDriver,
   ) {}
 
-  /**
-   * Initiates a prepaid subscription checkout using the two-phase PayOS pattern (`ADR-0041`, `ADR-0042`).
-   *
-   * @param sub Authenticated customer UUID from JWT `sub`.
-   * @param input Validated subscription checkout payload.
-   * @returns Created `pending_payment` subscription projection with PayOS `paymentUrl`.
-   */
   async createSubscriptionCheckout(
     sub: string,
     input: CreateSubscriptionCheckoutInput,
@@ -289,14 +270,6 @@ export class SubscriptionsService {
     }
   }
 
-  /**
-   * Cancels up to `SUBSCRIPTION_EXPIRY_SWEEP_BATCH_SIZE` expired `pending_payment`
-   * subscriptions (`ADR-0041`, `INV-EXP-3`), marking their pending `payments` as `cancelled`,
-   * then cancels active PayOS links post-commit (`INV-EXP-1`, `INV-EXP-2`).
-   *
-   * @param now Reference timestamp for expiration comparison.
-   * @returns Number of expired subscriptions cancelled in this sweep batch.
-   */
   async expireStaleReservations(now: Date = new Date()): Promise<number> {
     let expiredCount = 0;
     const cancelledPayosTargets: PayosLinkCancelTarget[] = [];
@@ -380,13 +353,6 @@ export class SubscriptionsService {
     return expiredCount;
   }
 
-  /**
-   * Lists subscriptions owned by the authenticated customer ordered by `createdAt DESC, id DESC`.
-   *
-   * @param sub Authenticated customer UUID from JWT `sub`.
-   * @param query Validated pagination and optional status filter.
-   * @returns Paginated subscription projections and pagination metadata.
-   */
   async listMySubscriptions(
     sub: string,
     query: ListMySubscriptionsQuery,
@@ -458,13 +424,6 @@ export class SubscriptionsService {
     };
   }
 
-  /**
-   * Returns a single subscription owned by the authenticated customer (`404` when missing or foreign).
-   *
-   * @param sub Authenticated customer UUID from JWT `sub`.
-   * @param subscriptionId Subscription UUIDv7 identifier.
-   * @returns Closed subscription projection.
-   */
   async getMySubscriptionById(
     sub: string,
     subscriptionId: string,
@@ -507,16 +466,6 @@ export class SubscriptionsService {
     return this.toProjection(row, paymentUrl);
   }
 
-  /**
-   * Cancels an owned `pending_payment` subscription (`INV-SF04-1`, `ADR-0038`, `ADR-0041`).
-   * Locks `subscriptions -> payments` (`FOR UPDATE`), transitions `PENDING_PAYMENT -> CANCELLED`,
-   * returns idempotently when already `CANCELLED`, rejects `ACTIVE`/`PAUSED`/`COMPLETED` with `422`,
-   * and invokes `cancelPaymentLinksBestEffort` strictly post-commit.
-   *
-   * @param sub Authenticated customer UUID from JWT `sub`.
-   * @param subscriptionId Subscription UUIDv7 identifier.
-   * @returns Closed `SubscriptionProjection` with `status: "cancelled"` and `reservationExpiresAt: null`.
-   */
   async cancelPendingSubscription(
     sub: string,
     subscriptionId: string,

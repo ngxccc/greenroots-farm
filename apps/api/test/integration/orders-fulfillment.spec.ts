@@ -281,7 +281,6 @@ describe("Orders Fulfillment Integration", () => {
   }
 
   describe("POST /api/v1/orders/:id/confirm", () => {
-    // Invariant: INV-ORD-11, INV-ORD-16, INV-ORD-18
     it("confirms an allocated pending order, clears reservation expiry, and keeps customer OrderDto closed", async () => {
       const now = Date.now();
       const expiredBatch = await createBatch(setup.db, {
@@ -383,7 +382,6 @@ describe("Orders Fulfillment Integration", () => {
       expect("allocations" in (customerOrder.items[0] ?? {})).toBe(false);
     });
 
-    // Invariant: INV-ORD-11, INV-ORD-18
     it("rejects confirmation when active allocations are missing and rolls back checkout when one item lacks sellable stock", async () => {
       const now = Date.now();
       const tomatoBatch = await createBatch(setup.db, {
@@ -457,7 +455,6 @@ describe("Orders Fulfillment Integration", () => {
       expect(allocs).toHaveLength(0);
     });
 
-    // Invariant: INV-ORD-12
     it("handles ten parallel confirmations for the same order idempotently without double-decrementing stock", async () => {
       const now = Date.now();
       const tomatoBatch = await createBatch(setup.db, {
@@ -504,7 +501,6 @@ describe("Orders Fulfillment Integration", () => {
       expect(allocs).toHaveLength(1);
     });
 
-    // Invariant: INV-ORD-11, INV-ORD-19
     it("serializes ten parallel crossed-item checkouts without deadlocks or negative stock", async () => {
       const now = Date.now();
       const tomatoBatch = await createBatch(setup.db, {
@@ -596,7 +592,6 @@ describe("Orders Fulfillment Integration", () => {
       expect(sBatch?.status).toBe(BatchStatus.SOLD_OUT);
     });
 
-    // Invariant: INV-ORD-11, INV-ORD-14
     it("serializes concurrent confirm and cancel on the same order cleanly without orphaned stock", async () => {
       const now = Date.now();
       const tomatoBatch = await createBatch(setup.db, {
@@ -646,7 +641,6 @@ describe("Orders Fulfillment Integration", () => {
       expect(activeAllocs).toHaveLength(0);
     });
 
-    // Invariant: INV-ORD-12
     it("rejects confirmation when order id is unknown, invalid UUIDv7, or in a non-confirmable status", async () => {
       await request(app.getHttpServer())
         .post("/api/v1/orders/not-a-uuid/confirm")
@@ -681,7 +675,6 @@ describe("Orders Fulfillment Integration", () => {
       }
     });
 
-    // Invariant: INV-ORD-11, INV-ORD-18
     it("serializes concurrent checkout and waste write-off approval against the same batch", async () => {
       const now = Date.now();
       const batch = await createBatch(setup.db, {
@@ -739,7 +732,6 @@ describe("Orders Fulfillment Integration", () => {
   });
 
   describe("PATCH /api/v1/orders/:id/status", () => {
-    // Invariant: INV-ORD-13
     it("advances confirmed orders linearly through packing, shipping, delivered, and terminal completed", async () => {
       const now = Date.now();
       const batch = await createBatch(setup.db, {
@@ -758,7 +750,6 @@ describe("Orders Fulfillment Integration", () => {
         allocations: [{ batchId: batch.id, quantity: "2.00" }],
       });
 
-      // Cannot bypass POST /confirm via PATCH /status
       const bypassRes = await request(app.getHttpServer())
         .patch(`/api/v1/orders/${order.id}/status`)
         .set(salesHeader)
@@ -800,7 +791,6 @@ describe("Orders Fulfillment Integration", () => {
       );
     });
 
-    // Invariant: INV-PAID-COMPLETE
     it("rejects delivered to completed transition when order paymentStatus is pending", async () => {
       const now = Date.now();
       const batch = await createBatch(setup.db, {
@@ -831,7 +821,6 @@ describe("Orders Fulfillment Integration", () => {
       );
     });
 
-    // Invariant: INV-ORD-14, INV-ORD-15
     it("soft-releases allocations, restores batch stock and status, cancels COD payment, and refunds loyalty points on cancellation", async () => {
       const now = Date.now();
       const depletedBatch = await createBatch(setup.db, {
@@ -900,7 +889,6 @@ describe("Orders Fulfillment Integration", () => {
       expect(activeAllocs).toHaveLength(0);
     });
 
-    // Invariant: INV-ORD-14
     it("marks a restored depleted batch as expired when expirationDate elapsed before cancellation", async () => {
       const now = Date.now();
       const shortBatch = await createBatch(setup.db, {
@@ -925,7 +913,6 @@ describe("Orders Fulfillment Integration", () => {
         .set(salesHeader)
         .expect(200);
 
-      // Push expirationDate into the past to simulate time passing while waiting for packing
       await setup.db
         .update(batches)
         .set({ expirationDate: new Date(Date.now() - 5_000) })
@@ -946,7 +933,6 @@ describe("Orders Fulfillment Integration", () => {
       expect(restoredBatch?.status).toBe(BatchStatus.EXPIRED);
     });
 
-    // Invariant: INV-ORD-14
     it("restores a depleted batch to near_expiry when expirationDate remains within the HSD threshold", async () => {
       const now = Date.now();
       const nearBatch = await createBatch(setup.db, {
@@ -986,7 +972,6 @@ describe("Orders Fulfillment Integration", () => {
       expect(restoredBatch?.status).toBe(BatchStatus.NEAR_EXPIRY);
     });
 
-    // Invariant: INV-ORD-15
     it("cancels unpaid pending_payment PayOS and pending_confirmation COD orders while refunding loyalty points", async () => {
       const { order: pendingPaymentOrder } = await seedOrder({
         orderStatus: OrderStatus.PENDING_PAYMENT,
@@ -1028,7 +1013,6 @@ describe("Orders Fulfillment Integration", () => {
       expect(payosPayment?.status).toBe(PaymentStatus.CANCELLED);
     });
 
-    // Invariant: INV-ORD-15
     it("blocks cancelling PAID PayOS and subscription orders via the status endpoint", async () => {
       const { order: paidPayosOrder } = await seedOrder({
         orderStatus: OrderStatus.CONFIRMED,
@@ -1079,7 +1063,6 @@ describe("Orders Fulfillment Integration", () => {
   });
 
   describe("RBAC Matrix", () => {
-    // Invariant: INV-ORD-16
     it("rejects customer, farm_staff, guest, and unauthenticated callers on confirm and status routes", async () => {
       const { order } = await seedOrder({
         items: [{ productId: tomatoId, quantity: "2.00", unitPrice: 80_000 }],
@@ -1111,7 +1094,6 @@ describe("Orders Fulfillment Integration", () => {
           .expect(403);
       }
 
-      // Sanity check that staff roles can still be rejected on customer routes
       await request(app.getHttpServer())
         .get("/api/v1/orders/me")
         .set(salesHeader)

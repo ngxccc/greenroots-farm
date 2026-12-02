@@ -1,8 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
 
-/**
- * Standard pagination metadata DTO at the root envelope level.
- */
 export class PaginationMetaDto {
   @ApiProperty({
     description: "Current page index (1-based)",
@@ -41,9 +38,6 @@ export class PaginationMetaDto {
   hasPrevPage!: boolean;
 }
 
-/**
- * Standard successful single-resource API response DTO envelope.
- */
 export class ApiResponseDto {
   @ApiProperty({
     description: "Operation success status flag",
@@ -54,9 +48,6 @@ export class ApiResponseDto {
   data!: unknown;
 }
 
-/**
- * Standard successful paginated resource API response DTO envelope.
- */
 export class PaginatedApiResponseDto<T> {
   @ApiProperty({
     description: "Operation success status flag",

@@ -5,9 +5,6 @@ import {
   zSanitizedString,
 } from "@/common/schemas/zod-primitives";
 
-/**
- * Strict input schema for heavy-metals soil test telemetry.
- */
 export const heavyMetalsInputSchema = z
   .object({
     lead_ppm: z.number().min(0),
@@ -16,9 +13,6 @@ export const heavyMetalsInputSchema = z
   })
   .strict();
 
-/**
- * Strict input schema for `SoilTestResult` JSONB payloads.
- */
 export const soilTestResultInputSchema = z
   .object({
     ph: z.number().min(0).max(14),
@@ -33,9 +27,6 @@ export const soilTestResultInputSchema = z
   })
   .strict();
 
-/**
- * Strict input schema for `WaterTestResult` JSONB payloads.
- */
 export const waterTestResultInputSchema = z
   .object({
     ph: z.number().min(0).max(14),
@@ -50,9 +41,6 @@ export const waterTestResultInputSchema = z
   })
   .strict();
 
-/**
- * Zod schema for creating a cultivation plot (`POST /api/v1/plots`).
- */
 export const createPlotSchema = z
   .object({
     plotCode: zSanitizedString({ min: 1, max: 50 }),
@@ -63,14 +51,8 @@ export const createPlotSchema = z
   })
   .strict();
 
-/**
- * Validated payload for creating a plot.
- */
 export type CreatePlotInput = z.infer<typeof createPlotSchema>;
 
-/**
- * Request body DTO for `POST /api/v1/plots`.
- */
 export class CreatePlotDto extends createZodDto(createPlotSchema) {
   public static readonly zodSchema = createPlotSchema;
 }

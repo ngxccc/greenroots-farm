@@ -9,10 +9,6 @@ import {
   TRIAGE_TARGET_STATUSES,
 } from "../complaints.constant";
 
-/**
- * Zod schema for staff complaint triage (`PATCH /api/v1/complaints/:id/triage`).
- * Enforces `triaged | rejected` target statuses and a mandatory 5-500 char note on `rejected`.
- */
 export const triageComplaintSchema = z
   .object({
     status: z
@@ -42,12 +38,8 @@ export const triageComplaintSchema = z
     }
   });
 
-/** Validated staff triage payload consumed by `ComplaintsService`. */
 export type TriageComplaintInput = z.infer<typeof triageComplaintSchema>;
 
-/**
- * Request body DTO for `PATCH /api/v1/complaints/:id/triage`.
- */
 export class TriageComplaintDto extends createZodDto(triageComplaintSchema) {
   public static readonly zodSchema = triageComplaintSchema;
 }

@@ -18,13 +18,6 @@ interface AuthenticatedRequest extends Request {
   user?: JwtPayload;
 }
 
-/**
- * Global authentication guard.
- *
- * Besides JWT signature/expiry verification, it enforces instant revocation by
- * checking Redis keys `auth:revoked:user:<userId>` and `auth:revoked:token:<jti>`
- * via a single round-trip pipelined mget. Redis failures are fail-open.
- */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(

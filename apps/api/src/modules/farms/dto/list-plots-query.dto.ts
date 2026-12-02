@@ -6,9 +6,6 @@ import {
 } from "@/common/schemas/zod-primitives";
 import { PLOT_SORT_OPTIONS } from "../farms.constant";
 
-/**
- * Zod schema for paginated plot listing filters and sorting (`GET /api/v1/plots`).
- */
 export const listPlotsQuerySchema = z
   .object({
     q: zSanitizedString({ min: 1, max: 100 }).optional(),
@@ -18,14 +15,8 @@ export const listPlotsQuerySchema = z
   })
   .strict();
 
-/**
- * Validated plot listing query parameters.
- */
 export type ListPlotsQuery = z.infer<typeof listPlotsQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/plots`.
- */
 export class ListPlotsQueryDto extends createZodDto(listPlotsQuerySchema) {
   public static readonly zodSchema = listPlotsQuerySchema;
 }

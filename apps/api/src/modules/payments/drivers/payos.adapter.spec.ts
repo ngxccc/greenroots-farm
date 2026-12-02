@@ -31,7 +31,6 @@ async function expectErrorMessage(
 describe("PayOSAdapter", () => {
   describe("createPaymentLink", () => {
     it("sends signed request with PayOS headers and returns link metadata", async () => {
-      // Invariant: INV-PAY-3, INV-PAY-5
       let capturedUrl = "";
       let capturedInit: RequestInit | undefined;
 
@@ -93,7 +92,6 @@ describe("PayOSAdapter", () => {
     });
 
     it("throws sanitized error without leaking credentials on timeout or non-2xx", async () => {
-      // Invariant: INV-PAY-5
       const timeoutFetch = () => {
         const err = new Error("The operation timed out.");
         err.name = "TimeoutError";
@@ -140,7 +138,6 @@ describe("PayOSAdapter", () => {
 
   describe("verifyWebhook", () => {
     it("verifies valid PayOS canonical HMAC-SHA256 signature with nested keys and nulls", async () => {
-      // Invariant: INV-PAY-4
       const data = {
         orderCode: 123,
         amount: 3000,
@@ -195,7 +192,6 @@ describe("PayOSAdapter", () => {
     });
 
     it("rejects tampered payloads, mismatched signatures, and non-hex signatures", async () => {
-      // Invariant: INV-PAY-4
       const adapter = PayOSAdapter.withCredentials(TEST_CREDS);
       const validData = {
         orderCode: 123,
@@ -241,7 +237,6 @@ describe("PayOSAdapter", () => {
 
   describe("cancelPaymentLink", () => {
     it("posts cancellation request and returns updated link status", async () => {
-      // Invariant: INV-PAY-5
       let capturedUrl = "";
       const mockFetch = (input: string | URL | Request) => {
         capturedUrl = readRequestUrl(input);
@@ -295,7 +290,6 @@ describe("PayOSAdapter", () => {
     });
 
     it("throws a sanitized error when PayOS returns a non-JSON response", async () => {
-      // Invariant: INV-PAY-5
       const mockFetch = () =>
         Promise.resolve(
           new Response("<html>Bad Gateway</html>", {

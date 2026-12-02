@@ -94,7 +94,6 @@ describe("BatchesService", () => {
 
   describe("createBatch", () => {
     it("computes expirationDate as harvestDate plus shelfLifeDays * 24h and classifies in_stock when remaining >= threshold", async () => {
-      // Invariant: INV-BATCH-2, INV-BATCH-3, INV-BATCH-DROP-1
       const nowMs = Date.now();
       const harvest = new Date(nowMs - 2 * TIME_IN_MS.HOUR);
       const shelfLifeDays = 3; // 70h remaining >= 48h threshold
@@ -141,7 +140,6 @@ describe("BatchesService", () => {
     });
 
     it("classifies exact 48h remaining as in_stock and 48h - 1ms remaining as near_expiry", async () => {
-      // Invariant: INV-BATCH-3
       const fixedNow = new Date("2026-11-20T04:00:00.000Z");
       try {
         setSystemTime(fixedNow);
@@ -225,7 +223,6 @@ describe("BatchesService", () => {
     });
 
     it("generates Crockford Base32 batch codes matching BATCH_CODE_REGEX", () => {
-      // Invariant: INV-BATCH-1
       const helper = service as unknown as {
         buildBatchCode: (yyyymmdd: string, slug: string) => string;
       };
@@ -241,7 +238,6 @@ describe("BatchesService", () => {
     });
 
     it("retries up to 3 times on PG 23505 batches_batch_code_uidx collisions and succeeds on a later attempt", async () => {
-      // Invariant: INV-BATCH-1
       const nowMs = Date.now();
       const harvest = new Date(nowMs - TIME_IN_MS.HOUR);
       const expiration = new Date(harvest.getTime() + 2 * TIME_IN_MS.DAY);
@@ -291,7 +287,6 @@ describe("BatchesService", () => {
     });
 
     it("throws ConflictException when all 3 batchCode generation attempts collide", async () => {
-      // Invariant: INV-BATCH-1
       const nowMs = Date.now();
       const harvest = new Date(nowMs - TIME_IN_MS.HOUR);
 
@@ -335,7 +330,6 @@ describe("BatchesService", () => {
     });
 
     it("rejects future harvestDate and already-expired batches at intake", async () => {
-      // Invariant: INV-BATCH-2
       const futureHarvest = new Date(Date.now() + 60 * 60 * 1000).toISOString();
       try {
         await service.createBatch({
@@ -376,7 +370,6 @@ describe("BatchesService", () => {
     });
 
     it("accepts 04:00+07:00 harvest on season startDate despite earlier UTC calendar date", async () => {
-      // Invariant: INV-BATCH-5
       const sameDayVnFourAm = new Date("2026-09-01T04:00:00+07:00");
       expect(sameDayVnFourAm.toISOString()).toBe("2026-08-31T21:00:00.000Z");
 
@@ -423,7 +416,6 @@ describe("BatchesService", () => {
     });
 
     it("falls back to BUSINESS_RULES threshold in test/dev when farm settings are missing but fails closed in production", async () => {
-      // Invariant: INV-BATCH-3
       mockFarmSettingsService.getSettings.mockImplementation(() =>
         Promise.reject(
           new NotFoundException({
@@ -490,7 +482,6 @@ describe("BatchesService", () => {
     });
 
     it("rejects non-positive flashSaleConfig.hoursThreshold across all environments", async () => {
-      // Invariant: INV-BATCH-3
       mockFarmSettingsService.getSettings.mockImplementation(() =>
         Promise.resolve({
           flashSaleConfig: {
@@ -562,7 +553,6 @@ describe("BatchesService", () => {
 
   describe("getBatchQrLabel", () => {
     it("returns deterministic traceUrl and labelPayload derived from env.STOREFRONT_URL", async () => {
-      // Invariant: INV-QR-LABEL-2, INV-QR-LABEL-4
       const harvestDate = new Date("2026-11-20T04:00:00.000Z");
       const expirationDate = new Date("2026-11-23T04:00:00.000Z");
       const row = {
@@ -604,7 +594,6 @@ describe("BatchesService", () => {
     });
 
     it("throws NotFoundException when batch does not exist", async () => {
-      // Invariant: INV-QR-LABEL-3
       mockDb.setSelectResultsQueue([[]]);
 
       try {
@@ -620,7 +609,6 @@ describe("BatchesService", () => {
     });
 
     it("fails closed in production when STOREFRONT_URL resolves to localhost or non-HTTPS", async () => {
-      // Invariant: INV-QR-LABEL-1
       const row = {
         batchCode: "BATCH-20261120-CACHUA-7K9M2P",
         harvestDate: new Date("2026-11-20T04:00:00.000Z"),

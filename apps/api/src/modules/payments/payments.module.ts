@@ -17,15 +17,6 @@ type PaymentDriverEnv = Pick<
   | "PAYOS_CHECKSUM_KEY"
 >;
 
-/**
- * Selects the active `PaymentDriver`, failing closed when `PAYMENT_DRIVER=payos`
- * is configured outside `test` without all three PayOS credentials.
- *
- * @param activeEnv Active API environment configuration.
- * @param mock Deterministic mock payment driver.
- * @param payos Live PayOS v2 adapter.
- * @returns Resolved `PaymentDriver` implementation.
- */
 export function resolvePaymentDriver(
   activeEnv: PaymentDriverEnv,
   mock: MockPaymentDriver,
@@ -48,9 +39,6 @@ export function resolvePaymentDriver(
   return payos;
 }
 
-/**
- * Provides and exports the `PAYMENT_DRIVER_TOKEN` seam for checkout, webhook, and expiry flows.
- */
 @Module({
   controllers: [PaymentsController],
   providers: [

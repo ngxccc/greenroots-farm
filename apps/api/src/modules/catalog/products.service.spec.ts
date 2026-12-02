@@ -129,7 +129,6 @@ describe("ProductsService", () => {
     });
 
     it("maps zero string availableQuantity values to 0", async () => {
-      // Invariant: INV-PROD-3
       mockDb.setSelectResultsQueue([
         [{ total: 1 }],
         [
@@ -156,7 +155,6 @@ describe("ProductsService", () => {
 
   describe("getPublicProductBySlug", () => {
     it("maps aggregated availableQuantity decimal string and returns null trace when no sellable batch exists", async () => {
-      // Invariant: INV-PROD-3, INV-PROD-6
       mockDb.setSelectResultsQueue([
         [
           {
@@ -176,7 +174,6 @@ describe("ProductsService", () => {
     });
 
     it("maps activeBatchTrace and omits rescueProgress when active FEFO batch is in_stock", async () => {
-      // Invariant: INV-PROD-6, INV-PROD-7
       const harvestDate = new Date("2026-11-25T06:00:00.000Z");
       const expirationDate = new Date("2026-11-30T06:00:00.000Z");
 
@@ -216,7 +213,6 @@ describe("ProductsService", () => {
     });
 
     it("computes rounded and clamped rescueProgress when active FEFO batch is near_expiry", async () => {
-      // Invariant: INV-PROD-7
       const harvestDate = new Date("2026-11-25T06:00:00.000Z");
       const expirationDate = new Date("2026-11-28T06:00:00.000Z");
 
@@ -277,7 +273,6 @@ describe("ProductsService", () => {
     });
 
     it("throws NotFoundException when product or category is missing, inactive, or deleted", async () => {
-      // Invariant: INV-CAT-1
       mockDb.setSelectResultsQueue([[]]);
 
       try {
@@ -295,7 +290,6 @@ describe("ProductsService", () => {
 
   describe("getAdminProductById", () => {
     it("maps zero and fractional availableQuantity decimal strings for admin reads", async () => {
-      // Invariant: INV-PROD-3
       mockDb.setSelectResultsQueue([
         [
           {
@@ -338,7 +332,6 @@ describe("ProductsService", () => {
 
   describe("createProduct", () => {
     it("returns availableQuantity 0 for a newly created product", async () => {
-      // Invariant: INV-PROD-3
       mockDb.setSelectResultsQueue([
         [sampleCategorySummary],
         [sampleProductRow],
@@ -459,7 +452,6 @@ describe("ProductsService", () => {
 
   describe("updateProduct", () => {
     it("rejects partial update when new salePriceVnd exceeds persisted basePrice", async () => {
-      // Invariant: INV-PROD-1
       mockDb.setSelectResultsQueue([[sampleProductRow]]);
 
       try {
@@ -475,7 +467,6 @@ describe("ProductsService", () => {
     });
 
     it("rejects partial update when lowered basePriceVnd drops below persisted salePrice", async () => {
-      // Invariant: INV-PROD-1
       mockDb.setSelectResultsQueue([[sampleProductRow]]);
 
       try {
@@ -491,7 +482,6 @@ describe("ProductsService", () => {
     });
 
     it("queries and returns live availableQuantity inside update transaction", async () => {
-      // Invariant: INV-PROD-3
       mockDb.setSelectResultsQueue([
         [sampleProductRow],
         [sampleProductRow],

@@ -34,9 +34,6 @@ function parsePayosTransactionDate(rawDateTime: string, fallback: Date): Date {
 
 const PAYOS_CONFIRM_WEBHOOK_SAMPLE_ORDER_CODE = 123;
 
-/**
- * Verifies and reconciles incoming PayOS HMAC-SHA256 webhooks against `payments` and `orders` (`ADR-0042`).
- */
 @Injectable()
 export class PaymentsWebhookService {
   private readonly logger = new Logger(PaymentsWebhookService.name);
@@ -48,12 +45,6 @@ export class PaymentsWebhookService {
     private readonly paymentDriver: PaymentDriver,
   ) {}
 
-  /**
-   * Verifies webhook signature, locks `orders -> payments` (`FOR UPDATE`), and reconciles payment settlement idempotently.
-   *
-   * @param payload Raw PayOS webhook envelope.
-   * @returns Acknowledgement `{ received: true }`.
-   */
   async handlePayosWebhook(
     payload: PayosWebhookPayload,
   ): Promise<{ received: true }> {

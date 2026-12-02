@@ -73,10 +73,6 @@ function escapeLikePattern(value: string): string {
     .replaceAll("_", "\\_");
 }
 
-/**
- * Orchestrates staff directory queries, onboarding, role/status governance,
- * session revocation, and append-only audit logging per ADR-0019 and ADR-0020.
- */
 @Injectable()
 export class StaffService {
   private readonly logger = new Logger(StaffService.name);
@@ -164,12 +160,6 @@ export class StaffService {
     return StaffAuditAction.UPDATE_PROFILE;
   }
 
-  /**
-   * Lists staff accounts with role/status/search filtering, whitelisted sorting, and pagination.
-   *
-   * @param query Validated filter, search, sort, and pagination parameters.
-   * @returns Closed staff projections and pagination metadata.
-   */
   async listStaff(
     query: ListStaffQuery,
   ): Promise<{ items: StaffMember[]; meta: PaginationMetaDto }> {
@@ -231,13 +221,6 @@ export class StaffService {
     };
   }
 
-  /**
-   * Creates an unverified staff account with a 24h SHA-256 reset token and sends a Backoffice invite.
-   *
-   * @param actorId Authenticated `super_admin` subject ID.
-   * @param input Validated staff creation payload.
-   * @returns Newly created staff projection without secret fields.
-   */
   async createStaff(
     actorId: string,
     input: CreateStaffInput,
@@ -311,15 +294,6 @@ export class StaffService {
     return this.toStaffMember(created);
   }
 
-  /**
-   * Atomically updates a staff member's profile, role, and/or status with RBAC,
-   * last-super-admin concurrency protection, audit logging, and session revocation.
-   *
-   * @param actor Authenticated `admin` or `super_admin` JWT claims.
-   * @param targetId Target staff user UUIDv7.
-   * @param patch Validated partial update payload.
-   * @returns Updated staff projection.
-   */
   async updateStaff(
     actor: JwtPayload,
     targetId: string,
@@ -477,13 +451,6 @@ export class StaffService {
     return outcome.staff;
   }
 
-  /**
-   * Issues a fresh 24h reset token for an active staff member, revokes sessions,
-   * records an audit log row, and dispatches a Backoffice reset email.
-   *
-   * @param actorId Authenticated `super_admin` subject ID.
-   * @param targetId Target active staff user UUIDv7.
-   */
   async resetCredentials(actorId: string, targetId: string): Promise<void> {
     if (actorId === targetId) {
       throw new UnprocessableEntityException({

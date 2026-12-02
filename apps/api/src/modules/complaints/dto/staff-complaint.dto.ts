@@ -9,10 +9,6 @@ import {
 } from "@greenroots/shared";
 import { zUuidV7 } from "@/common/schemas/zod-primitives";
 
-/**
- * Zod schema for the staff-facing complaint projection (`ADR-0045`).
- * Hydrated with order and customer context plus internal triage/resolution attribution.
- */
 export const staffComplaintSchema = z.object({
   id: zUuidV7(),
   orderId: zUuidV7(),
@@ -43,12 +39,8 @@ export const staffComplaintSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-/** Hydrated staff complaint projection type. */
 export type StaffComplaintProjection = z.infer<typeof staffComplaintSchema>;
 
-/**
- * Response DTO for staff complaint listing and triage endpoints.
- */
 export class StaffComplaintDto extends createZodDto(staffComplaintSchema) {
   public static readonly zodSchema = staffComplaintSchema;
 }

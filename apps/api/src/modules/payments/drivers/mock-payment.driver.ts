@@ -14,9 +14,6 @@ import {
   extractVerifiedWebhookData,
 } from "./payment-validation.util";
 
-/**
- * Recorded payment link state stored in memory by `MockPaymentDriver`.
- */
 export interface MockPaymentLinkRecord {
   readonly orderCode: number;
   readonly amountVnd: number;
@@ -29,20 +26,11 @@ export interface MockPaymentLinkRecord {
   cancellationReason: string | null;
 }
 
-/**
- * Deterministic in-memory `PaymentDriver` used in tests and offline development.
- */
 @Injectable()
 export class MockPaymentDriver implements PaymentDriver {
   private readonly logger = new Logger(MockPaymentDriver.name);
   private readonly links = new Map<number, MockPaymentLinkRecord>();
 
-  /**
-   * Creates a deterministic mock payment link and records it in memory.
-   *
-   * @param input Payment link creation input.
-   * @returns Deterministic checkout URL, payment link ID, QR payload, and status.
-   */
   createPaymentLink(
     input: CreatePaymentLinkInput,
   ): Promise<CreatePaymentLinkResult> {
@@ -80,12 +68,6 @@ export class MockPaymentDriver implements PaymentDriver {
     });
   }
 
-  /**
-   * Verifies a mock webhook payload, failing closed when the signature is missing or `"invalid"`.
-   *
-   * @param payload Raw webhook payload.
-   * @returns Extracted verified payment webhook data.
-   */
   verifyWebhook(
     payload: PayosWebhookPayload,
   ): Promise<VerifiedPaymentWebhookData> {
@@ -115,13 +97,6 @@ export class MockPaymentDriver implements PaymentDriver {
     });
   }
 
-  /**
-   * Cancels a mock payment link by PayOS order code.
-   *
-   * @param orderCode Numeric PayOS order code.
-   * @param reason Optional cancellation reason.
-   * @returns Cancellation metadata.
-   */
   cancelPaymentLink(
     orderCode: number,
     reason?: string,
@@ -149,12 +124,6 @@ export class MockPaymentDriver implements PaymentDriver {
     });
   }
 
-  /**
-   * Returns the current in-memory status of a mock payment link.
-   *
-   * @param orderCode Numeric PayOS order code.
-   * @returns Normalized payment link status snapshot (defaults to `PENDING` if not tracked in memory).
-   */
   getPaymentLinkInfo(orderCode: number): Promise<PaymentLinkInfoResult> {
     return Promise.resolve().then(() => {
       assertValidOrderCode(orderCode);
@@ -180,16 +149,10 @@ export class MockPaymentDriver implements PaymentDriver {
     });
   }
 
-  /**
-   * Returns all recorded mock payment links for test inspection.
-   */
   getCreatedLinks(): readonly MockPaymentLinkRecord[] {
     return Array.from(this.links.values());
   }
 
-  /**
-   * Clears all recorded mock payment links between tests.
-   */
   clear(): void {
     this.links.clear();
   }

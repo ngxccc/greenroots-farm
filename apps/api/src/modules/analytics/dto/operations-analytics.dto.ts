@@ -6,9 +6,6 @@ import {
   ANALYTICS_TIMEZONE,
 } from "../analytics.constant";
 
-/**
- * Zod schema for the resolved operational analytics reporting period.
- */
 export const operationsAnalyticsPeriodSchema = z.object({
   from: z.iso.date(),
   to: z.iso.date(),
@@ -16,9 +13,6 @@ export const operationsAnalyticsPeriodSchema = z.object({
   timezone: z.literal(ANALYTICS_TIMEZONE),
 });
 
-/**
- * Zod schema for aggregated operational KPIs without cashflow/discount leakage (`ADR-0048`).
- */
 export const operationsAnalyticsSummarySchema = z.object({
   grossItemRevenueVnd: z.number().int().nonnegative(),
   deliveredOrderCount: z.number().int().nonnegative(),
@@ -27,18 +21,12 @@ export const operationsAnalyticsSummarySchema = z.object({
   wasteRatio: z.number().min(0).max(1),
 });
 
-/**
- * Zod schema for one zero-filled revenue time-series bucket.
- */
 export const revenueSeriesPointSchema = z.object({
   bucket: z.string(),
   grossItemRevenueVnd: z.number().int().nonnegative(),
   deliveredOrderCount: z.number().int().nonnegative(),
 });
 
-/**
- * Zod schema for one zero-filled harvest-cohort waste time-series bucket.
- */
 export const wasteSeriesPointSchema = z.object({
   bucket: z.string(),
   initialQuantity: z.number().nonnegative(),
@@ -46,9 +34,6 @@ export const wasteSeriesPointSchema = z.object({
   wasteRatio: z.number().min(0).max(1),
 });
 
-/**
- * Zod schema for one top-performing product ranked by `grossItemRevenueVnd`.
- */
 export const topProductItemSchema = z.object({
   productId: zUuidV7(),
   productName: z.string(),
@@ -57,9 +42,6 @@ export const topProductItemSchema = z.object({
   grossItemRevenueVnd: z.number().int().nonnegative(),
 });
 
-/**
- * Zod schema for the `GET /api/v1/analytics/operations` response payload.
- */
 export const operationsAnalyticsSchema = z.object({
   period: operationsAnalyticsPeriodSchema,
   summary: operationsAnalyticsSummarySchema,
@@ -68,12 +50,8 @@ export const operationsAnalyticsSchema = z.object({
   topProducts: z.array(topProductItemSchema),
 });
 
-/** Operational analytics response payload type. */
 export type OperationsAnalytics = z.infer<typeof operationsAnalyticsSchema>;
 
-/**
- * Response DTO for `GET /api/v1/analytics/operations`.
- */
 export class OperationsAnalyticsDto extends createZodDto(
   operationsAnalyticsSchema,
 ) {

@@ -42,9 +42,6 @@ import {
 import { INVENTORY_ROUTES } from "./inventory.routes";
 import { WasteLogsService } from "./waste-logs.service";
 
-/**
- * Two-step inventory waste write-off proposal and review endpoints (`/api/v1/waste-logs`).
- */
 @ApiTags(INVENTORY_ROUTES.TAG)
 @Controller({ path: INVENTORY_ROUTES.WASTE_LOGS_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

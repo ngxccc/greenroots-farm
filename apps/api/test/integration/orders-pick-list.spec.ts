@@ -135,7 +135,6 @@ describe("Orders Pick List Integration", () => {
   });
 
   describe("GET /api/v1/orders/:id/pick-list", () => {
-    // Invariant: INV-ORD-17, INV-ORD-18, INV-ORD-20
     it("returns active allocations grouped by batch in FEFO order across confirmed, packing, and shipping without mutating stock or exposing PII", async () => {
       const now = Date.now();
       const batchTomato1 = await createBatch(setup.db, {
@@ -304,7 +303,6 @@ describe("Orders Pick List Integration", () => {
       expect(tom2After[0]?.availableQuantity).toBe("8.00");
     });
 
-    // Invariant: INV-ORD-18
     it("sums duplicate product line items allocated to the same batch and excludes soft-released allocations", async () => {
       const now = Date.now();
       const batch = await createBatch(setup.db, {
@@ -362,7 +360,6 @@ describe("Orders Pick List Integration", () => {
       });
     });
 
-    // Invariant: INV-ORD-19
     it("retains soft-deleted or deactivated products and flags post-confirmation expired batches", async () => {
       const now = Date.now();
       const batch = await createBatch(setup.db, {
@@ -422,7 +419,6 @@ describe("Orders Pick List Integration", () => {
       });
     });
 
-    // Invariant: INV-ORD-17
     it("rejects non-pickable order statuses and pickable orders missing active allocations", async () => {
       for (const status of [
         OrderStatus.PENDING_PAYMENT,
@@ -497,7 +493,6 @@ describe("Orders Pick List Integration", () => {
       );
     });
 
-    // Invariant: INV-ORD-19
     it("reads an atomic snapshot when concurrent cancellation runs alongside pick-list fetch", async () => {
       const now = Date.now();
       const raceBatch = await createBatch(setup.db, {
@@ -559,7 +554,6 @@ describe("Orders Pick List Integration", () => {
       }
     });
 
-    // Invariant: INV-ORD-17, INV-ORD-20
     it("enforces UUIDv7 validation, missing-order lookup, and staff RBAC across all roles", async () => {
       const now = Date.now();
       const batch = await createBatch(setup.db, {

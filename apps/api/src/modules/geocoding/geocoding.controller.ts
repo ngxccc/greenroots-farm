@@ -21,9 +21,6 @@ import type { PlaceSuggestion } from "./geocoding.interface";
 import { GEOCODING_ROUTES } from "./geocoding.routes";
 import { GeocodingService } from "./geocoding.service";
 
-/**
- * Customer-only address autocomplete endpoints backed by `GeocodingService`.
- */
 @ApiTags(GEOCODING_ROUTES.TAG)
 @Controller({ path: GEOCODING_ROUTES.BASE, version: "1" })
 @ApiAuth(UserRole.CUSTOMER)

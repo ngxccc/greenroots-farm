@@ -5,11 +5,6 @@ import { zUuidV7 } from "@/common/schemas/zod-primitives";
 import { BATCH_MAX_SHELF_LIFE_DAYS } from "../inventory.constant";
 import { zInventoryQuantity } from "./inventory-zod.util";
 
-/**
- * Zod schema for creating a harvested inventory batch (`POST /api/v1/batches`).
- * Server-owned fields (`batchCode`, `availableQuantity`, `expirationDate`, `status`)
- * and unknown keys (including legacy `qrCodeUrl`) are rejected via `.strict()`.
- */
 export const createBatchSchema = z
   .object({
     productId: zUuidV7(),
@@ -29,12 +24,8 @@ export const createBatchSchema = z
   })
   .strict();
 
-/** Validated batch intake payload consumed by `BatchesService`. */
 export type CreateBatchInput = z.infer<typeof createBatchSchema>;
 
-/**
- * Request body DTO for `POST /api/v1/batches`.
- */
 export class CreateBatchDto extends createZodDto(createBatchSchema) {
   public static readonly zodSchema = createBatchSchema;
 }
