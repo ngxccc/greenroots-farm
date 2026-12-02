@@ -38,12 +38,6 @@ interface TraceLookupContentProps {
   readonly onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
 }
 
-/**
- * Pure presentational `/trace` directory layout matching the flat, divider-driven mockup.
- *
- * @param props Recent batch items, controlled input/preview state, and form handlers.
- * @returns Traceability lookup hero, live preview/not-found panel, and recent harvest grid.
- */
 export function TraceLookupContent({
   records,
   batchCode,
@@ -304,12 +298,6 @@ interface TraceLookupViewProps {
   readonly records: readonly RecentTraceBatchItem[];
 }
 
-/**
- * Interactive QR traceability lookup landing view wired to `lookupTraceBatchAction`.
- *
- * @param props Recent active batch summaries loaded from `GET /api/v1/trace`.
- * @returns Interactive lookup container updating preview/error inline.
- */
 export function TraceLookupView({ records }: TraceLookupViewProps) {
   const [batchCode, setBatchCode] = useState("");
   const [previewRecord, setPreviewRecord] =

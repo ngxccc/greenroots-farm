@@ -13,7 +13,6 @@ import { POLICY_NAV_ITEMS } from "@/features/policies/constants/policy-nav.const
 describe("Storefront Policies & Information Pages", () => {
   describe("Policy Navigation Constants & Sidebar", () => {
     it("exposes canonical policy navigation routes", () => {
-      // Invariant: INV-SF-POLICY-1
       const hrefs = POLICY_NAV_ITEMS.map((item) => item.href);
       expect(hrefs).toEqual([
         "/about",
@@ -25,7 +24,6 @@ describe("Storefront Policies & Information Pages", () => {
     });
 
     it("renders PolicySidebar with aria-current='page' on the active route", () => {
-      // Invariant: INV-SF-POLICY-2
       const htmlAbout = renderToStaticMarkup(
         createElement(PolicySidebar, { currentPath: "/about" }),
       );
@@ -73,7 +71,6 @@ describe("Storefront Policies & Information Pages", () => {
 
   describe("StorefrontFooter Links", () => {
     it("routes cleanly to all five policy and information pages", () => {
-      // Invariant: INV-SF-POLICY-3
       const footerHtml = renderToStaticMarkup(createElement(StorefrontFooter));
 
       expect(footerHtml).toContain('href="/about"');
@@ -88,7 +85,6 @@ describe("Storefront Policies & Information Pages", () => {
 
   describe("Policy Metadata & Domain Constants Alignment", () => {
     it("aligns FARM_METADATA with shared business rules and certification SSOT", () => {
-      // Invariant: INV-SF-POLICY-4
       expect(FARM_METADATA.brandName).toBe("GreenRoots Farm");
       expect(FARM_METADATA.certificationCode).toBe("VG-HCM-2026-0089");
       expect(FARM_METADATA.complaintWindowHours).toBe(

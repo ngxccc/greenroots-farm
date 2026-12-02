@@ -4,7 +4,6 @@ import { isSameOriginMutationRequest } from "@/features/auth/services/csrf";
 describe("CSRF Origin Guard", () => {
   describe("isSameOriginMutationRequest", () => {
     it("accepts requests whose Origin matches the configured storefront URL", () => {
-      // Invariant: INV-SF-AUTH-7
       const req = new Request("http://localhost:3001/api/auth/logout", {
         method: "POST",
         headers: {
@@ -44,7 +43,6 @@ describe("CSRF Origin Guard", () => {
     });
 
     it("rejects cross-site origins and requests missing both Origin and Referer", () => {
-      // Invariant: INV-SF-AUTH-7
       const crossSite = new Request("http://localhost:3001/api/auth/logout", {
         method: "POST",
         headers: {

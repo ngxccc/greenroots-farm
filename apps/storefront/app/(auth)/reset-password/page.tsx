@@ -27,9 +27,6 @@ async function ResetPasswordSearchGate({
   return <ResetPasswordForm token={token} />;
 }
 
-/**
- * Customer password reset route rendering inside the `(auth)` split-panel shell.
- */
 export default function ResetPasswordPage({
   searchParams,
 }: ResetPasswordPageProps) {

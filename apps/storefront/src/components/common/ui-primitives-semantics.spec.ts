@@ -75,7 +75,6 @@ describe("Storefront UI Primitives Semantics", () => {
       expect(underMinHtml).toContain('aria-valuenow="0"');
     });
 
-    // Invariant: INV-5
     it("renders markdown discount percentage and live stock label when showStock is enabled", () => {
       const standardHtml = renderToStaticMarkup(
         createElement(ProductCard, {

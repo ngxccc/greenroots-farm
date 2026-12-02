@@ -1,10 +1,5 @@
 import { api } from "@/lib/api-client";
 
-/**
- * Checks live connectivity to the GreenRoots NestJS API (`/api/v1/health`).
- *
- * @returns Reachability flag and localized status message.
- */
 export async function fetchApiHealth(): Promise<{
   reachable: boolean;
   message: string;

@@ -18,10 +18,6 @@ import {
 } from "./auth-styles";
 import { useCooldown } from "./use-cooldown";
 
-/**
- * Customer forgot-password form strictly validating email input (`ForgotPasswordDto`),
- * rendering fixed 15-minute anti-enumeration confirmation banners and 60s request cooldown.
- */
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);

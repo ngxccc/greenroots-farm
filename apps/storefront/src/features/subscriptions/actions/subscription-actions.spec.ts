@@ -319,7 +319,6 @@ describe("subscription-actions", () => {
       }
     });
 
-    // Invariant: INV-SF04-5
     it("cancels pending subscription and returns updated cancelled DTO", async () => {
       const cancelled = buildSampleSubscription({
         status: SubscriptionStatus.CANCELLED,

@@ -29,9 +29,6 @@ const autocompleteQuerySchema = z.object({
   q: z.string().trim().min(3).max(200),
 });
 
-/**
- * Optional dependency overrides for isolated unit testing of `handleGeocodingAutocompleteGet`.
- */
 export interface GeocodingAutocompleteHandlerDeps {
   readonly isSecure?: boolean;
   readonly readTokens?: () => Promise<{
@@ -119,10 +116,6 @@ async function defaultReadTokens(): Promise<{
   };
 }
 
-/**
- * Handles `GET /api/geocoding/autocomplete?q=...` from the Storefront browser client,
- * requiring an active customer session and forwarding to `GET /api/v1/geocoding/autocomplete`.
- */
 export async function handleGeocodingAutocompleteGet(
   request: Request,
   deps?: GeocodingAutocompleteHandlerDeps,

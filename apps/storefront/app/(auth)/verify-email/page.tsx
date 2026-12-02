@@ -16,9 +16,6 @@ interface VerifyEmailPageProps {
   readonly searchParams: Promise<VerifyEmailSearchParams>;
 }
 
-/**
- * Customer email verification route rendering inside the `(auth)` split-panel shell.
- */
 export default function VerifyEmailPage({
   searchParams,
 }: VerifyEmailPageProps) {

@@ -33,46 +33,28 @@ import { parseMockPayosOrderCode } from "../utils/payos-payment.utils";
 const CART_INSTANCE = "/cart";
 const CHECKOUT_INSTANCE = "/checkout";
 
-/**
- * Failure payload returned by Storefront order Server Actions.
- */
 export interface OrderActionFailure extends BffActionFailure {
   readonly sessionInvalidated: boolean;
 }
 
-/**
- * Discriminated result returned by `validateCartAction`.
- */
 export type ValidateCartActionResult =
   | { readonly ok: true; readonly data: ValidateCartResponse }
   | OrderActionFailure;
 
-/**
- * Discriminated result returned by `checkoutCodAction`.
- */
 export type CheckoutCodActionResult =
   | { readonly ok: true; readonly order: OrderDto }
   | OrderActionFailure;
 
-/**
- * Discriminated result returned by `getOrderAction` and `cancelOrderAction`.
- */
 export type GetOrderActionResult =
   | { readonly ok: true; readonly order: OrderDto }
   | OrderActionFailure;
 
 export type CancelOrderActionResult = GetOrderActionResult;
 
-/**
- * Discriminated result returned by `confirmMockPayosAction`.
- */
 export type ConfirmMockPayosActionResult =
   | { readonly ok: true; readonly received: boolean }
   | OrderActionFailure;
 
-/**
- * Optional dependency overrides for isolated unit testing of order Server Actions.
- */
 export interface OrderActionDeps {
   readonly postValidateCart?: (
     body: Omit<ValidateCartInput, "loyaltyPoints"> & { loyaltyPoints: number },
@@ -209,14 +191,6 @@ async function runProtectedOrderCall<TValue, TSuccess extends object>(
   }
 }
 
-/**
- * Executes `POST /api/v1/orders/validate-cart` through the Storefront BFF with
- * automatic single-flight token refresh (`ADR-0036`).
- *
- * @param input Cart items, optional address/district, and optional loyalty points.
- * @param deps Optional injectable adapters for unit testing.
- * @returns Server-authoritative cart validation breakdown or classified failure.
- */
 export async function executeValidateCartAction(
   input: ValidateCartInput,
   deps?: OrderActionDeps,
@@ -245,14 +219,6 @@ export async function executeValidateCartAction(
   );
 }
 
-/**
- * Executes `POST /api/v1/orders/checkout` with required UUID `Idempotency-Key`
- * header and single-flight token refresh (`ADR-0036`).
- *
- * @param input Checkout payload including `idempotencyKey`.
- * @param deps Optional injectable adapters for unit testing.
- * @returns Created `OrderDto` or classified RFC 9457 failure.
- */
 export async function executeCheckoutOrderAction(
   input: CheckoutInput,
   deps?: OrderActionDeps,
@@ -290,9 +256,6 @@ export async function executeCheckoutOrderAction(
   );
 }
 
-/**
- * Executes `POST /api/v1/orders/checkout` with `paymentMethod = COD`.
- */
 export async function executeCheckoutCodAction(
   input: CheckoutInput,
   deps?: OrderActionDeps,
@@ -303,14 +266,6 @@ export async function executeCheckoutCodAction(
   );
 }
 
-/**
- * Polls `GET /api/v1/orders/{id}` through the Storefront BFF with automatic
- * single-flight token refresh (`ADR-0036`).
- *
- * @param orderId UUIDv7 order identifier.
- * @param deps Optional injectable adapters for unit testing.
- * @returns Latest `OrderDto` or classified RFC 9457 failure.
- */
 export async function executeGetOrderAction(
   orderId: string,
   deps?: OrderActionDeps,
@@ -346,14 +301,6 @@ export async function executeGetOrderAction(
   );
 }
 
-/**
- * Cancels a pending customer order via `POST /api/v1/orders/{id}/cancel`
- * through the Storefront BFF with automatic single-flight token refresh (`ADR-0036`).
- *
- * @param orderId UUIDv7 order identifier.
- * @param deps Optional injectable adapters for unit testing.
- * @returns Updated cancelled `OrderDto` or classified RFC 9457 failure.
- */
 export async function executeCancelOrderAction(
   orderId: string,
   deps?: OrderActionDeps,
@@ -388,15 +335,6 @@ export async function executeCancelOrderAction(
   );
 }
 
-/**
- * Non-production BFF bridge that simulates a PayOS settlement webhook against
- * `POST /api/v1/payments/payos/webhook` when `MockPaymentDriver` is active.
- * Fails closed (`403 FORBIDDEN`) in `NODE_ENV === "production"`.
- *
- * @param input Order ID, mock `paymentUrl`, integer VND amount, and order code.
- * @param deps Optional injectable adapters for unit testing.
- * @returns Webhook acknowledgement or classified failure.
- */
 export async function executeConfirmMockPayosAction(
   input: MockConfirmPayosInput,
   deps?: OrderActionDeps,
@@ -484,54 +422,36 @@ export async function executeConfirmMockPayosAction(
   }
 }
 
-/**
- * Next.js Server Action validating storefront cart items, stock, and totals.
- */
 export async function validateCartAction(
   input: ValidateCartInput,
 ): Promise<ValidateCartActionResult> {
   return executeValidateCartAction(input);
 }
 
-/**
- * Next.js Server Action placing a COD or PayOS order with `Idempotency-Key` protection.
- */
 export async function checkoutOrderAction(
   input: CheckoutInput,
 ): Promise<CheckoutCodActionResult> {
   return executeCheckoutOrderAction(input);
 }
 
-/**
- * Next.js Server Action placing a COD order with `Idempotency-Key` protection.
- */
 export async function checkoutCodAction(
   input: CheckoutInput,
 ): Promise<CheckoutCodActionResult> {
   return executeCheckoutCodAction(input);
 }
 
-/**
- * Next.js Server Action polling the latest order snapshot for `/orders/[id]`.
- */
 export async function getOrderAction(
   orderId: string,
 ): Promise<GetOrderActionResult> {
   return executeGetOrderAction(orderId);
 }
 
-/**
- * Next.js Server Action cancelling a pending customer order.
- */
 export async function cancelOrderAction(
   orderId: string,
 ): Promise<CancelOrderActionResult> {
   return executeCancelOrderAction(orderId);
 }
 
-/**
- * Next.js Server Action triggering mock PayOS webhook settlement in non-production environments.
- */
 export async function confirmMockPayosAction(
   input: MockConfirmPayosInput,
 ): Promise<ConfirmMockPayosActionResult> {

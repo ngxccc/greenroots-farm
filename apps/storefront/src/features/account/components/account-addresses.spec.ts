@@ -242,7 +242,6 @@ describe("Storefront Account Addresses Components", () => {
   });
 
   describe("AccountAddressesListCard", () => {
-    // Invariant: INV-SF-ADDR-7
     it("disables adding new addresses and shows limit notice at maximum capacity", () => {
       const tenAddresses: CustomerAddress[] = Array.from(
         { length: 10 },
@@ -270,7 +269,6 @@ describe("Storefront Account Addresses Components", () => {
   });
 
   describe("AddressDialogPanel", () => {
-    // Invariant: INV-SF-ADDR-1
     it("renders guest delivery policy without invoking protected address actions", async () => {
       let protectedCalls = 0;
 
@@ -310,8 +308,6 @@ describe("Storefront Account Addresses Components", () => {
       });
     });
 
-    // Invariant: INV-SF-ADDR-3
-    // Invariant: INV-SF-ADDR-8
     it("renders inline retry alert on load failure and closes cleanly after quick-create submission", async () => {
       let fetchCalls = 0;
       const openEvents: boolean[] = [];
@@ -522,7 +518,6 @@ describe("Storefront Account Addresses Components", () => {
   });
 
   describe("AddressFormDialogView", () => {
-    // Invariant: INV-SF-ADDR-5
     it("separates Create isDefault checkbox from Edit mode and disables clean Edit submits", async () => {
       await withHappyDom(async (win) => {
         const { act } = await import("react");
@@ -605,7 +600,6 @@ describe("Storefront Account Addresses Components", () => {
   });
 
   describe("buildDeleteAddressConfirmDescription", () => {
-    // Invariant: INV-ADDR-5
     it("warns about automatic default promotion when deleting active default with remaining rows", () => {
       const msgWithRemaining = buildDeleteAddressConfirmDescription(
         defaultAddress,

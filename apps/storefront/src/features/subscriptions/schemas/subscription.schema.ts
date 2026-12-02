@@ -2,20 +2,11 @@ import { DeliveryDay } from "@greenroots/shared";
 import { z } from "zod";
 import type { components } from "@/types/api-schema";
 
-/**
- * Generated subscription DTO from OpenAPI schema (`ADR-0007`).
- */
 export type SubscriptionDto = components["schemas"]["SubscriptionDto"];
 
-/**
- * Request body accepted by `POST /api/v1/subscriptions`.
- */
 export type CreateSubscriptionCheckoutDto =
   components["schemas"]["CreateSubscriptionCheckoutDto"];
 
-/**
- * Zod validation schema for Storefront subscription checkout Server Action input.
- */
 export const createSubscriptionCheckoutInputSchema = z
   .object({
     idempotencyKey: z.uuid(),
@@ -29,16 +20,10 @@ export const createSubscriptionCheckoutInputSchema = z
   })
   .strict();
 
-/**
- * Input accepted by `createSubscriptionCheckoutAction`.
- */
 export type CreateSubscriptionCheckoutInput = z.infer<
   typeof createSubscriptionCheckoutInputSchema
 >;
 
-/**
- * Strict schema for the non-production mock PayOS subscription webhook bridge action.
- */
 export const mockConfirmSubscriptionPayosInputSchema = z
   .object({
     subscriptionId: z.uuid("Mã gói đăng ký không hợp lệ."),

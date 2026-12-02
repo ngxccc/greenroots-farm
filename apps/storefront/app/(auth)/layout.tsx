@@ -35,11 +35,6 @@ const CUSTOMER_PERKS = [
   },
 ] as const;
 
-/**
- * Shared Stitch split-panel layout for Storefront authentication routes (`/login`, `/register`,
- * and upcoming recovery screens). Renders a compact brand banner on mobile so forms stay
- * above the fold, expanding to the full produce showcase on desktop (`lg+`).
- */
 export default function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
   return (
     <main className="flex min-h-screen w-full flex-col lg:grid lg:grid-cols-12">

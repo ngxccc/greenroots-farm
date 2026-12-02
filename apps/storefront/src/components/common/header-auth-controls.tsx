@@ -44,10 +44,6 @@ interface HeaderAuthViewProps {
   readonly onLogout?: () => void;
 }
 
-/**
- * Pure presentational view for `StorefrontHeader` customer auth actions,
- * supporting both guest `Đăng nhập / Đăng ký` links and authenticated Base UI `DropdownMenu`.
- */
 export function HeaderAuthView({
   activeUser,
   menuOpen = false,
@@ -177,10 +173,6 @@ export function HeaderAuthView({
   );
 }
 
-/**
- * Interactive customer auth control rendered inside `StorefrontHeader`.
- * Hydrates from SSR `<Suspense>` props without guest-to-user flicker and syncs logout across tabs.
- */
 export function HeaderAuthControls({
   initialUser,
   initialAddresses = null,

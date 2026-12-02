@@ -42,9 +42,6 @@ const shippingQuoteRequestSchema = z
     "Provide exactly one of addressId or placeId.",
   );
 
-/**
- * Optional dependency overrides for isolated unit testing of `handleShippingQuotePost`.
- */
 export interface ShippingQuoteHandlerDeps {
   readonly allowedAppUrl?: string;
   readonly isSecure?: boolean;
@@ -136,15 +133,6 @@ async function defaultReadTokens(): Promise<{
   };
 }
 
-/**
- * Handles `POST /api/shipping/quote` from the Storefront browser client.
- * Enforces same-origin CSRF checks, validates strict XOR `addressId | placeId` input,
- * and bridges `httpOnly` access tokens with single-flight refresh to `POST /api/v1/shipping/quote`.
- *
- * @param request Incoming HTTP request.
- * @param deps Optional dependency overrides for unit testing.
- * @returns `200` JSON quote envelope or RFC 9457 problem response.
- */
 export async function handleShippingQuotePost(
   request: Request,
   deps?: ShippingQuoteHandlerDeps,

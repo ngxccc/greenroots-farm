@@ -10,10 +10,6 @@ interface CodConfirmationViewProps {
   readonly order: OrderDto;
 }
 
-/**
- * Inline COD order confirmation receipt (`x_c_nh_n_t_h_ng_cod`) rendered inside
- * `/checkout` immediately after `201 Created` without storing order PII in browser storage.
- */
 export function CodConfirmationView({ order }: CodConfirmationViewProps) {
   return (
     <section

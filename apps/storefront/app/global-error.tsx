@@ -17,10 +17,6 @@ interface GlobalErrorPageProps {
   readonly reset: () => void;
 }
 
-/**
- * Root-layout crash fallback rendering a minimal standalone GreenRoots shell
- * decoupled from `HeaderAuthSlot`, `StorefrontHeader`, and client stores.
- */
 export default function GlobalErrorPage({
   error,
   reset,

@@ -19,9 +19,6 @@ const getProductBySlugCached = cache(async (slug: string) =>
   fetchLiveProductBySlug(slug),
 );
 
-/**
- * Resolves dynamic page `<title>` and description from the live product catalog.
- */
 export async function generateMetadata({
   params,
 }: {
@@ -107,9 +104,6 @@ async function ProductParamsLoader({
   return <ProductDetailContent slug={slug} />;
 }
 
-/**
- * SF-02 Customer Product Detail Page (`/products/[slug]`).
- */
 export default function ProductDetailPage({
   params,
 }: {

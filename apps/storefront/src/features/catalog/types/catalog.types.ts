@@ -4,16 +4,12 @@ import type {
   CatalogCategoryNode,
 } from "@/features/catalog/utils/catalog-query";
 
-/** Shelf category bucket key used on the SF-01 home page and navigation links. */
 export type CategoryShelfKey = "rescue" | "leaf" | "fruit" | "spice";
 
-/** Alias for the generated OpenAPI category DTO. */
 export type CategoryDto = components["schemas"]["CategoryDto"];
 
-/** Alias for the generated OpenAPI product DTO. */
 export type ProductDto = components["schemas"]["ProductDto"];
 
-/** Normalized storefront product projection for cards, cart store, and detail views. */
 export interface StorefrontProduct {
   readonly id: string;
   readonly slug: string;
@@ -31,7 +27,6 @@ export interface StorefrontProduct {
   readonly isSubscriptionEligible: boolean;
 }
 
-/** Category shelf grouping displayed on the SF-01 home page. */
 export interface HomeCategoryShelf {
   readonly id: string;
   readonly name: string;
@@ -39,16 +34,11 @@ export interface HomeCategoryShelf {
   readonly products: readonly StorefrontProduct[];
 }
 
-/** Options controlling root shelf count and per-shelf product cap for SF-01. */
 export interface HomeCatalogOptions {
   readonly maxShelves?: number;
   readonly perShelfLimit?: number;
 }
 
-/**
- * Injectable transport dependencies for `fetchLiveHomeCatalog` so unit specs
- * remain isolated without mutating Bun's global module registry.
- */
 export interface HomeCatalogDeps {
   readonly fetchCategories: (query: {
     rootOnly: true;
@@ -62,10 +52,6 @@ export interface HomeCatalogDeps {
   }) => Promise<{ data?: { data: readonly ProductDto[] }; error?: unknown }>;
 }
 
-/**
- * Injectable transport dependencies for `fetchLiveProductBySlug` so unit specs
- * remain isolated without mutating Bun's global module registry.
- */
 export interface ProductDetailDeps {
   readonly fetchProductBySlug: (slug: string) => Promise<{
     data?: { data: ProductDto };
@@ -74,10 +60,6 @@ export interface ProductDetailDeps {
   }>;
 }
 
-/**
- * Discriminated live product lookup outcome distinguishing missing/inactive SKUs (`404`)
- * from transient upstream failures (`5xx` or offline network).
- */
 export type ProductDetailResult =
   | {
       readonly status: "ok";
@@ -87,7 +69,6 @@ export type ProductDetailResult =
   | { readonly status: "not_found" }
   | { readonly status: "error" };
 
-/** Pagination metadata returned by `GET /api/v1/products`. */
 export interface CatalogPaginationMeta {
   readonly page: number;
   readonly limit: number;
@@ -95,7 +76,6 @@ export interface CatalogPaginationMeta {
   readonly totalPages: number;
 }
 
-/** Injectable transport dependencies for `fetchCatalogListing`. */
 export interface CatalogListingDeps {
   readonly fetchCategories: (query: {
     limit: number;
@@ -110,7 +90,6 @@ export interface CatalogListingDeps {
   }>;
 }
 
-/** Result returned by `fetchCatalogListing` for the SF-02 `/products` route. */
 export interface CatalogListingResult {
   readonly products: readonly StorefrontProduct[];
   readonly categories: readonly CatalogCategoryNode[];

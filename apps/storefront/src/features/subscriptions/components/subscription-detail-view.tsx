@@ -18,10 +18,6 @@ interface SubscriptionDetailViewProps {
   readonly initialPaymentQuery?: string;
 }
 
-/**
- * Customer subscription detail view (`/subscriptions/[id]`, SF-04) rendering
- * live PayOS status, plan summary, delivery schedule, receiver snapshot, and cost breakdown.
- */
 export function SubscriptionDetailView({
   subscription: initialSubscription,
   initialPaymentQuery,
@@ -177,9 +173,6 @@ export function SubscriptionDetailView({
   );
 }
 
-/**
- * Suspense skeleton fallback for `/subscriptions/[id]`.
- */
 export function SubscriptionDetailSkeleton() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pt-4 pb-8 lg:px-6 lg:pt-5 lg:pb-10">
@@ -197,9 +190,6 @@ export function SubscriptionDetailSkeleton() {
   );
 }
 
-/**
- * Degraded fallback rendered when the subscription detail API is unavailable.
- */
 export function SubscriptionDetailDegradedView() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 pt-4 pb-8 lg:px-6 lg:pt-5 lg:pb-10">

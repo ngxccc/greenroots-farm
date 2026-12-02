@@ -17,9 +17,6 @@ export const metadata: Metadata = {
     "Cam kết bảo đảm chất lượng rau củ tươi sạch GreenRoots Farm: hoàn tiền 100% hoặc giao bù trong 2 giờ nếu sản phẩm không đạt chuẩn độ tươi.",
 };
 
-/**
- * Freshness and returns policy page detailing the 2h express resolution SLA and 24h complaint window.
- */
 export default function ReturnsPolicyPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-4 sm:py-6 lg:px-6 lg:py-8">

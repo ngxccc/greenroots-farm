@@ -18,12 +18,6 @@ interface NotFoundSearchFormViewProps {
   readonly onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
 }
 
-/**
- * Pure presentational recovery search bar decoupled from Next.js router hooks for testability.
- *
- * @param props Controlled input state and submit callback.
- * @returns Search form markup targeting `/products`.
- */
 export function NotFoundSearchFormView({
   query = "",
   onQueryChange,
@@ -71,11 +65,6 @@ export function NotFoundSearchFormView({
   );
 }
 
-/**
- * Inline catalog recovery search bar displayed on the Storefront 404 screen.
- *
- * @returns Interactive search form routing to `/products` or `/products?q=...`.
- */
 export function NotFoundSearchForm() {
   const router = useRouter();
   const [query, setQuery] = useState("");

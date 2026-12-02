@@ -9,26 +9,14 @@ import type {
   UpdateCustomerAddressInput,
 } from "@/features/account/types/address.types";
 
-/**
- * Maximum character length for customer recipient name matching `CreateAddressDto`.
- */
 export const ADDRESS_RECEIVER_NAME_MAX_LENGTH = 100;
 
-/**
- * Maximum character length for street address lines matching `CreateAddressDto`.
- */
 export const ADDRESS_STREET_MAX_LENGTH = 500;
 
-/**
- * Collapses repeated internal whitespace and trims leading/trailing spacing on address text fields.
- */
 export function normalizeAddressText(raw: string): string {
   return normalizeProfileFullName(raw);
 }
 
-/**
- * Strips all whitespace from a required customer phone string before regex validation.
- */
 export function normalizeRequiredPhone(raw: string): string {
   return raw.replace(/\s+/g, "").trim();
 }
@@ -66,9 +54,6 @@ const placeIdFieldSchema = z
   .min(1, { message: "Vui lòng chọn địa chỉ từ danh sách gợi ý." })
   .max(255, { message: "Mã địa điểm không hợp lệ." });
 
-/**
- * Strict schema validating customer delivery address creation inputs (`CreateAddressDto` parity).
- */
 export const createAddressFormSchema = z
   .object({
     receiverName: receiverNameFieldSchema,
@@ -79,9 +64,6 @@ export const createAddressFormSchema = z
   })
   .strict();
 
-/**
- * Strict schema validating editable delivery address form fields (`UpdateAddressDto` parity; excludes `isDefault`).
- */
 export const updateAddressFormSchema = z
   .object({
     receiverName: receiverNameFieldSchema,
@@ -91,9 +73,6 @@ export const updateAddressFormSchema = z
   })
   .strict();
 
-/**
- * Strict Server Action schema validating partial `PATCH /api/v1/users/me/addresses/{id}` payloads (`EDGE-5`).
- */
 export const updateAddressPatchSchema = z
   .object({
     receiverName: receiverNameFieldSchema.optional(),
@@ -113,27 +92,15 @@ export const updateAddressPatchSchema = z
     },
   );
 
-/**
- * UUIDv7 regular expression conforming to backend `UUID_V7_REGEX` (`EDGE-6`).
- */
 export const ADDRESS_UUID_V7_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/**
- * Path parameter schema validating customer address UUIDv7 identifiers before API calls (`EDGE-6`).
- */
 export const addressIdSchema = z.string().regex(ADDRESS_UUID_V7_REGEX, {
   message: "Mã địa chỉ không hợp lệ.",
 });
 
-/**
- * Validated create-address form input type.
- */
 export type CreateAddressFormInput = CreateCustomerAddressInput;
 
-/**
- * Form field values manipulated during Create/Edit address modal editing.
- */
 export interface EditableAddressValues {
   readonly receiverName: string;
   readonly phoneNumber: string;
@@ -141,17 +108,10 @@ export interface EditableAddressValues {
   readonly streetAddress: string;
 }
 
-/**
- * Result of computing minimal dirty-field diffs for editing an existing saved address.
- */
 export type AddressDiffResult =
   | { readonly ok: true; readonly patch: UpdateCustomerAddressInput | null }
   | { readonly ok: false; readonly message: string };
 
-/**
- * Validates edited address fields and extracts only modified properties against the persisted baseline
- * so empty `{}` `PATCH` submissions are prevented upfront (`INV-SF-ADDR-5`, `EDGE-1`).
- */
 export function buildUpdateAddressDiff(
   baseline: EditableAddressValues,
   next: EditableAddressValues,

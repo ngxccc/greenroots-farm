@@ -8,7 +8,6 @@ import type {
 
 const DEFAULT_RECENT_TRACE_LIMIT = 4;
 
-/** Injectable API fetchers for deterministic unit testing of trace service functions. */
 export interface TraceServiceDeps {
   readonly fetchRecent: (query: { limit?: number }) => Promise<{
     readonly data?: { readonly data?: readonly RecentTraceBatchItem[] };
@@ -46,14 +45,6 @@ function extractProblemError(error: unknown): {
   };
 }
 
-/**
- * Fetches the most recently harvested active batches from `GET /api/v1/trace`.
- * Degrades gracefully to `[]` if the API is unreachable so `/trace` remains usable.
- *
- * @param limit Maximum number of recent batches to request (default `4`).
- * @param deps Optional injectable API fetchers for unit tests.
- * @returns Ordered list of redacted recent batch summaries.
- */
 export async function fetchRecentTraceBatches(
   limit = DEFAULT_RECENT_TRACE_LIMIT,
   deps: Pick<TraceServiceDeps, "fetchRecent"> = defaultTraceServiceDeps,
@@ -69,13 +60,6 @@ export async function fetchRecentTraceBatches(
   }
 }
 
-/**
- * Fetches the full public QR traceability record for a batch code from `GET /api/v1/trace/:batchCode`.
- *
- * @param rawBatchCode Candidate batch code from route params or lookup form.
- * @param deps Optional injectable API fetchers for unit tests.
- * @returns Discriminated lookup result distinguishing `not_found` (`400`/`404`) from transient errors.
- */
 export async function fetchTraceByBatchCode(
   rawBatchCode: string,
   deps: Pick<TraceServiceDeps, "fetchByBatchCode"> = defaultTraceServiceDeps,

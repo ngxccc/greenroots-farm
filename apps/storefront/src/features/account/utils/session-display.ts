@@ -53,13 +53,6 @@ function matchFirstRule(
   return null;
 }
 
-/**
- * Formats a nullable `ActiveSessionDto.deviceName` (`User-Agent` or device label)
- * into a concise Vietnamese-safe display name with fallback for null/blank metadata.
- *
- * @param deviceName Raw `deviceName` from `GET /api/v1/auth/customer/sessions`.
- * @returns Readable device/browser label or `"Thiết bị không xác định"`.
- */
 export function formatSessionDeviceLabel(deviceName: string | null): string {
   const cleaned = sanitizeDisplayText(deviceName);
   if (!cleaned) {
@@ -85,34 +78,15 @@ export function formatSessionDeviceLabel(deviceName: string | null): string {
   return cleaned;
 }
 
-/**
- * Classifies whether a session `deviceName` represents a mobile/tablet device.
- *
- * @param deviceName Raw `deviceName` from `ActiveSessionDto`.
- * @returns `true` when mobile/tablet tokens are detected.
- */
 export function isMobileSessionDevice(deviceName: string | null): boolean {
   const cleaned = sanitizeDisplayText(deviceName);
   return cleaned ? MOBILE_DEVICE_RE.test(cleaned) : false;
 }
 
-/**
- * Formats a nullable session IP address with fallback copy when absent.
- *
- * @param ipAddress Raw `ipAddress` from `ActiveSessionDto`.
- * @returns Sanitized IP string or `"IP không xác định"`.
- */
 export function formatSessionIpAddress(ipAddress: string | null): string {
   return sanitizeDisplayText(ipAddress) ?? "IP không xác định";
 }
 
-/**
- * Formats an ISO-8601 session timestamp (`createdAt` / `expiresAt`) in `Asia/Ho_Chi_Minh`,
- * falling back safely if missing or unparseable.
- *
- * @param isoDate ISO-8601 datetime string from `ActiveSessionDto`.
- * @returns Formatted `HH:mm, DD/MM/YYYY` timestamp or `"Không xác định"`.
- */
 export function formatSessionTimestamp(
   isoDate: string | null | undefined,
 ): string {

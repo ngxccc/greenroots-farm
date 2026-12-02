@@ -24,8 +24,6 @@ function createUnsignedJwtWithExp(expSeconds: number): string {
 describe("Storefront Auth Cookies", () => {
   describe("buildSessionCookieOptions", () => {
     it("sets httpOnly, SameSite=Lax, and aligned maxAge for access and refresh cookies", () => {
-      // Invariant: INV-SF-AUTH-1
-      // Invariant: INV-SF-AUTH-5
       const accessOpts = buildSessionCookieOptions("access", false);
       const refreshOpts = buildSessionCookieOptions("refresh", true);
 
@@ -77,12 +75,10 @@ describe("Storefront Auth Cookies", () => {
     });
 
     it("returns true when accessToken cookie is missing but refreshToken exists", () => {
-      // Invariant: INV-SF-AUTH-5
       expect(shouldProactivelyRefresh(undefined, "refresh-r1", now)).toBe(true);
     });
 
     it("returns true when accessToken is expired or within 60-second skew window", () => {
-      // Invariant: INV-SF-AUTH-5
       expect(
         shouldProactivelyRefresh(
           createUnsignedJwtWithExp(now + 59),
@@ -119,7 +115,6 @@ describe("Storefront Auth Cookies", () => {
     });
 
     it("rejects protocol-relative, backslash, and external redirect URLs", () => {
-      // Invariant: INV-SF-AUTH-6
       expect(sanitizeRedirectPath("//evil.example/phish")).toBe("/");
       expect(sanitizeRedirectPath("/\\evil.example/phish")).toBe("/");
       expect(sanitizeRedirectPath("https://evil.example/login")).toBe("/");

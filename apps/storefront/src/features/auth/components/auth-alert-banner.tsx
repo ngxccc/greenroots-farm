@@ -8,9 +8,6 @@ interface AuthAlertBannerProps {
   readonly message: string;
 }
 
-/**
- * Accessible inline feedback banner for authentication forms composed with `@greenroots/ui` `Alert`.
- */
 export function AuthAlertBanner({ variant, message }: AuthAlertBannerProps) {
   const isError = variant === "error";
 

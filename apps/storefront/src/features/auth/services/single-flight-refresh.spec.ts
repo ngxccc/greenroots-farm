@@ -11,7 +11,6 @@ describe("SingleFlightRefresh", () => {
 
   describe("refreshSingleFlight", () => {
     it("coalesces concurrent refreshes sharing the same token into one upstream call", async () => {
-      // Invariant: INV-SF-AUTH-2
       let callCount = 0;
       const fetcher = async () => {
         callCount++;
@@ -77,7 +76,6 @@ describe("SingleFlightRefresh", () => {
     });
 
     it("returns stale_concurrent without clearing cookies when a rotated token arrives within grace window", async () => {
-      // Invariant: INV-SF-AUTH-3
       let nowMs = 1_000;
       let attempt = 0;
       const fetcher = () => {
@@ -132,7 +130,6 @@ describe("SingleFlightRefresh", () => {
     });
 
     it("rejects unauthorized tokens and preserves session on rate limits or backend outages", async () => {
-      // Invariant: INV-SF-AUTH-4
       const unauthorized = await refreshSingleFlight("bad-token", {
         fetcher: () => Promise.resolve(new Response(null, { status: 401 })),
       });
@@ -155,7 +152,6 @@ describe("SingleFlightRefresh", () => {
     });
 
     it("forwards sanitized client headers to the refresh transport", async () => {
-      // Invariant: INV-SF-AUTH-10
       let receivedHeaders: Record<string, string> | undefined;
       const clientHeaders = {
         "User-Agent": "Mozilla/5.0",

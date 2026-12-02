@@ -22,7 +22,6 @@ const SAMPLE_PLAN: StorefrontSubscriptionPlan = {
 
 describe("subscription-checkout.utils", () => {
   describe("buildSubscriptionCheckoutSignature", () => {
-    // Invariant: INV-SF04-4
     it("produces identical signature for identical selection and rotates when plan, address, or deliveryDay changes", () => {
       const base = buildSubscriptionCheckoutSignature({
         planId: SAMPLE_PLAN.id,
@@ -58,7 +57,6 @@ describe("subscription-checkout.utils", () => {
   });
 
   describe("calculateSubscriptionCheckoutTotals", () => {
-    // Invariant: INV-SF04-3
     it("computes zero shipping and plan price total within subscriptionFreeRadiusKm", () => {
       const freeQuote: ShippingQuote = {
         straightLineKm: 12,
@@ -82,7 +80,6 @@ describe("subscription-checkout.utils", () => {
       expect(totals.totalAmountVnd).toBe(520_000);
     });
 
-    // Invariant: INV-SF04-3
     it("multiplies per-delivery fee by totalDeliveries outside subscriptionFreeRadiusKm", () => {
       const paidQuote: ShippingQuote = {
         straightLineKm: 20,
@@ -106,7 +103,6 @@ describe("subscription-checkout.utils", () => {
       expect(totals.totalAmountVnd).toBe(660_000);
     });
 
-    // Invariant: INV-SF04-3
     it("returns null shipping and total when quote is missing or out of radius", () => {
       const outOfRadiusQuote: ShippingQuote = {
         straightLineKm: 32,

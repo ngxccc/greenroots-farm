@@ -21,7 +21,6 @@ const sampleUser: StorefrontSessionUser = {
 describe("Storefront Auth Redirect Gate", () => {
   describe("resolveRedirectCandidate", () => {
     it("selects the first value when redirect query parameter repeats", () => {
-      // Invariant: INV-SF-AUTH-UI-5
       expect(resolveRedirectCandidate(["/orders", "/checkout"])).toBe(
         "/orders",
       );
@@ -32,7 +31,6 @@ describe("Storefront Auth Redirect Gate", () => {
 
   describe("resolveAuthRedirectGate", () => {
     it("redirects authenticated customers to sanitized path and blocks external targets", async () => {
-      // Invariant: INV-SF-AUTH-UI-5
       class RedirectInterrupt extends Error {
         constructor(readonly target: string) {
           super(`NEXT_REDIRECT:${target}`);
@@ -91,7 +89,6 @@ describe("Storefront Auth Redirect Gate", () => {
     });
 
     it("passes sanitized redirect target to form renderer for guest visitors", async () => {
-      // Invariant: INV-SF-AUTH-UI-5
       const rendered = await resolveAuthRedirectGate(
         Promise.resolve({ redirect: "https://phish.example" }),
         (redirectTo) => `form:${redirectTo}`,

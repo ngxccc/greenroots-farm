@@ -44,9 +44,6 @@ function resolveStatusBadgeVariant(
   }
 }
 
-/**
- * Paginated customer order history view rendered inside `/account/orders` (`AccountLayout`).
- */
 export function OrderHistoryView({
   orders,
   meta,
@@ -226,9 +223,6 @@ export function OrderHistoryView({
   );
 }
 
-/**
- * Degraded recovery view when `/account/orders` fails to reach the API.
- */
 export function OrderHistoryDegradedView() {
   const router = useRouter();
 
@@ -241,9 +235,6 @@ export function OrderHistoryDegradedView() {
   );
 }
 
-/**
- * Streaming `<Suspense>` skeleton for `/account/orders`.
- */
 export function OrderHistorySkeleton() {
   return (
     <div className="flex flex-col gap-5" aria-busy="true">

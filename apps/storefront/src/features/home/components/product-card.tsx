@@ -21,12 +21,6 @@ interface ProductCardProps {
   readonly showStock?: boolean;
 }
 
-/**
- * Reusable storefront product card for both `SF-01` home shelves and `SF-02` catalog grids.
- *
- * @param props Product projection and optional `showStock` flag (enabled on `SF-02`).
- * @returns Bordered product card with inline cart quantity stepper.
- */
 export function ProductCard({ product, showStock = false }: ProductCardProps) {
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const items = useCartStore((state) => state.items);
@@ -245,12 +239,6 @@ interface ProductGridSkeletonProps {
   readonly columns?: 4 | 5;
 }
 
-/**
- * Responsive card grid placeholder matched to `ProductCard` geometry for route `<Suspense>` fallbacks.
- *
- * @param props Number of product card skeletons and desktop column count (`4` or `5`).
- * @returns Grid of decorative skeleton cards hidden from assistive tech.
- */
 export function ProductGridSkeleton({
   count,
   columns = 5,

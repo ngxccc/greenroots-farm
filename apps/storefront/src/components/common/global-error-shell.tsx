@@ -11,10 +11,6 @@ interface GlobalErrorShellProps {
   readonly onRetry?: () => void;
 }
 
-/**
- * Minimal standalone shell rendered by `app/global-error.tsx` without coupling
- * to `StorefrontHeader`, `HeaderAuthSlot`, or client state stores.
- */
 export function GlobalErrorShell({
   fontClassName = "",
   referenceId,

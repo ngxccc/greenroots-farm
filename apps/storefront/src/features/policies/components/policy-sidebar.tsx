@@ -54,11 +54,6 @@ function PolicyNavList({ currentPath, onNavigate }: PolicyNavListProps) {
   );
 }
 
-/**
- * Responsive policy navigation sidebar following the profile sidebar pattern:
- * compact mobile trigger bar collapsing sidebar into a left Sheet drawer (< lg)
- * and full left rail on desktop (>= lg).
- */
 export function PolicySidebarView({
   currentPath,
   mobileSheetOpen = false,
@@ -119,9 +114,6 @@ export function PolicySidebarView({
   );
 }
 
-/**
- * Stateful policy navigation sidebar container handling mobile drawer state.
- */
 export function PolicySidebar({ currentPath }: PolicySidebarProps) {
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 

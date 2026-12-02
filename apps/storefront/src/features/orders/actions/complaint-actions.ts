@@ -49,10 +49,6 @@ function resolveComplaintErrorFallback(status: number): ApiErrorCode {
   return API_ERROR_CODES.VALIDATION_FAILED;
 }
 
-/**
- * Submits a customer post-delivery complaint (`POST /api/v1/orders/:id/complaints`)
- * through the authenticated Storefront BFF (`ADR-0036`, `ADR-0040`).
- */
 export async function submitComplaintAction(
   input: SubmitComplaintInput,
   deps?: ComplaintActionDeps,

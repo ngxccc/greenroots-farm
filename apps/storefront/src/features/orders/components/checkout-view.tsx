@@ -50,12 +50,6 @@ import {
 } from "../utils/order-checkout.utils";
 import { CodConfirmationView } from "./cod-confirmation-view";
 
-/**
- * `SF-05` COD Checkout screen: enforces customer auth, saved address selection
- * (`AddressDialog` + `DeliveryQuoteSummary`), optional loyalty redemption
- * (`1 pt = 1 VND` on subtotal), UUID `Idempotency-Key` protection, and inline
- * confirmation transition.
- */
 export function CheckoutView() {
   const router = useRouter();
   const isCartHydrated = useCartHydrated();

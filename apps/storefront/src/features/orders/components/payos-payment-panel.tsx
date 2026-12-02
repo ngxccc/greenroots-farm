@@ -45,11 +45,6 @@ interface PayosPaymentPanelProps {
   readonly onOrderUpdated: (nextOrder: OrderDto) => void;
 }
 
-/**
- * PayOS VietQR payment status panel for `/orders/[id]` (`SF-05`).
- * Renders live 15-minute countdown, 3-second visibility-aware status polling,
- * external PayOS checkout link, manual status check, and non-production mock bridge.
- */
 export function PayosPaymentPanel({
   order,
   initialPaymentQuery,

@@ -11,9 +11,6 @@ export type SignedUploadResponse =
 export const COMPLAINT_REASON_MIN_LENGTH = 10;
 export const COMPLAINT_REASON_MAX_LENGTH = 2000;
 
-/**
- * Strict input schema for `submitComplaintAction` matching `POST /api/v1/orders/:id/complaints`.
- */
 export const submitComplaintInputSchema = z
   .object({
     orderId: z.uuid("Mã đơn hàng không hợp lệ."),

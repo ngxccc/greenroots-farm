@@ -77,10 +77,6 @@ function OrderItemThumbnail({
   );
 }
 
-/**
- * Customer order detail view (SF-05 `/orders/[id]`) rendering an honest `OrderDto`
- * timeline, immutable receiver/address snapshot, line items, and totals.
- */
 export function OrderDetailView({
   order: initialOrder,
   initialPaymentQuery,
@@ -336,9 +332,6 @@ export function OrderDetailView({
   );
 }
 
-/**
- * Degraded recovery view when `/orders/[id]` fails to reach the API.
- */
 export function OrderDetailDegradedView() {
   const router = useRouter();
 
@@ -351,9 +344,6 @@ export function OrderDetailDegradedView() {
   );
 }
 
-/**
- * Streaming `<Suspense>` skeleton for `/orders/[id]`.
- */
 export function OrderDetailSkeleton() {
   return (
     <div

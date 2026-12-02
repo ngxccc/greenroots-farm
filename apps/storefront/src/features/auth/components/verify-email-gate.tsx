@@ -10,30 +10,16 @@ import {
 import { getServerSession } from "@/features/auth/services/session.server";
 import type { StorefrontSessionUser } from "@/features/auth/types/auth.types";
 
-/**
- * Query parameters supported on the Storefront `/verify-email` route.
- */
 export interface VerifyEmailSearchParams {
   readonly token?: string | string[];
   readonly email?: string | string[];
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `resolveVerifyEmailGate`.
- */
 export interface VerifyEmailGateDeps {
   readonly readSession?: () => Promise<StorefrontSessionUser | null>;
   readonly onRedirect?: (target: string) => never;
 }
 
-/**
- * Evaluates `/verify-email` query parameters and redirects authenticated sessions
- * away from tokenless or malformed-token visits while keeping valid email-link tokens accessible.
- *
- * @param searchParams Async Next.js `searchParams` promise from `/verify-email`.
- * @param deps Optional injectable session reader and redirect handler for tests.
- * @returns Rendered `<VerifyEmailPanel>` node or invokes `redirect("/")` for authenticated tokenless visits.
- */
 export async function resolveVerifyEmailGate(
   searchParams: Promise<VerifyEmailSearchParams>,
   deps?: VerifyEmailGateDeps,
@@ -63,10 +49,6 @@ export async function resolveVerifyEmailGate(
   );
 }
 
-/**
- * Async Server Component running inside `<Suspense>` (`cacheComponents: true`)
- * that redirects authenticated customers away from tokenless `/verify-email` to `/`.
- */
 export async function VerifyEmailGate({
   searchParams,
   deps,

@@ -27,9 +27,6 @@ import { refreshSingleFlight } from "@/features/auth/services/single-flight-refr
 
 export type { StorefrontSessionUser } from "@/features/auth/types/auth.types";
 
-/**
- * Optional dependency overrides for isolated unit testing of `resolveServerSession`.
- */
 export interface ServerSessionDeps {
   readonly readToken?: () => Promise<string | undefined>;
   readonly fetchMe?: () => Promise<{
@@ -46,13 +43,6 @@ const fetchCachedCustomerSessions = cache(async () =>
   api.GET("/api/v1/auth/customer/sessions", { cache: "no-store" }),
 );
 
-/**
- * Resolves the authenticated customer profile when an access token is present.
- * Exposed for unit tests; server components should call `getServerSession()`.
- *
- * @param deps Optional token reader and profile fetcher overrides.
- * @returns Verified `UserProfileDto` from `GET /api/v1/users/me`, or `null` for guests/revoked sessions.
- */
 export async function resolveServerSession(
   deps?: ServerSessionDeps,
 ): Promise<StorefrontSessionUser | null> {
@@ -74,19 +64,10 @@ export async function resolveServerSession(
   }
 }
 
-/**
- * Per-request memoized customer session resolver (`React.cache`).
- * Skips upstream calls completely when no access token is present in cookies or forwarded headers.
- */
 export const getServerSession = cache(
   async (): Promise<StorefrontSessionUser | null> => resolveServerSession(),
 );
 
-/**
- * Persists rotated or newly logged-in tokens into `httpOnly` cookies inside a Server Action or Route Handler.
- *
- * @param tokens Pair of JWT access token and opaque refresh token.
- */
 export async function setServerSessionCookies(
   tokens: SessionTokenPair,
 ): Promise<void> {
@@ -94,17 +75,11 @@ export async function setServerSessionCookies(
   applySessionCookies(cookieStore, tokens);
 }
 
-/**
- * Clears both authentication `httpOnly` cookies inside a Server Action or Route Handler.
- */
 export async function clearServerSessionCookies(): Promise<void> {
   const cookieStore = await cookies();
   clearSessionCookies(cookieStore);
 }
 
-/**
- * Optional dependency overrides for isolated unit testing of `runWithServerActionRefresh`.
- */
 export interface ServerActionRefreshDeps {
   readonly readRefreshToken?: () => Promise<string | undefined>;
   readonly readClientHeaders?: () => Promise<Record<string, string>>;
@@ -113,10 +88,6 @@ export interface ServerActionRefreshDeps {
   readonly clearTokens?: () => Promise<void>;
 }
 
-/**
- * Refresh status metadata attached to `runWithServerActionRefresh` results so callers
- * can distinguish confirmed invalid sessions from transient refresh failures.
- */
 export type ServerActionRefreshOutcome =
   | "not_needed"
   | "rotated"
@@ -125,14 +96,6 @@ export type ServerActionRefreshOutcome =
   | "transient_error"
   | "missing_refresh_token";
 
-/**
- * Executes a Server Action API operation with single-retry single-flight refresh on `401`.
- * Never invoke from React Server Components because RSCs cannot mutate response cookies.
- *
- * @param operation Callback executing an authenticated `api.*` call.
- * @param deps Optional injectable cookie/refresh adapters for unit testing.
- * @returns Final API response envelope with `refreshOutcome` status metadata.
- */
 export async function runWithServerActionRefresh<T>(
   operation: () => Promise<{ response: Response; data?: T; error?: unknown }>,
   deps?: ServerActionRefreshDeps,
@@ -196,17 +159,11 @@ export async function runWithServerActionRefresh<T>(
   return { ...initialResult, refreshOutcome: refreshOutcome.status };
 }
 
-/**
- * Discriminated SSR outcome for protected Storefront account routes (`INV-SF-PROFILE-1`).
- */
 export type AccountProfileSessionResolution =
   | { readonly status: "authenticated"; readonly user: StorefrontSessionUser }
   | { readonly status: "unauthenticated" }
   | { readonly status: "degraded" };
 
-/**
- * Optional dependency overrides for isolated unit testing of `resolveAccountProfileSession`.
- */
 export interface AccountProfileSessionDeps {
   readonly isDegraded?: () => Promise<boolean>;
   readonly readToken?: () => Promise<string | undefined>;
@@ -309,13 +266,6 @@ function resolveAuthenticatedCustomerProfile(
   return { status: "authenticated", user: meResult.data.data };
 }
 
-/**
- * Resolves customer identity for protected `/account/*` Server Components while distinguishing
- * terminal `401`/missing-token states from transient `5xx` or proxy-degraded failures.
- *
- * @param deps Optional header, token, and profile fetch overrides for tests.
- * @returns Authenticated user profile, `unauthenticated`, or `degraded` state.
- */
 export async function resolveAccountProfileSession(
   deps?: AccountProfileSessionDeps,
 ): Promise<AccountProfileSessionResolution> {
@@ -332,17 +282,11 @@ export async function resolveAccountProfileSession(
   }
 }
 
-/**
- * Per-request memoized protected account session resolver (`React.cache`).
- */
 export const getAccountProfileSession = cache(
   async (): Promise<AccountProfileSessionResolution> =>
     resolveAccountProfileSession(),
 );
 
-/**
- * Discriminated active-sessions sub-state rendered inside the `/account/profile` security section.
- */
 export type CustomerSessionsState =
   | {
       readonly status: "loaded";
@@ -353,9 +297,6 @@ export type CustomerSessionsState =
       readonly errorMessage: string;
     };
 
-/**
- * Discriminated SSR outcome for `/account/profile` hydrating both user profile and active sessions.
- */
 export type AccountProfileWithSessionsResolution =
   | {
       readonly status: "authenticated";
@@ -365,9 +306,6 @@ export type AccountProfileWithSessionsResolution =
   | { readonly status: "unauthenticated" }
   | { readonly status: "degraded" };
 
-/**
- * Optional dependency overrides for isolated unit testing of `resolveAccountProfileWithSessions`.
- */
 export interface AccountProfileWithSessionsDeps extends AccountProfileSessionDeps {
   readonly fetchCustomerSessions?: () => Promise<{
     response?: { readonly status: number };
@@ -376,14 +314,6 @@ export interface AccountProfileWithSessionsDeps extends AccountProfileSessionDep
   }>;
 }
 
-/**
- * Resolves customer identity alongside live active customer sessions for `/account/profile`.
- * Preserves profile rendering with an inline degraded sessions sub-state when only the
- * sessions endpoint fails transiently (`5xx`/`429`), while rejecting `401` and non-customer roles.
- *
- * @param deps Optional header, token, profile, and sessions fetch overrides for tests.
- * @returns Authenticated profile + active sessions sub-state, `unauthenticated`, or `degraded`.
- */
 export async function resolveAccountProfileWithSessions(
   deps?: AccountProfileWithSessionsDeps,
 ): Promise<AccountProfileWithSessionsResolution> {
@@ -446,17 +376,11 @@ export async function resolveAccountProfileWithSessions(
   }
 }
 
-/**
- * Per-request memoized protected `/account/profile` resolver hydrating user profile and active sessions (`React.cache`).
- */
 export const getAccountProfileWithSessions = cache(
   async (): Promise<AccountProfileWithSessionsResolution> =>
     resolveAccountProfileWithSessions(),
 );
 
-/**
- * Discriminated SSR outcome for protected `/account/addresses` route (`INV-SF-ADDR-4`).
- */
 export type AccountAddressesSessionResolution =
   | {
       readonly status: "authenticated";
@@ -466,9 +390,6 @@ export type AccountAddressesSessionResolution =
   | { readonly status: "unauthenticated" }
   | { readonly status: "degraded" };
 
-/**
- * Optional dependency overrides for isolated unit testing of `resolveHeaderAddresses` and `resolveAccountAddressesSession`.
- */
 export interface AccountAddressesSessionDeps extends AccountProfileSessionDeps {
   readonly fetchAddresses?: () => Promise<{
     response?: { readonly status: number };
@@ -477,12 +398,6 @@ export interface AccountAddressesSessionDeps extends AccountProfileSessionDeps {
   }>;
 }
 
-/**
- * Resolves saved delivery addresses fail-open (`null` on guest or upstream error) for `HeaderAuthSlot`.
- *
- * @param deps Optional token reader and address fetcher overrides for unit testing.
- * @returns Ordered `CustomerAddress[]` or `null` when unavailable.
- */
 export async function resolveHeaderAddresses(
   deps?: Pick<AccountAddressesSessionDeps, "readToken" | "fetchAddresses">,
 ): Promise<readonly CustomerAddress[] | null> {
@@ -504,21 +419,11 @@ export async function resolveHeaderAddresses(
   }
 }
 
-/**
- * Per-request memoized customer address list resolver for `StorefrontHeader` `<Suspense>` hydration.
- */
 export const getHeaderAddresses = cache(
   async (): Promise<readonly CustomerAddress[] | null> =>
     resolveHeaderAddresses(),
 );
 
-/**
- * Resolves both authenticated profile and saved delivery addresses for `/account/addresses`,
- * separating terminal `401` redirects from transient `5xx` or proxy degradation (`INV-SF-ADDR-4`).
- *
- * @param deps Optional header, token, profile, and address fetcher overrides for unit testing.
- * @returns Discriminated `authenticated`, `unauthenticated`, or `degraded` state.
- */
 export async function resolveAccountAddressesSession(
   deps?: AccountAddressesSessionDeps,
 ): Promise<AccountAddressesSessionResolution> {
@@ -566,9 +471,6 @@ export async function resolveAccountAddressesSession(
   }
 }
 
-/**
- * Per-request memoized protected address-book session resolver (`React.cache`).
- */
 export const getAccountAddressesSession = cache(
   async (): Promise<AccountAddressesSessionResolution> =>
     resolveAccountAddressesSession(),

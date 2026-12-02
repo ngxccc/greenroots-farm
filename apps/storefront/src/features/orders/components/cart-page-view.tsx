@@ -29,11 +29,6 @@ import { useDeliveryAddressStore } from "@/stores/delivery-address.store";
 import { useCartHydrated, useValidatedCart } from "../hooks/use-validated-cart";
 import { calculateMovProgress } from "../utils/order-checkout.utils";
 
-/**
- * Dedicated `/cart` page displaying cart items, `BUSINESS_RULES.MIN_ORDER_VALUE_VND`
- * progress bar, and live `POST /api/v1/orders/validate-cart` stock/price reconciliation
- * for authenticated customers.
- */
 export function CartPageView() {
   const isHydrated = useCartHydrated();
   const user = useAuthStore((state) => state.user);

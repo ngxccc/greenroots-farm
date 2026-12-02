@@ -16,10 +16,6 @@ interface PlaceAutocompleteInputProps {
   readonly onSelectPlace: (suggestion: PlaceSuggestion) => void;
 }
 
-/**
- * Debounced street-level Ho Chi Minh City address autocomplete backed by Goong Place
- * via `GET /api/geocoding/autocomplete` for authenticated customers.
- */
 export function PlaceAutocompleteInput({
   id,
   selectedPlaceId,

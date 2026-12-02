@@ -18,9 +18,6 @@ interface LoginPageProps {
   readonly searchParams: Promise<AuthSearchParams>;
 }
 
-/**
- * Customer login route rendering inside the `(auth)` split-panel shell.
- */
 export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <Suspense fallback={<AuthFormSkeleton />}>

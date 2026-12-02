@@ -23,9 +23,6 @@ interface LoginFormProps {
   readonly loggedOutAll?: boolean;
 }
 
-/**
- * Customer credential login form wired to `loginAction` and Storefront BFF session state.
- */
 export function LoginForm({
   redirectTo = "/",
   loggedOutAll = false,

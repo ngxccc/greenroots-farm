@@ -4,9 +4,6 @@ const harvestTimeLabel = `${BUSINESS_RULES.HARVEST_START_HOUR}h chiều`;
 const hubArrivalLabel = `${BUSINESS_RULES.HUB_ARRIVAL_HOUR}h sáng`;
 const expressDeliveryLabel = `${BUSINESS_RULES.EXPRESS_DELIVERY_HOURS}h`;
 
-/**
- * Single source of truth for GreenRoots Farm storefront branding and policy copy.
- */
 export const FARM_METADATA = {
   brandName: BUSINESS_RULES.FARM_ORIGIN.BRAND_NAME,
   locationShort: `${BUSINESS_RULES.FARM_ORIGIN.BRAND_ORIGIN}, Lâm Đồng`,

@@ -98,13 +98,6 @@ interface QuickNavItem {
   readonly isRescue: boolean;
 }
 
-/**
- * Pure presentational home showcase view decoupled from Next.js router hooks
- * for deterministic unit testing and SSR rendering.
- *
- * @param props Catalog items, subscription plans, API status, and navigation handler.
- * @returns SF-01 home showcase layout.
- */
 export function HomeViewContent({
   shelves,
   rescueDeals = [],
@@ -460,12 +453,6 @@ export function HomeViewContent({
   );
 }
 
-/**
- * Interactive SF-01 home showcase view wired to Next.js client navigation.
- *
- * @param props Catalog items, subscription plans, and live API reachability status.
- * @returns SF-01 home showcase layout.
- */
 export function HomeView(props: HomeViewProps) {
   const router = useRouter();
   return (

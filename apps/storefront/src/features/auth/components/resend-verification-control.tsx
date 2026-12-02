@@ -18,10 +18,6 @@ interface ResendVerificationControlProps {
   readonly initialCooldownSeconds?: number;
 }
 
-/**
- * Triggers `resendVerificationAction` with a client-side 60-second cooldown
- * matching `RESEND_VERIFICATION_COOLDOWN_SECONDS`.
- */
 export function ResendVerificationControl({
   email,
   variant = "default",

@@ -46,13 +46,6 @@ function extractRequestOrigin(request: Request): string | null {
   return null;
 }
 
-/**
- * Enforces same-origin validation on mutating Next.js BFF Route Handlers using `Origin` or `Referer`.
- *
- * @param request Incoming HTTP mutation request.
- * @param allowedAppUrl Configured Storefront public origin (`NEXT_PUBLIC_APP_URL`).
- * @returns `true` when the request originates from the configured Storefront origin or active `Host`.
- */
 export function isSameOriginMutationRequest(
   request: Request,
   allowedAppUrl: string,

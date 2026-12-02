@@ -11,10 +11,6 @@ interface StorefrontShellProps {
   readonly children: ReactNode;
 }
 
-/**
- * Shared Storefront shopping chrome wrapping `<main>` with the sticky header,
- * streaming `<Suspense>` auth slot, footer, and back-to-top control.
- */
 export function StorefrontShell({ children }: StorefrontShellProps) {
   return (
     <>

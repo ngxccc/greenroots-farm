@@ -48,19 +48,16 @@ async function expectRedirectToHome(
 describe("Storefront Verify Email Gate", () => {
   describe("resolveVerifyEmailGate", () => {
     it("redirects authenticated customers to home when no token is provided", async () => {
-      // Invariant: INV-SF-REC-UI-5
       await expectRedirectToHome({});
     });
 
     it("redirects authenticated customers to home when token query is empty or oversized", async () => {
-      // Invariant: INV-SF-REC-UI-5
       for (const malformedToken of ["", "   ", "a".repeat(65)]) {
         await expectRedirectToHome({ token: malformedToken });
       }
     });
 
     it("renders standalone verification panel for guest visitors without token", async () => {
-      // Invariant: INV-SF-REC-UI-5
       const node = (await resolveVerifyEmailGate(
         Promise.resolve({ email: "guest@email.com" }),
         {
@@ -81,7 +78,6 @@ describe("Storefront Verify Email Gate", () => {
     });
 
     it("renders invalid-token verification panel for guest visitors when token query is malformed", async () => {
-      // Invariant: INV-SF-REC-UI-5
       const node = (await resolveVerifyEmailGate(
         Promise.resolve({ token: "a".repeat(65) }),
         {
@@ -100,7 +96,6 @@ describe("Storefront Verify Email Gate", () => {
     });
 
     it("renders verification panel without reading session when a valid candidate token is present", async () => {
-      // Invariant: INV-SF-REC-UI-5
       let sessionReadCount = 0;
       const validToken = "a".repeat(64);
 

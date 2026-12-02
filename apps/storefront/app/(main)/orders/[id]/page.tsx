@@ -58,9 +58,6 @@ async function OrderDetailGate({ params, searchParams }: OrderDetailPageProps) {
   );
 }
 
-/**
- * Authenticated customer order detail route (`/orders/[id]`, SF-05).
- */
 export default function OrderDetailPage({
   params,
   searchParams,

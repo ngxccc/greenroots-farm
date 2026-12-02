@@ -28,9 +28,6 @@ const MAINTENANCE_HEADERS = {
   "X-Robots-Tag": "noindex, nofollow",
 } as const;
 
-/**
- * Optional dependency overrides for isolated unit testing of `handleStorefrontProxy`.
- */
 export interface StorefrontProxyDeps {
   readonly refresh?: typeof refreshSingleFlight;
   readonly isSecure?: boolean;
@@ -71,14 +68,6 @@ function shouldSkipProactiveRefresh(pathname: string): boolean {
   );
 }
 
-/**
- * Core Next.js Proxy handler managing proactive single-flight token rotation,
- * forwarded SSR request cookies, and protected route redirects.
- *
- * @param request Incoming Next.js request.
- * @param deps Optional injectable dependencies for unit tests.
- * @returns Next.js proxy response (`next()` or `redirect()`).
- */
 export async function handleStorefrontProxy(
   request: NextRequest,
   deps?: StorefrontProxyDeps,
@@ -184,9 +173,6 @@ export async function handleStorefrontProxy(
   });
 }
 
-/**
- * Next.js 16 request proxy entry point for Storefront session lifecycle management.
- */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   return handleStorefrontProxy(request);
 }

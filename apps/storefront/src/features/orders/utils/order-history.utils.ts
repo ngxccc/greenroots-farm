@@ -2,9 +2,6 @@ import { OrderStatus, PaymentMethod } from "@greenroots/shared";
 import type { StorefrontProduct } from "@/features/catalog/types/catalog.types";
 import type { OrderDto } from "../schemas/order.schema";
 
-/**
- * Tab key identifiers for `/account/orders` 5-tab customer order history filtering.
- */
 export type OrderHistoryTabKey =
   | "all"
   | "pending"
@@ -12,23 +9,14 @@ export type OrderHistoryTabKey =
   | "completed"
   | "cancelled";
 
-/**
- * Definition for a single customer order history status tab.
- */
 export interface OrderHistoryTabConfig {
   readonly key: OrderHistoryTabKey;
   readonly label: string;
   readonly statuses?: readonly OrderStatus[];
 }
 
-/**
- * Default page size for `/account/orders` pagination.
- */
 export const ORDER_HISTORY_PAGE_SIZE = 10;
 
-/**
- * Five customer-facing order filter tabs grouping all eight `OrderStatus` states.
- */
 export const ORDER_HISTORY_TABS: readonly OrderHistoryTabConfig[] = [
   {
     key: "all",
@@ -61,26 +49,17 @@ export const ORDER_HISTORY_TABS: readonly OrderHistoryTabConfig[] = [
   },
 ];
 
-/**
- * Normalized search parameters for `/account/orders`.
- */
 export interface ParsedOrderHistorySearchParams {
   readonly tab: OrderHistoryTabKey;
   readonly page: number;
 }
 
-/**
- * Timeline step state rendered on SF-05 `/orders/[id]`.
- */
 export type OrderTimelineStepState =
   | "completed"
   | "current"
   | "upcoming"
   | "cancelled";
 
-/**
- * Single timeline step derived honestly from `OrderDto` without fabricated timestamps.
- */
 export interface OrderTimelineStep {
   readonly key:
     | "placed"
@@ -110,12 +89,6 @@ function pickFirstParam(
   return undefined;
 }
 
-/**
- * Parses and clamps `/account/orders` URL search parameters (`tab`, `page`).
- *
- * @param searchParams Raw Next.js `searchParams` record.
- * @returns Validated tab key and 1-based page number.
- */
 export function parseOrderHistorySearchParams(
   searchParams: Record<string, string | string[] | undefined>,
 ): ParsedOrderHistorySearchParams {
@@ -147,12 +120,6 @@ export function buildOrderHistoryHref(
   return qs ? `/account/orders?${qs}` : "/account/orders";
 }
 
-/**
- * Resolves the comma-separated `statuses` query string for `GET /api/v1/orders/me`.
- *
- * @param tab Active order history tab key.
- * @returns Comma-separated `OrderStatus` string, or `undefined` for `all`.
- */
 export function resolveStatusesQueryForTab(
   tab: OrderHistoryTabKey,
 ): string | undefined {
@@ -163,15 +130,6 @@ export function resolveStatusesQueryForTab(
   return config.statuses.join(",");
 }
 
-/**
- * Derives a 4-stage (or cancelled) customer timeline from `OrderDto` without fabricating
- * intermediate per-step timestamps absent from the backend contract (`ADR-0032`).
- *
- * @param orderStatus Current `OrderStatus` from `OrderDto`.
- * @param createdAt Order creation ISO timestamp.
- * @param updatedAt Order last-update ISO timestamp.
- * @returns Ordered timeline steps with accurate states and available timestamps.
- */
 export function buildOrderTimelineSteps(
   orderStatus: OrderDto["orderStatus"],
   createdAt: string,
@@ -252,13 +210,6 @@ function resolveTimelineStageIndex(
   }
 }
 
-/**
- * Determines whether the `"Mua lại đơn này"` action is available for an order.
- * Subscription orders (`PaymentMethod.SUBSCRIPTION`) are excluded.
- *
- * @param order Customer order DTO.
- * @returns `true` when retail items can be re-added to the shopping cart.
- */
 export function canReorderOrder(order: OrderDto): boolean {
   if (order.paymentMethod === PaymentMethod.SUBSCRIPTION) {
     return false;
@@ -273,14 +224,6 @@ export function canReorderOrder(order: OrderDto): boolean {
   );
 }
 
-/**
- * Maps `OrderDto.items` into `StorefrontProduct` snapshots for `useCartStore.addItem`.
- * Sets `availableQuantity` to at least the ordered quantity so `/cart` can run
- * live `POST /api/v1/orders/validate-cart` stock and price reconciliation.
- *
- * @param items Order line items from `OrderDto`.
- * @returns Array of `{ product, quantity }` pairs ready for `useCartStore`.
- */
 export function mapOrderItemsToCartEntries(items: OrderDto["items"]): readonly {
   readonly product: StorefrontProduct;
   readonly quantity: number;
@@ -304,12 +247,6 @@ export function mapOrderItemsToCartEntries(items: OrderDto["items"]): readonly {
   }));
 }
 
-/**
- * Summarizes order line items into a concise single-line preview for `/account/orders`.
- *
- * @param items Order line items.
- * @returns Formatted item preview string (e.g. `"Cà chua bi × 1.5, +2 sản phẩm khác"`).
- */
 export function summarizeOrderItems(items: OrderDto["items"]): string {
   if (items.length === 0) {
     return "Không có sản phẩm";

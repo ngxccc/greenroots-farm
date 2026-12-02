@@ -12,9 +12,6 @@ const ICON_SIZE_CLASSES = {
   lg: "size-7",
 } as const;
 
-/**
- * Canonical GreenRoots Farm logo pairing the Lucide `Leaf` emblem with the brand wordmark.
- */
 export function BrandLogo({
   variant = "on-dark",
   size = "md",

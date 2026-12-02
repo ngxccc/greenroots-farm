@@ -173,9 +173,6 @@ export function validateComplaintVideoMetadata(file: {
   return null;
 }
 
-/**
- * Derives an honest 3-step FSM timeline matching `ADR-0045` & `ADR-0046`.
- */
 export function buildComplaintFsmSteps(
   complaint: ComplaintDto,
 ): readonly ComplaintFsmStep[] {

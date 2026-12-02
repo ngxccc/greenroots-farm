@@ -61,9 +61,6 @@ async function SubscriptionDetailGate({
   );
 }
 
-/**
- * Authenticated customer subscription status and PayOS return route (`/subscriptions/[id]`, SF-04).
- */
 export default function SubscriptionDetailPage({
   params,
   searchParams,

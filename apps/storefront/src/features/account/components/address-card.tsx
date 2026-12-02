@@ -24,13 +24,6 @@ interface AddressCardProps {
   readonly onRequestDelete: (address: CustomerAddress) => void;
 }
 
-/**
- * Customer saved-address card with server-derived district quote summary and
- * Base UI `DropdownMenu` actions (`Set Default`, `Edit`, `Delete`).
- *
- * @param props Persisted `CustomerAddress` and row action callbacks.
- * @returns Accessible address card using semantic GreenRoots design tokens.
- */
 export function AddressCard({
   address,
   isPending = false,

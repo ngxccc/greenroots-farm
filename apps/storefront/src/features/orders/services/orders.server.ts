@@ -12,12 +12,8 @@ import {
   resolveStatusesQueryForTab,
 } from "../utils/order-history.utils";
 
-/** Pagination metadata alias from generated OpenAPI schema. */
 export type PaginationMetaDto = components["schemas"]["PaginationMetaDto"];
 
-/**
- * Discriminated SSR outcome for `/account/orders`.
- */
 export type CustomerOrdersSessionResolution =
   | {
       readonly status: "authenticated";
@@ -28,9 +24,6 @@ export type CustomerOrdersSessionResolution =
   | { readonly status: "forbidden" }
   | { readonly status: "degraded" };
 
-/**
- * Discriminated SSR outcome for `/orders/[id]` (`SF-05`).
- */
 export type CustomerOrderDetailSessionResolution =
   | { readonly status: "authenticated"; readonly order: OrderDto }
   | { readonly status: "unauthenticated" }
@@ -38,9 +31,6 @@ export type CustomerOrderDetailSessionResolution =
   | { readonly status: "not_found" }
   | { readonly status: "degraded" };
 
-/**
- * Discriminated SSR outcome for `/orders/[id]/complaint` (`SF-05`).
- */
 export type CustomerOrderComplaintSessionResolution =
   | {
       readonly status: "authenticated";
@@ -52,9 +42,6 @@ export type CustomerOrderComplaintSessionResolution =
   | { readonly status: "not_found" }
   | { readonly status: "degraded" };
 
-/**
- * Dependency overrides for isolated unit testing of order SSR resolvers.
- */
 export interface OrdersServerDeps {
   readonly isDegraded?: () => Promise<boolean>;
   readonly readToken?: () => Promise<string | undefined>;
@@ -105,13 +92,6 @@ async function checkOrdersSessionGate(
   return "ready";
 }
 
-/**
- * Resolves paginated customer order history for `/account/orders` via Storefront BFF.
- *
- * @param params Active filter tab, 1-based page, and optional page size.
- * @param deps Optional dependency overrides for unit testing.
- * @returns Discriminated SSR outcome separating `401`, `403`, and `5xx` degradation.
- */
 export async function resolveCustomerOrdersSession(
   params: {
     readonly tab: OrderHistoryTabKey;
@@ -168,14 +148,6 @@ export async function resolveCustomerOrdersSession(
   }
 }
 
-/**
- * Resolves a single customer-owned order for `/orders/[id]` (`SF-05`).
- * Maps both non-UUID IDs (`400`) and missing/foreign orders (`404`) to `not_found`.
- *
- * @param orderId Route `[id]` parameter.
- * @param deps Optional dependency overrides for unit testing.
- * @returns Discriminated SSR outcome separating `404`, `401`, `403`, and `5xx`.
- */
 export async function resolveCustomerOrderDetailSession(
   orderId: string,
   deps?: OrdersServerDeps,
@@ -223,9 +195,6 @@ export async function resolveCustomerOrderDetailSession(
   }
 }
 
-/**
- * Resolves a customer-owned order and its existing complaint (if any) for `/orders/[id]/complaint` (`SF-05`).
- */
 export async function resolveCustomerOrderComplaintSession(
   orderId: string,
   deps?: OrdersServerDeps,

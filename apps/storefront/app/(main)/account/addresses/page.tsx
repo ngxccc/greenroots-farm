@@ -36,9 +36,6 @@ async function AccountAddressesGate() {
   );
 }
 
-/**
- * Authenticated customer HCMC delivery address book route (`/account/addresses`).
- */
 export default function AccountAddressesPage() {
   return (
     <Suspense fallback={<AccountAddressesSkeleton />}>

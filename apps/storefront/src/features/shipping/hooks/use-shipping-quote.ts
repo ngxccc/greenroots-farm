@@ -15,9 +15,6 @@ const inFlightQuoteRequests = new Map<
   Promise<FetchShippingQuoteResult>
 >();
 
-/**
- * Builds a deterministic in-memory cache key for `(addressId | placeId, isSubscription)`.
- */
 export function buildShippingQuoteCacheKey(
   input: ShippingQuoteRequest,
 ): string {
@@ -27,17 +24,11 @@ export function buildShippingQuoteCacheKey(
   return `${target}:sub:${String(Boolean(input.isSubscription))}`;
 }
 
-/**
- * Clears the client-side shipping quote cache (e.g. on logout or isolated unit tests).
- */
 export function clearShippingQuoteCache(): void {
   shippingQuoteCache.clear();
   inFlightQuoteRequests.clear();
 }
 
-/**
- * Result returned by `fetchShippingQuoteFromBff`.
- */
 export type FetchShippingQuoteResult =
   | { readonly ok: true; readonly quote: ShippingQuote }
   | {
@@ -46,9 +37,6 @@ export type FetchShippingQuoteResult =
       readonly sessionInvalidated: boolean;
     };
 
-/**
- * Calls the Storefront BFF `POST /api/shipping/quote` endpoint with `AbortController` support.
- */
 export async function fetchShippingQuoteFromBff(
   input: ShippingQuoteRequest,
   signal?: AbortSignal,
@@ -81,9 +69,6 @@ export async function fetchShippingQuoteFromBff(
   };
 }
 
-/**
- * Options for `useShippingQuote`.
- */
 export interface UseShippingQuoteOptions {
   readonly enabled: boolean;
   readonly addressId?: string | null;
@@ -92,9 +77,6 @@ export interface UseShippingQuoteOptions {
   readonly onSessionInvalidated?: () => void;
 }
 
-/**
- * State returned by `useShippingQuote`.
- */
 export interface UseShippingQuoteResult {
   readonly status: "idle" | "loading" | "success" | "error";
   readonly quote: ShippingQuote | null;
@@ -102,11 +84,6 @@ export interface UseShippingQuoteResult {
   readonly retry: () => void;
 }
 
-/**
- * Client hook for fetching server-computed delivery quotes via `POST /api/shipping/quote`
- * with in-memory `(addressId | placeId, isSubscription)` caching and `AbortController`
- * cancellation to prevent stale responses during rapid address selection.
- */
 export function useShippingQuote({
   enabled,
   addressId,

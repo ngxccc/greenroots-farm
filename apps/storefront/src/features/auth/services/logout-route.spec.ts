@@ -4,7 +4,6 @@ import { handleLogoutPost } from "@/features/auth/services/logout-handler";
 describe("Logout BFF Handler", () => {
   describe("handleLogoutPost", () => {
     it("rejects cross-origin POST requests before reading cookies or calling backend", async () => {
-      // Invariant: INV-SF-AUTH-7
       let backendCalled = false;
       const req = new Request("http://localhost:3001/api/auth/logout", {
         method: "POST",

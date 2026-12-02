@@ -6,9 +6,6 @@ import { readServerAccessToken } from "@/features/auth/services/server-token";
 import { runWithServerActionRefresh } from "@/features/auth/services/session.server";
 import type { SubscriptionDto } from "../schemas/subscription.schema";
 
-/**
- * Discriminated SSR outcome for `/subscriptions/[id]` (`SF-04`).
- */
 export type CustomerSubscriptionDetailSessionResolution =
   | {
       readonly status: "authenticated";
@@ -19,9 +16,6 @@ export type CustomerSubscriptionDetailSessionResolution =
   | { readonly status: "not_found" }
   | { readonly status: "degraded" };
 
-/**
- * Dependency overrides for isolated unit testing of subscription SSR resolvers.
- */
 export interface SubscriptionsServerDeps {
   readonly isDegraded?: () => Promise<boolean>;
   readonly readToken?: () => Promise<string | undefined>;
@@ -38,14 +32,6 @@ async function defaultIsAuthDegraded(): Promise<boolean> {
   return headerStore.get(AUTH_DEGRADED_HEADER) === "1";
 }
 
-/**
- * Resolves a single customer-owned subscription for `/subscriptions/[id]` (`SF-04`).
- * Maps both non-UUID IDs and missing/foreign subscriptions (`404`) to `not_found`.
- *
- * @param subscriptionId Route `[id]` parameter.
- * @param deps Optional dependency overrides for unit testing.
- * @returns Discriminated SSR outcome separating `404`, `401`, `403`, and `5xx`.
- */
 export async function resolveCustomerSubscriptionDetailSession(
   subscriptionId: string,
   deps?: SubscriptionsServerDeps,

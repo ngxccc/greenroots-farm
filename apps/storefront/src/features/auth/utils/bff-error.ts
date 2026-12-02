@@ -4,9 +4,6 @@ import { resolveApiErrorMessage } from "@/constants/error-dictionary.constant";
 import type { ServerActionRefreshOutcome } from "@/features/auth/services/session.server";
 import type { ApiProblemDetails } from "@/types/api";
 
-/**
- * Standardized Server Action failure payload carrying RFC 9457 error code and localized Vietnamese copy.
- */
 export interface BffActionFailure {
   readonly ok: false;
   readonly code: string;
@@ -14,14 +11,6 @@ export interface BffActionFailure {
   readonly invalidParams?: ApiProblemDetails["invalidParams"];
 }
 
-/**
- * Builds a synthetic RFC 9457 Problem Details envelope when an error payload lacks structured fields.
- *
- * @param code Canonical `@greenroots/shared` error code.
- * @param instance Request path context for localization diagnostics.
- * @param status HTTP status code fallback.
- * @returns Synthetic `ApiProblemDetails` object.
- */
 export function buildSyntheticProblem(
   code: ApiErrorCode,
   instance: string,
@@ -37,14 +26,6 @@ export function buildSyntheticProblem(
   };
 }
 
-/**
- * Normalizes unknown `openapi-fetch` errors into an `ApiProblemDetails` structure.
- *
- * @param rawError Raw error value returned by `openapi-fetch`.
- * @param fallbackCode Fallback code used when `rawError` omits RFC 9457 fields.
- * @param instance Storefront route path fallback for Problem Details `instance`.
- * @returns Parsed `ApiProblemDetails` payload.
- */
 export function extractProblemDetails(
   rawError: unknown,
   fallbackCode: ApiErrorCode,
@@ -89,14 +70,6 @@ export function extractProblemDetails(
   };
 }
 
-/**
- * Converts a Zod validation error into a standardized localized Server Action failure payload.
- *
- * @param error Zod validation failure.
- * @param code RFC 9457 validation error code.
- * @param instance Route context for fallback message lookup.
- * @returns Standardized `BffActionFailure`.
- */
 export function buildValidationFailure(
   error: z.ZodError,
   code: ApiErrorCode,
@@ -112,14 +85,6 @@ export function buildValidationFailure(
   };
 }
 
-/**
- * Maps an unknown API error response to localized Vietnamese copy via `@greenroots/shared`.
- *
- * @param rawError Raw `error` field from `openapi-fetch`.
- * @param fallbackCode Fallback RFC 9457 error code.
- * @param instance Storefront route path context.
- * @returns Standardized `BffActionFailure`.
- */
 export function buildActionFailure(
   rawError: unknown,
   fallbackCode: ApiErrorCode,
@@ -134,11 +99,6 @@ export function buildActionFailure(
   };
 }
 
-/**
- * Returns a localized network failure response when an upstream request throws before HTTP response.
- *
- * @returns Standardized `NETWORK_ERROR` failure payload.
- */
 export function buildNetworkFailure(): BffActionFailure {
   return {
     ok: false,
@@ -147,12 +107,6 @@ export function buildNetworkFailure(): BffActionFailure {
   };
 }
 
-/**
- * Identifies recoverable `401` refresh states where local `httpOnly` session cookies must remain intact.
- *
- * @param result Result returned by `runWithServerActionRefresh`.
- * @returns `true` when refresh failed transiently or overlapped with a concurrent tab rotation.
- */
 export function isTransientRefreshFailure(result: {
   readonly response: Response;
   readonly refreshOutcome?: ServerActionRefreshOutcome;
@@ -164,12 +118,6 @@ export function isTransientRefreshFailure(result: {
   );
 }
 
-/**
- * Builds a localized `503 SERVICE_UNAVAILABLE` failure payload for transient BFF refresh/upstream outages.
- *
- * @param instance Storefront route path context.
- * @returns Standardized `SERVICE_UNAVAILABLE` failure payload.
- */
 export function buildServiceUnavailableFailure(
   instance: string,
 ): BffActionFailure {

@@ -24,7 +24,6 @@ import {
 describe("Storefront Auth Validation", () => {
   describe("loginFormSchema", () => {
     it("accepts normalized email and non-empty password", () => {
-      // Invariant: INV-SF-AUTH-UI-1
       const parsed = loginFormSchema.safeParse({
         email: "  MinhAnh@Email.com ",
         password: "Password@123",
@@ -40,7 +39,6 @@ describe("Storefront Auth Validation", () => {
     });
 
     it("rejects phone numbers, malformed emails, and unexpected extra keys", () => {
-      // Invariant: INV-SF-AUTH-UI-1
       const phoneLogin = loginFormSchema.safeParse({
         email: "0908412679",
         password: "Password@123",
@@ -63,7 +61,6 @@ describe("Storefront Auth Validation", () => {
 
   describe("normalizeOptionalPhone", () => {
     it("returns undefined when input is blank or whitespace", () => {
-      // Invariant: INV-SF-AUTH-UI-2
       expect(normalizeOptionalPhone(undefined)).toBeUndefined();
       expect(normalizeOptionalPhone(null)).toBeUndefined();
       expect(normalizeOptionalPhone("")).toBeUndefined();
@@ -71,14 +68,12 @@ describe("Storefront Auth Validation", () => {
     });
 
     it("strips internal spaces from entered Vietnamese phone numbers", () => {
-      // Invariant: INV-SF-AUTH-UI-2
       expect(normalizeOptionalPhone(" 0908 412 679 ")).toBe("0908412679");
     });
   });
 
   describe("evaluatePasswordRules", () => {
     it("validates OWASP length, uppercase, digit, and special character criteria", () => {
-      // Invariant: INV-SF-AUTH-UI-3
       expect(evaluatePasswordRules("weakpass")).toEqual({
         minLength: true,
         maxLength: true,
@@ -117,7 +112,6 @@ describe("Storefront Auth Validation", () => {
 
   describe("registerFormSchema", () => {
     it("omits phone when left blank while enforcing terms acceptance and password confirmation", () => {
-      // Invariant: INV-SF-AUTH-UI-2
       const parsed = registerFormSchema.safeParse({
         fullName: "  Nguyễn   Minh Anh ",
         phone: "   ",
@@ -136,7 +130,6 @@ describe("Storefront Auth Validation", () => {
     });
 
     it("normalizes valid spaced phone numbers and rejects invalid formats or extra keys", () => {
-      // Invariant: INV-SF-AUTH-UI-2
       const validWithSpaces = registerFormSchema.safeParse({
         fullName: "Nguyễn Minh Anh",
         phone: "0908 412 679",
@@ -189,7 +182,6 @@ describe("Storefront Auth Validation", () => {
 
   describe("resendVerificationFormSchema", () => {
     it("normalizes valid email and rejects malformed addresses or extra keys", () => {
-      // Invariant: INV-SF-AUTH-UI-6
       const valid = resendVerificationFormSchema.safeParse({
         email: "  MinhAnh@Email.com ",
       });
@@ -212,7 +204,6 @@ describe("Storefront Auth Validation", () => {
 
   describe("resend cooldown helpers", () => {
     it("decrements positive cooldown seconds down to zero and formats active labels", () => {
-      // Invariant: INV-SF-AUTH-UI-6
       expect(decrementCooldownSeconds(60)).toBe(59);
       expect(decrementCooldownSeconds(1)).toBe(0);
       expect(decrementCooldownSeconds(0)).toBe(0);
@@ -229,7 +220,6 @@ describe("Storefront Auth Validation", () => {
 
   describe("recovery query parameter helpers", () => {
     it("parses valid verification and reset token params and rejects empty or oversized values", () => {
-      // Invariant: INV-SF-REC-UI-6
       expect(parseRecoveryTokenParam("  valid-token-123  ")).toBe(
         "valid-token-123",
       );
@@ -242,7 +232,6 @@ describe("Storefront Auth Validation", () => {
     });
 
     it("normalizes optional prefill emails and drops malformed query strings", () => {
-      // Invariant: INV-SF-REC-UI-3
       expect(parsePrefillEmailParam("  MinhAnh@Email.com ")).toBe(
         "minhanh@email.com",
       );
@@ -253,7 +242,6 @@ describe("Storefront Auth Validation", () => {
 
   describe("recovery form schemas", () => {
     it("validates email verification tokens strictly within maximum length", () => {
-      // Invariant: INV-SF-REC-UI-3
       expect(verifyEmailSchema.safeParse({ token: "  abc123  " }).success).toBe(
         true,
       );
@@ -267,7 +255,6 @@ describe("Storefront Auth Validation", () => {
     });
 
     it("restricts forgot-password input to normalized email addresses", () => {
-      // Invariant: INV-SF-REC-UI-3
       const valid = forgotPasswordFormSchema.safeParse({
         email: "  Customer@Farm.vn ",
       });
@@ -288,7 +275,6 @@ describe("Storefront Auth Validation", () => {
     });
 
     it("enforces full password complexity and confirmation matching on password reset", () => {
-      // Invariant: INV-SF-REC-UI-3
       const valid = resetPasswordFormSchema.safeParse({
         token: "token-64-chars",
         password: "NewPassword@1",
@@ -313,7 +299,6 @@ describe("Storefront Auth Validation", () => {
 
   describe("profileFormSchema and buildUpdateProfileDiff", () => {
     it("normalizes whitespace and converts blank phone inputs to null", () => {
-      // Invariant: INV-SF-PROFILE-2
       expect(normalizeProfileFullName("  Nguyễn   Minh   Anh  ")).toBe(
         "Nguyễn Minh Anh",
       );
@@ -323,7 +308,6 @@ describe("Storefront Auth Validation", () => {
     });
 
     it("returns null patch when edited profile values match baseline", () => {
-      // Invariant: INV-SF-PROFILE-2
       const sameNameAndNullPhone = buildUpdateProfileDiff(
         { fullName: "Nguyễn Minh Anh", phone: null },
         { fullName: "  Nguyễn   Minh Anh ", phone: "   " },
@@ -338,7 +322,6 @@ describe("Storefront Auth Validation", () => {
     });
 
     it("emits only modified fields and clears phone with explicit null", () => {
-      // Invariant: INV-SF-PROFILE-2
       const clearPhone = buildUpdateProfileDiff(
         { fullName: "Nguyễn Minh Anh", phone: "0908412679" },
         { fullName: "Nguyễn Minh Anh", phone: "" },
@@ -356,7 +339,6 @@ describe("Storefront Auth Validation", () => {
     });
 
     it("rejects empty objects and malformed phone strings in profile patch schema", () => {
-      // Invariant: INV-SF-PROFILE-2
       expect(updateProfilePatchSchema.safeParse({}).success).toBe(false);
       expect(updateProfilePatchSchema.safeParse({ phone: "" }).success).toBe(
         false,

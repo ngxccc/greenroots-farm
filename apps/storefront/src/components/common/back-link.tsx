@@ -10,11 +10,6 @@ interface BackLinkProps {
   readonly className?: string;
 }
 
-/**
- * Returns true when browser history has a prior same-origin entry safe for `router.back()`.
- * Empty `referrer` with `historyLength > 1` occurs after SPA `<Link>` transitions and is allowed;
- * cross-origin referrers (e.g. PayOS gateway redirects) fall back to `href`.
- */
 export function canNavigateBackInHistory(
   historyLength: number,
   referrer: string,
@@ -35,10 +30,6 @@ export function canNavigateBackInHistory(
   }
 }
 
-/**
- * Shared back navigation link for Storefront detail and checkout headers.
- * Uses `router.back()` when a safe same-origin history entry exists, falling back to `href`.
- */
 export function BackLink({
   href,
   label = "Quay lại",

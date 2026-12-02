@@ -12,14 +12,6 @@ function formatUnitLabel(unit: string): string {
   return `1 ${trimmed}`;
 }
 
-/**
- * Maps a `ProductDto` from the catalog API to a `StorefrontProduct` suitable
- * for the cart store and storefront UI components.
- *
- * @param dto Product DTO returned by `/api/v1/products`.
- * @param shelfCategoryId Optional root shelf category ID to suppress redundant category badges.
- * @returns Normalized `StorefrontProduct` projection.
- */
 export function mapProductDtoToStorefront(
   dto: ProductDto,
   shelfCategoryId?: string,

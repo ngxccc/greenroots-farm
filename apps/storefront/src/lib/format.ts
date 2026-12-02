@@ -1,23 +1,11 @@
-/**
- * Rounds a numeric quantity to 2 decimal places (`numeric(10, 2)`) to avoid IEEE-754 drift.
- *
- * @param value Raw numeric quantity.
- * @returns Quantity rounded to 2 decimal places.
- */
 export function roundQuantity(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
-/**
- * Formats an integer VND amount for storefront pricing display.
- */
 export function formatVnd(amount: number): string {
   return `${Math.round(amount).toLocaleString("vi-VN")}đ`;
 }
 
-/**
- * Formats an ISO date string into `DD/MM/YYYY` in `Asia/Ho_Chi_Minh`.
- */
 export function formatViDate(isoDate: string): string {
   const parsed = new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) {
@@ -31,12 +19,6 @@ export function formatViDate(isoDate: string): string {
   });
 }
 
-/**
- * Formats an ISO datetime string into `HH:mm, DD/MM/YYYY` in `Asia/Ho_Chi_Minh`.
- *
- * @param isoDate ISO-8601 datetime string.
- * @returns Formatted Vietnam local time and calendar date, or raw input when invalid.
- */
 export function formatViDateTime(isoDate: string): string {
   const parsed = new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) {
@@ -52,12 +34,6 @@ export function formatViDateTime(isoDate: string): string {
   return `${time}, ${date}`;
 }
 
-/**
- * Derives up to two uppercase initials from a customer's full name for compact avatar badges.
- *
- * @param fullName Customer display name.
- * @returns One or two uppercase initials (e.g. `"Nguyễn Minh Anh"` -> `"MA"`).
- */
 export function getUserInitials(fullName: string): string {
   const words = fullName.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) {

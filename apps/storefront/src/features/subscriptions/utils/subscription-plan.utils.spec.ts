@@ -8,13 +8,11 @@ import {
 
 describe("SubscriptionPlanUtils", () => {
   describe("calculateSubscriptionWeeks", () => {
-    // Invariant: INV-SF04-2
     it("calculates one week per delivery when schedule is tuesday or friday", () => {
       expect(calculateSubscriptionWeeks(4, DeliveryDay.TUESDAY)).toBe(4);
       expect(calculateSubscriptionWeeks(8, DeliveryDay.FRIDAY)).toBe(8);
     });
 
-    // Invariant: INV-SF04-2
     it("calculates half weeks rounded up when schedule is both days", () => {
       expect(calculateSubscriptionWeeks(8, DeliveryDay.BOTH)).toBe(4);
       expect(calculateSubscriptionWeeks(12, DeliveryDay.BOTH)).toBe(6);

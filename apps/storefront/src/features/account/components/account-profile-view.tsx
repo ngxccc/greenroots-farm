@@ -26,13 +26,6 @@ interface AccountProfileViewProps {
   readonly initialSessionsState: CustomerSessionsState;
 }
 
-/**
- * Coordinates the customer loyalty balance, editable profile details, and security cards
- * inside persistent `/account/layout.tsx`, syncing fresh SSR profile data into `useAuthStore`.
- *
- * @param props Fresh server-fetched `StorefrontSessionUser` and active sessions state.
- * @returns Profile, loyalty, and security card stack.
- */
 export function AccountProfileView({
   initialUser,
   initialSessionsState,
@@ -70,12 +63,6 @@ interface AccountProfileDegradedCardProps {
   readonly onRetry?: () => void;
 }
 
-/**
- * Pure presentational degraded-mode recovery card (`INV-SF-PROFILE-1`, `INV-SF-ADDR-4`).
- *
- * @param props Optional localized title/description copy and retry handler for `"Thử tải lại"`.
- * @returns Accessible error alert card preserving cookies and providing retry/home actions.
- */
 export function AccountProfileDegradedCard({
   title = "Không thể tải thông tin tài khoản lúc này",
   description = "Kết nối tới máy chủ GreenRoots Farm đang tạm gián đoạn. Phiên đăng nhập của bạn vẫn được giữ nguyên — vui lòng thử tải lại sau ít giây.",
@@ -118,18 +105,11 @@ export function AccountProfileDegradedCard({
   );
 }
 
-/**
- * Degraded-mode recovery card shown when upstream `/users/me` or proxy refresh hits a transient
- * failure (`x-gr-auth-degraded: 1` or `5xx`) without wiping valid 7-day cookies (`INV-SF-PROFILE-1`).
- */
 export function AccountProfileDegradedView() {
   const router = useRouter();
   return <AccountProfileDegradedCard onRetry={() => router.refresh()} />;
 }
 
-/**
- * Streaming skeleton rendered inside `<Suspense>` while `/account/profile` resolves session state.
- */
 export function AccountProfileSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-6">

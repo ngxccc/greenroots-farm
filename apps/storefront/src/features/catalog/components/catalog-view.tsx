@@ -63,13 +63,6 @@ function buildPageRange(currentPage: number, totalPages: number): number[] {
   return Array.from(pages).sort((a, b) => a - b);
 }
 
-/**
- * Interactive SF-02 product catalog view combining the desktop 2-level filter sidebar,
- * mobile `Sheet` filter drawer, 4-column desktop product grid, sort dropdown, and pagination.
- *
- * @param props Server-fetched products, category tree, sanitized URL filters, and pagination meta.
- * @returns Full catalog listing view.
- */
 export function CatalogView({
   products,
   categories,

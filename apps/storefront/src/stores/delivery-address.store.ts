@@ -19,14 +19,6 @@ interface DeliveryAddressState {
   clearDeliveryState: () => void;
 }
 
-/**
- * Resolves the active delivery address from a list using `preferredId` if present,
- * falling back to the server-designated default address or first saved entry.
- *
- * @param addresses Saved customer delivery addresses.
- * @param preferredId Optional explicitly selected address UUID.
- * @returns Matched active address or `null` when the address book is empty.
- */
 export function findActiveDeliveryAddress(
   addresses: readonly CustomerAddress[],
   preferredId: string | null,
@@ -47,10 +39,6 @@ function pickFallbackAddressId(
   return findActiveDeliveryAddress(addresses, preferredId)?.id ?? null;
 }
 
-/**
- * Strictly in-memory customer delivery address store shared across `StorefrontHeader`,
- * `AddressDialog`, and `/account/addresses`. Never persisted to `localStorage` (`INV-SF-ADDR-1`).
- */
 export const useDeliveryAddressStore = create<DeliveryAddressState>()(
   (set) => ({
     addresses: [],

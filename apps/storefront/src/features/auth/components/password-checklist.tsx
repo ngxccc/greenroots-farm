@@ -7,10 +7,6 @@ interface PasswordChecklistProps {
   readonly password: string;
 }
 
-/**
- * Renders the 4 OWASP password policy rules shared across customer registration
- * and password reset screens, keeping feedback aligned with backend `zPassword()`.
- */
 export function PasswordChecklist({ password }: PasswordChecklistProps) {
   const rules = evaluatePasswordRules(password);
   const items = [

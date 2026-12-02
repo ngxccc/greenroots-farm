@@ -33,7 +33,6 @@ describe("useDeliveryAddressStore", () => {
     useDeliveryAddressStore.getState().clearDeliveryState();
   });
 
-  // Invariant: INV-SF-ADDR-8
   test("selects default address automatically when hydrated and preserves valid custom selection", () => {
     useDeliveryAddressStore.getState().setAddresses([addr1, addr2]);
     expect(useDeliveryAddressStore.getState().selectedAddressId).toBe(addr1.id);
@@ -43,7 +42,6 @@ describe("useDeliveryAddressStore", () => {
     expect(useDeliveryAddressStore.getState().selectedAddressId).toBe(addr2.id);
   });
 
-  // Invariant: INV-SF-ADDR-6
   test("reconciles server default promotion on delete and demotes prior default on create", () => {
     useDeliveryAddressStore.getState().setAddresses([addr1]);
     useDeliveryAddressStore.getState().reconcileAfterCreate({
@@ -68,7 +66,6 @@ describe("useDeliveryAddressStore", () => {
     expect(afterDelete.selectedAddressId).toBe(addr1.id);
   });
 
-  // Invariant: INV-SF-ADDR-8
   test("updates selectedAddressId and list ordering when reconciling setDefault or non-default create", () => {
     useDeliveryAddressStore.getState().setAddresses([addr1]);
     useDeliveryAddressStore.getState().reconcileAfterCreate(addr2);
@@ -94,7 +91,6 @@ describe("useDeliveryAddressStore", () => {
     expect(afterDefault.selectedAddressId).toBe(addr2.id);
   });
 
-  // Invariant: INV-SF-ADDR-1
   test("clears all runtime addresses and selection synchronously on logout", () => {
     useDeliveryAddressStore.getState().setAddresses([addr1, addr2]);
     useDeliveryAddressStore.getState().clearDeliveryState();

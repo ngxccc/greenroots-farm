@@ -14,10 +14,6 @@ interface ReorderButtonProps {
   readonly className?: string;
 }
 
-/**
- * Adds a previous retail order's items back into `useCartStore` and redirects
- * to `/cart`, where `useValidatedCart` reconciles live stock and catalog prices.
- */
 export function ReorderButton({
   order,
   variant = "secondary",

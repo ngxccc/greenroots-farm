@@ -60,7 +60,6 @@ describe("order-checkout.utils", () => {
 
   describe("clampLoyaltyPoints", () => {
     it("caps requested points at the minimum of balance and subtotal", () => {
-      // Invariant: INV-ORD-4
       expect(clampLoyaltyPoints(100_000, 60_000, 80_000)).toBe(60_000);
       expect(clampLoyaltyPoints(100_000, 90_000, 50_000)).toBe(50_000);
       expect(clampLoyaltyPoints(-10, 50_000, 80_000)).toBe(0);

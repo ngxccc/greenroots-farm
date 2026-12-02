@@ -10,7 +10,6 @@ describe("Storefront ApiClient", () => {
 
   describe("Q28 browser isolation", () => {
     it("rejects direct browser calls with an internal client error", async () => {
-      // Invariant: INV-SF-AUTH-1
       (globalThis as { window?: unknown }).window = {};
 
       let caught: unknown;

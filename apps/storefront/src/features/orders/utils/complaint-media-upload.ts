@@ -1,8 +1,5 @@
 import type { SignedUploadResponse } from "../schemas/complaint.schema";
 
-/**
- * Safe user-facing error thrown by client-side complaint media upload steps.
- */
 export class ComplaintMediaUploadError extends Error {
   constructor(message: string) {
     super(message);
@@ -10,11 +7,6 @@ export class ComplaintMediaUploadError extends Error {
   }
 }
 
-/**
- * Reads the duration of a browser `File` via `<video>` `loadedmetadata`.
- * Returns `null` when the browser cannot decode metadata, deferring enforcement
- * to backend Cloudinary Admin API verification.
- */
 export function readVideoDurationSeconds(file: File): Promise<number | null> {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file);
@@ -74,9 +66,6 @@ async function requestSignedUploadParams(
   return json.data;
 }
 
-/**
- * Requests a Storefront BFF signature and uploads a complaint photo or video directly to Cloudinary.
- */
 export async function uploadComplaintFileToCloudinary(
   file: File,
   resourceType: "image" | "video",
@@ -128,10 +117,6 @@ export async function uploadComplaintFileToCloudinary(
   return uploadJson.secure_url;
 }
 
-/**
- * Best-effort cleanup of uploaded complaint media assets via the Storefront BFF
- * when complaint submission fails after direct Cloudinary upload.
- */
 export async function cleanupComplaintMediaFromServer(
   imageUrls: readonly string[],
   videoUrl: string | null,

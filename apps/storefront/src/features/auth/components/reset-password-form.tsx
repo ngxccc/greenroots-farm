@@ -21,10 +21,6 @@ interface ResetPasswordFormProps {
 
 type ResetFieldKey = "password" | "confirmPassword";
 
-/**
- * Customer password reset form enforcing full OWASP complexity rules (`zPassword()`),
- * rejecting invalid/missing tokens upfront, and synchronizing global session revocation.
- */
 export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const router = useRouter();
   const clearSession = useAuthStore((state) => state.clearSession);

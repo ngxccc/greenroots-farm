@@ -7,9 +7,6 @@ export const size = {
 
 export const contentType = "image/png";
 
-/**
- * Generates the 180x180 Apple touch icon using the Lucide `Leaf` mark on GreenRoots gradient.
- */
 export default function AppleIcon() {
   return new ImageResponse(
     <div

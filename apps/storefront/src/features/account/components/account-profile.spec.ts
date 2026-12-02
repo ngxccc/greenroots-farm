@@ -91,7 +91,6 @@ async function withHappyDom(fn: (win: Window) => Promise<void>): Promise<void> {
 describe("Account Profile UI Components", () => {
   describe("LoyaltyBalanceCard", () => {
     it("renders loyalty points with one-to-one VND conversion cleanly", () => {
-      // Invariant: INV-SF-PROFILE-4
       const html = renderToStaticMarkup(
         createElement(LoyaltyBalanceCard, { rewardPoints: 2450 }),
       );
@@ -104,7 +103,6 @@ describe("Account Profile UI Components", () => {
 
   describe("AccountSidebarView", () => {
     it("renders implemented routes and triggers mobile sheet and logout dialog on click", async () => {
-      // Invariant: INV-SF-PROFILE-7
       const html = renderToStaticMarkup(
         createElement(AccountSidebarView, { user: sampleUser }),
       );
@@ -172,7 +170,6 @@ describe("Account Profile UI Components", () => {
 
   describe("ProfileDetailsFormView", () => {
     it("renders sibling labels, optional phone input, read-only verified email, and dispatches submit", async () => {
-      // Invariant: INV-SF-PROFILE-2
       const cleanHtml = renderToStaticMarkup(
         createElement(ProfileDetailsFormView, {
           email: sampleUser.email,
@@ -271,8 +268,6 @@ describe("Account Profile UI Components", () => {
 
   describe("SecuritySessionsView", () => {
     it("opens confirmation dialog with revocation warning and inline error banner", async () => {
-      // Invariant: INV-SF-PROFILE-6
-      // Invariant: INV-SF-PROFILE-7
       const openEvents: boolean[] = [];
       let confirmCalls = 0;
 
@@ -423,7 +418,6 @@ describe("Account Profile UI Components", () => {
 
   describe("AccountProfileDegradedCard", () => {
     it("renders accessible alert banner with safe retry CTA and zero internal stacks", () => {
-      // Invariant: INV-SF-PROFILE-1
       const html = renderToStaticMarkup(
         createElement(AccountProfileDegradedCard),
       );

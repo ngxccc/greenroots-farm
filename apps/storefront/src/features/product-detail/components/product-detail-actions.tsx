@@ -43,15 +43,6 @@ function useIsHydrated(): boolean {
   );
 }
 
-/**
- * Client-side purchase action for SF-02.
- * Renders a single add-to-cart button when the product is not yet in `useCartStore`,
- * then switches to a live decimal-capable quantity stepper synced with `useCartStore`
- * once added. Sticky edge-to-edge on mobile, flat inline on desktop.
- *
- * @param props Normalized `StorefrontProduct` projection.
- * @returns Single CTA button or synced cart quantity stepper with stock ceiling feedback.
- */
 export function ProductDetailActions({ product }: ProductDetailActionsProps) {
   const qtyInputId = useId();
   const isHydrated = useIsHydrated();

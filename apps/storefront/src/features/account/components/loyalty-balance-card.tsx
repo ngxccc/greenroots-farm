@@ -5,13 +5,6 @@ interface LoyaltyBalanceCardProps {
   readonly rewardPoints: number;
 }
 
-/**
- * Displays the customer's live GreenRoots loyalty points balance with exact `1 điểm = 1đ`
- * VND equivalence (`ADR-0031`, `INV-SF-PROFILE-4`).
- *
- * @param props Customer `rewardPoints` integer balance.
- * @returns Branded loyalty summary banner rendered inside `/account/profile`.
- */
 export function LoyaltyBalanceCard({ rewardPoints }: LoyaltyBalanceCardProps) {
   const safePoints = Math.max(0, Math.trunc(rewardPoints));
 

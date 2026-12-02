@@ -106,7 +106,6 @@ async function withHappyDom(
 describe("Storefront Header Auth UI", () => {
   describe("HeaderAuthView", () => {
     it("renders login and register links when user is unauthenticated", () => {
-      // Invariant: INV-SF-AUTH-8
       const html = renderToStaticMarkup(
         createElement(HeaderAuthView, { activeUser: null }),
       );
@@ -118,7 +117,6 @@ describe("Storefront Header Auth UI", () => {
     });
 
     it("renders customer name on SSR trigger and portal menu links in DOM when authenticated", async () => {
-      // Invariant: INV-SF-AUTH-8
       const ssrHtml = renderToStaticMarkup(
         createElement(HeaderAuthView, { activeUser: sampleUser }),
       );
@@ -220,7 +218,6 @@ describe("Storefront Header Auth UI", () => {
 
   describe("HeaderAuthSkeleton and BrandLogo", () => {
     it("renders static suspense fallback and GreenRoots Farm wordmark cleanly", () => {
-      // Invariant: INV-SF-AUTH-8
       const skeletonHtml = renderToStaticMarkup(
         createElement(HeaderAuthSkeleton),
       );

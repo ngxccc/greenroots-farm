@@ -36,9 +36,6 @@ async function AccountProfileGate() {
   );
 }
 
-/**
- * Authenticated customer profile, loyalty points, and global logout route (`/account/profile`).
- */
 export default function AccountProfilePage() {
   return (
     <Suspense fallback={<AccountProfileSkeleton />}>
