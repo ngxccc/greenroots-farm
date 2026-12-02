@@ -20,7 +20,7 @@
   },
   "scripts": {
     "actions:pin": "bun scripts/pin-actions.ts",
-    "check": "bun run check-types && bun run lint && bun run lint:boundaries && bun run check:tailwind",
+    "check": "bun run check-types && bun run lint && bun run lint:boundaries && bun run check:tailwind && bun run types:check",
     "check-types": "bun run --parallel check-types:shared check-types:ui check-types:api check-types:storefront check-types:backoffice check-types:scripts",
     "check-types:api": "cd apps/api && bun run check-types",
     "check-types:backoffice": "cd apps/backoffice && bun run check-types",
@@ -65,6 +65,7 @@
     "test:scripts": "bun test scripts/",
     "test:shared": "cd packages/shared && bun run test",
     "test:storefront": "cd apps/storefront && bun run test",
+    "types:check": "cd apps/api && bun run openapi:check",
     "types:sync": "cd apps/api && bun run openapi:generate",
     "version:bump": "bun scripts/version.ts bump",
     "version:check": "bun scripts/version.ts check"

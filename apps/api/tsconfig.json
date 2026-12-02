@@ -24,6 +24,8 @@
     "drizzle.config.ts",
     "test/**/*",
     "scripts/confirm-payos-webhook.ts",
+    "scripts/generate-openapi.ts",
+    "scripts/openapi-contracts.ts",
     "scripts/payos-tunnel.ts"
   ],
   "exclude": ["node_modules", "dist"]
