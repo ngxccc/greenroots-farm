@@ -138,7 +138,6 @@ describe("CustomThrottlerGuard", () => {
   });
 
   describe("getTracker", () => {
-    // Invariant: INV-SF-AUTH-9
     it("tracks verified X-BFF-Client-IP when INTERNAL_PROXY_SECRET matches", async () => {
       const originalSecret = env.INTERNAL_PROXY_SECRET;
       (env as { INTERNAL_PROXY_SECRET?: string }).INTERNAL_PROXY_SECRET =
@@ -159,7 +158,6 @@ describe("CustomThrottlerGuard", () => {
       }
     });
 
-    // Invariant: INV-SF-AUTH-9
     it("falls back to req.ip when X-Internal-Proxy-Secret is invalid or absent", async () => {
       const originalSecret = env.INTERNAL_PROXY_SECRET;
       (env as { INTERNAL_PROXY_SECRET?: string }).INTERNAL_PROXY_SECRET =

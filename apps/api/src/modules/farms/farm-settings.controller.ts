@@ -18,9 +18,6 @@ import {
 import { FarmSettingsService } from "./farm-settings.service";
 import { FARMS_ROUTES } from "./farms.routes";
 
-/**
- * Singleton farm configuration endpoints (`/api/v1/farms/settings`).
- */
 @ApiTags(FARMS_ROUTES.TAG)
 @Controller({ path: FARMS_ROUTES.SETTINGS_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

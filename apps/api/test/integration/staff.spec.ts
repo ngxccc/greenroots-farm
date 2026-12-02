@@ -196,7 +196,6 @@ describe("Staff Management Integration", () => {
   });
 
   describe("GET /api/v1/admin/users", () => {
-    // Invariant: INV-STAFF-6, INV-STAFF-7
     it("returns paginated staff projection excluding customers, guests, soft-deleted rows, and secret fields", async () => {
       const admin = await createAuthenticatedAdmin(
         db,
@@ -309,7 +308,6 @@ describe("Staff Management Integration", () => {
       expect(underscoreBody.data[0]?.email).toBe("promo@greenroots.farm");
     });
 
-    // Invariant: INV-STAFF-7
     it("rejects customer and guest role filters and invalid sort or query parameters", async () => {
       const admin = await createAuthenticatedAdmin(
         db,
@@ -343,7 +341,6 @@ describe("Staff Management Integration", () => {
   });
 
   describe("POST /api/v1/admin/users", () => {
-    // Invariant: INV-STAFF-4, INV-STAFF-6
     it("creates unverified staff, records staff.create audit log, and activates via reset-password", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -431,7 +428,6 @@ describe("Staff Management Integration", () => {
       expect(loginRes.status).toBe(200);
     });
 
-    // Invariant: INV-STAFF-7
     it("rejects non-staff roles, unknown keys, and duplicate active emails while allowing soft-deleted reuse", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -533,7 +529,6 @@ describe("Staff Management Integration", () => {
       expect(persisted?.email).toBe("resilient@greenroots.farm");
     });
 
-    // Invariant: ADV-2
     it("serializes concurrent staff creation with identical emails", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -602,7 +597,6 @@ describe("Staff Management Integration", () => {
       expect(audits[0]?.after?.phone).toBeNull();
     });
 
-    // Invariant: INV-STAFF-4, INV-STAFF-7
     it("records one staff.update row on combined PATCH and rejects empty payloads or non-staff roles", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -680,7 +674,6 @@ describe("Staff Management Integration", () => {
       expect(audits).toHaveLength(0);
     });
 
-    // Invariant: INV-STAFF-2
     it("forbids self-modification of role or status while allowing self profile edits", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -714,7 +707,6 @@ describe("Staff Management Integration", () => {
       );
     });
 
-    // Invariant: INV-STAFF-7
     it("rejects customer, guest, soft-deleted, or missing targets and malformed identifiers", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -751,7 +743,6 @@ describe("Staff Management Integration", () => {
       expect(badUuidRes.status).toBe(400);
     });
 
-    // Invariant: INV-STAFF-1
     it("prevents demoting or suspending the last active super_admin sequentially and under concurrency", async () => {
       const sa1 = await createAuthenticatedAdmin(
         db,
@@ -810,7 +801,6 @@ describe("Staff Management Integration", () => {
       expect(remainingActiveSuperAdmins).toHaveLength(1);
     });
 
-    // Invariant: INV-STAFF-3
     it("deletes refresh tokens in-tx and revokes Redis access tokens when suspended, deactivated, or demoted", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -853,7 +843,6 @@ describe("Staff Management Integration", () => {
         .set("Cookie", [`gr_staff_refresh=${refreshPlain}`]);
       expect(refreshAfterDemote.status).toBe(401);
 
-      // Issue fresh session tokens, then suspend the staff member
       await cleanScopedRedisKeys(setup.redisClient);
       const freshToken = await generateTestToken(jwtService, {
         sub: staff.user.id,
@@ -885,7 +874,6 @@ describe("Staff Management Integration", () => {
         .set({ Authorization: `Bearer ${freshToken}` });
       expect(accessAfterSuspend.status).toBe(401);
 
-      // Reactivate, mint new session, then deactivate (`inactive`) and verify revocation
       await request(getHttpServer())
         .patch(`/api/v1/admin/users/${staff.user.id}`)
         .set(superAdmin.authHeader)
@@ -930,7 +918,6 @@ describe("Staff Management Integration", () => {
   });
 
   describe("POST /api/v1/admin/users/:id/reset-credentials & status gate", () => {
-    // Invariant: INV-STAFF-2, INV-STAFF-3, INV-STAFF-4
     it("issues reset token, revokes active sessions, records audit log, and rejects self or inactive targets", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -996,7 +983,6 @@ describe("Staff Management Integration", () => {
       expect(audits).toHaveLength(1);
       expect(audits[0]?.action).toBe(StaffAuditAction.RESET_CREDENTIALS);
 
-      // Suspend before invite/reset token is consumed -> POST /auth/reset-password must reject with 403
       await request(getHttpServer())
         .patch(`/api/v1/admin/users/${activeStaff.user.id}`)
         .set(superAdmin.authHeader)
@@ -1015,7 +1001,6 @@ describe("Staff Management Integration", () => {
       );
     });
 
-    // Invariant: INV-STAFF-7
     it("rejects reset-credentials for missing, customer, guest, and soft-deleted targets", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -1045,7 +1030,6 @@ describe("Staff Management Integration", () => {
       }
     });
 
-    // Invariant: INV-STAFF-3, EDGE-17
     it("blocks unverified invited staff from resetting password after suspension without changing password or emailVerified", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -1106,7 +1090,6 @@ describe("Staff Management Integration", () => {
   });
 
   describe("staff_audit_logs Atomicity & Immutability", () => {
-    // Invariant: INV-STAFF-4
     it("rolls back staff creation and updates when audit log insertion fails", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,
@@ -1160,7 +1143,6 @@ describe("Staff Management Integration", () => {
       expect(unchanged?.role).toBe(UserRole.FARM_STAFF);
     });
 
-    // Invariant: INV-STAFF-5
     it("rejects UPDATE and DELETE on staff_audit_logs at the PostgreSQL trigger level", async () => {
       const superAdmin = await createAuthenticatedAdmin(
         db,

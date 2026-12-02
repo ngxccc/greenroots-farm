@@ -147,7 +147,6 @@ describe("SubscriptionsService", () => {
   });
 
   describe("createSubscriptionCheckout", () => {
-    // Invariant: INV-SUB-4
     it("rejects checkout when PayOS is disabled in farm settings", async () => {
       getSettingsMock.mockResolvedValueOnce({ isPayosEnabled: false });
 
@@ -170,7 +169,6 @@ describe("SubscriptionsService", () => {
       });
     });
 
-    // Invariant: INV-SUB-4
     it("rejects checkout when address is outside delivery radius", async () => {
       quoteCoordinatesMock.mockResolvedValueOnce({
         straightLineKm: 40,
@@ -257,7 +255,6 @@ describe("SubscriptionsService", () => {
       });
     });
 
-    // Invariant: INV-SUB-5
     it("rejects checkout when customer already holds maximum pending subscriptions", async () => {
       mockDb.setSelectResultsQueue([
         [{ id: customerId, status: UserStatus.ACTIVE }],
@@ -283,7 +280,6 @@ describe("SubscriptionsService", () => {
       });
     });
 
-    // Invariant: INV-SUB-1
     it("compensates pending subscription to cancelled and payment to failed on gateway error", async () => {
       const now = new Date();
       const subscriptionUpdates: Record<string, unknown>[] = [];
@@ -407,7 +403,6 @@ describe("SubscriptionsService", () => {
       expect(mockDb.update).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-EXP-1, INV-EXP-2, INV-EXP-3
     it("cancels expired pending_payment subscriptions and invokes cancelPaymentLink post-commit", async () => {
       const now = new Date("2026-11-26T10:00:00.000Z");
       const subscriptionUpdates: Record<string, unknown>[] = [];
@@ -506,7 +501,6 @@ describe("SubscriptionsService", () => {
       expect(mockDb.update).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-SF04-1
     it("returns cancelled projection idempotently when subscription is already cancelled", async () => {
       mockDb.setSelectResultsQueue([
         [
@@ -530,7 +524,6 @@ describe("SubscriptionsService", () => {
       expect(mockDb.update).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-SF04-1
     it("rejects cancellation when subscription is active, paused, or completed", async () => {
       for (const nonCancellableStatus of [
         SubscriptionStatus.ACTIVE,
@@ -564,7 +557,6 @@ describe("SubscriptionsService", () => {
       expect(mockDb.update).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-SF04-1
     it("cancels pending_payment subscription, clears reservationExpiresAt, marks pending payments cancelled, and invokes cancelPaymentLink post-commit", async () => {
       const subscriptionUpdates: Record<string, unknown>[] = [];
       const paymentUpdates: Record<string, unknown>[] = [];

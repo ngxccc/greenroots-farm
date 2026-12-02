@@ -80,13 +80,11 @@ describe("Batches Expiry Integration", () => {
   }
 
   describe("BatchesExpiryService.runSweep", () => {
-    // Invariant: INV-BEXP-1, INV-BEXP-2, INV-BEXP-3
     it("transitions expired and near-expiry batches while preserving non-demotion, sold_out, and idempotency", async () => {
       const now = new Date("2026-11-27T12:00:00.000Z");
       const harvestDate = new Date(now.getTime() - 10 * TIME_IN_MS.DAY);
       const { season, product } = await seedFarmCatalogGraph(48);
 
-      // Direct IN_STOCK -> EXPIRED (exact boundary expirationDate === now)
       const inStockExpired = await createBatch(setup.db, {
         seasonId: season.id,
         productId: product.id,
@@ -95,7 +93,6 @@ describe("Batches Expiry Integration", () => {
         status: BatchStatus.IN_STOCK,
       });
 
-      // NEAR_EXPIRY -> EXPIRED
       const nearExpiryExpired = await createBatch(setup.db, {
         seasonId: season.id,
         productId: product.id,
@@ -104,7 +101,6 @@ describe("Batches Expiry Integration", () => {
         status: BatchStatus.NEAR_EXPIRY,
       });
 
-      // IN_STOCK -> NEAR_EXPIRY (24h remaining < 48h threshold)
       const enteringNearExpiry = await createBatch(setup.db, {
         seasonId: season.id,
         productId: product.id,
@@ -113,7 +109,6 @@ describe("Batches Expiry Integration", () => {
         status: BatchStatus.IN_STOCK,
       });
 
-      // Boundary: exact threshold (48h remaining) remains IN_STOCK
       const atThresholdInStock = await createBatch(setup.db, {
         seasonId: season.id,
         productId: product.id,
@@ -122,7 +117,6 @@ describe("Batches Expiry Integration", () => {
         status: BatchStatus.IN_STOCK,
       });
 
-      // Non-demotion: NEAR_EXPIRY beyond threshold stays NEAR_EXPIRY
       const nonDemotedNearExpiry = await createBatch(setup.db, {
         seasonId: season.id,
         productId: product.id,
@@ -131,7 +125,6 @@ describe("Batches Expiry Integration", () => {
         status: BatchStatus.NEAR_EXPIRY,
       });
 
-      // SOLD_OUT stays SOLD_OUT even when past expirationDate
       const soldOutBatch = await createBatch(setup.db, {
         seasonId: season.id,
         productId: product.id,
@@ -161,12 +154,10 @@ describe("Batches Expiry Integration", () => {
       );
       expect(statusById.get(soldOutBatch.id)).toBe(BatchStatus.SOLD_OUT);
 
-      // Re-running at the same timestamp is idempotent
       const secondSweep = await service.runSweep(now);
       expect(secondSweep).toEqual({ expired: 0, nearExpiry: 0 });
     });
 
-    // Invariant: INV-BEXP-5
     it("invalidates Redis trace cache only for transitioned batches after commit", async () => {
       const now = new Date("2026-11-27T12:00:00.000Z");
       const harvestDate = new Date(now.getTime() - 10 * TIME_IN_MS.DAY);
@@ -205,7 +196,6 @@ describe("Batches Expiry Integration", () => {
       expect(await appRedisClient.get(untouchedKey)).toBe("fresh-trace");
     });
 
-    // Invariant: INV-BEXP-4
     it("skips row-locked batches without blocking and transitions them on the next sweep", async () => {
       const now = new Date("2026-11-27T12:00:00.000Z");
       const harvestDate = new Date(now.getTime() - 10 * TIME_IN_MS.DAY);

@@ -8,9 +8,6 @@ import { SubscriptionPlansService } from "./subscription-plans.service";
 import { SubscriptionsController } from "./subscriptions.controller";
 import { SubscriptionsService } from "./subscriptions.service";
 
-/**
- * Subscription plans and prepaid recurring produce box module.
- */
 @Module({
   imports: [UsersModule, FarmsModule, ShippingModule, PaymentsModule],
   controllers: [SubscriptionPlansController, SubscriptionsController],

@@ -26,9 +26,6 @@ export const activeSessionSchema = z.object({
 export type ActiveSession = z.infer<typeof activeSessionSchema>;
 export type ActiveSessionDtoType = ActiveSession;
 
-/**
- * Closed projection DTO representing an active customer refresh session.
- */
 export class ActiveSessionDto extends createZodDto(activeSessionSchema) {
   public static readonly zodSchema = activeSessionSchema;
 }

@@ -65,12 +65,6 @@ export async function createAuthenticatedUser(
 
 /**
  * Creates an authenticated staff/admin test session with an explicit role (defaults to `super_admin`).
- *
- * @param db Drizzle client.
- * @param jwtService NestJS JWT service.
- * @param role Explicit `UserRole` for RBAC matrix coverage (defaults to `UserRole.SUPER_ADMIN`).
- * @param overrides Optional user column overrides.
- * @returns Authenticated user, signed JWT, and bearer authorization header.
  */
 export async function createAuthenticatedAdmin(
   db: DrizzleDB,
@@ -105,9 +99,6 @@ export interface CapturedMailTokens {
 
 /**
  * Intercepts outbound verification, password-reset, and staff onboarding/reset mail tokens in tests.
- *
- * @param app Initialized NestJS test application.
- * @returns Token capture registry and spy handles.
  */
 export function captureMailTokens(app: INestApplication): CapturedMailTokens {
   const mailService = app.get(MailService);

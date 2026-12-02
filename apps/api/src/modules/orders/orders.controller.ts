@@ -54,9 +54,6 @@ import { ORDERS_ROUTES } from "./orders.routes";
 import { FULFILLMENT_ALLOWED_ROLES } from "./orders.constant";
 import { OrdersService } from "./orders.service";
 
-/**
- * Customer cart validation, retail COD checkout, order history, and staff fulfillment endpoints (`/api/v1/orders`).
- */
 @ApiTags(ORDERS_ROUTES.TAG)
 @Controller({ path: ORDERS_ROUTES.BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

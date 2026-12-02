@@ -20,10 +20,6 @@ import {
   WasteLogStatus,
 } from "@greenroots/shared";
 
-/**
- * Converts a shared SSOT enum object into a non-empty tuple accepted by pgEnum.
- * Values are reused verbatim from `@greenroots/shared`; no duplication.
- */
 function enumValues<T extends Record<string, string>>(
   source: T,
 ): [T[keyof T], ...T[keyof T][]] {

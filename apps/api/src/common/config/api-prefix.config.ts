@@ -11,12 +11,6 @@ export const GLOBAL_PREFIX_EXCLUSIONS = [
   { path: "api/docs", method: RequestMethod.GET },
 ] as const;
 
-/**
- * Enforces the standardized global API prefix /api and native URI versioning across all NestJS application controllers
- * while excluding essential system endpoints (OpenAPI schema, Scalar documentation).
- *
- * @param app - Initialized NestJS application instance
- */
 export function setupGlobalPrefix(app: INestApplication): void {
   app.setGlobalPrefix(GLOBAL_API_PREFIX, {
     exclude: [...GLOBAL_PREFIX_EXCLUSIONS],

@@ -8,9 +8,6 @@ import { OrdersController } from "./orders.controller";
 import { OrdersExpiryService } from "./orders-expiry.service";
 import { OrdersService } from "./orders.service";
 
-/**
- * Customer orders domain module hosting cart validation and retail checkout.
- */
 @Module({
   imports: [
     UsersModule,

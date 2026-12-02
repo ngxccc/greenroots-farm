@@ -88,9 +88,9 @@ describe("Zod Primitives", () => {
     });
 
     it("rejects numbers with invalid prefixes or lengths", () => {
-      expect(schema.safeParse("0281234567").success).toBe(false); // Landline prefix
-      expect(schema.safeParse("091234567").success).toBe(false); // 9 digits
-      expect(schema.safeParse("09123456789").success).toBe(false); // 11 digits
+      expect(schema.safeParse("0281234567").success).toBe(false);
+      expect(schema.safeParse("091234567").success).toBe(false);
+      expect(schema.safeParse("09123456789").success).toBe(false);
       expect(schema.safeParse("abc0912345").success).toBe(false);
     });
   });
@@ -125,7 +125,6 @@ describe("Zod Primitives", () => {
     });
 
     it("rejects UUIDv4 and malformed UUID strings", () => {
-      // UUIDv4 (has '4' as version digit)
       expect(
         schema.safeParse("c9bf9e57-1685-4c89-bafb-ff5af830be8a").success,
       ).toBe(false);
@@ -149,9 +148,9 @@ describe("Zod Primitives", () => {
       const schema = zNumericString({ integer: true, min: 1, max: 100 });
       expect(schema.parse("42")).toBe(42);
       expect(schema.parse(42)).toBe(42);
-      expect(schema.safeParse("0").success).toBe(false); // below min
-      expect(schema.safeParse("101").success).toBe(false); // above max
-      expect(schema.safeParse("42.5").success).toBe(false); // not integer
+      expect(schema.safeParse("0").success).toBe(false);
+      expect(schema.safeParse("101").success).toBe(false);
+      expect(schema.safeParse("42.5").success).toBe(false);
       expect(schema.safeParse("not_a_number").success).toBe(false);
     });
   });

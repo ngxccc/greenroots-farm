@@ -30,15 +30,6 @@ function normalizeProfile(profile?: string): SeedProfile {
   return profile;
 }
 
-/**
- * Runs the database seed pipeline in dependency order.
- *
- * Refuses to execute in `production` because Tier 1–4 contain local/QA demo
- * credentials and synthetic operational rows.
- *
- * `clean: true` truncates all application tables inside the same transaction
- * before reseeding so any failure rolls back the entire database state.
- */
 export async function seedDatabase(
   db: DrizzleDB,
   options: SeedOptions = {},

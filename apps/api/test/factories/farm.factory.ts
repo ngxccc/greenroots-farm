@@ -35,10 +35,6 @@ import { createUser } from "./user.factory";
 
 /**
  * Inserts a farm row with sensible defaults for isolated integration tests.
- *
- * @param db Drizzle database client.
- * @param overrides Optional column overrides.
- * @returns Inserted `farms` row.
  */
 export async function createFarm(
   db: DrizzleDB,
@@ -94,11 +90,7 @@ export async function createFarm(
   return farm;
 }
 
-/**
- * Named domain presets for farm records.
- */
 export const FarmMother = {
-  /** Standard operational singleton farm with both PayOS and COD enabled. */
   default: (overrides: Partial<NewFarm> = {}): Partial<NewFarm> => ({
     ...overrides,
   }),
@@ -106,10 +98,6 @@ export const FarmMother = {
 
 /**
  * Inserts a cultivation plot row, provisioning a parent farm automatically if omitted.
- *
- * @param db Drizzle database client.
- * @param overrides Optional column overrides.
- * @returns Inserted `plots` row.
  */
 export async function createPlot(
   db: DrizzleDB,
@@ -136,11 +124,7 @@ export async function createPlot(
   return plot;
 }
 
-/**
- * Named domain presets for plot test fixtures.
- */
 export const PlotMother = {
-  /** Basic active plot without lab test results. */
   standard: (overrides: Partial<NewPlot> = {}): Partial<NewPlot> => ({
     areaSqm: "850.00",
     ...overrides,
@@ -176,10 +160,6 @@ export const PlotMother = {
 
 /**
  * Inserts a season row bound to a plot for testing soft-delete referential guards.
- *
- * @param db Drizzle database client.
- * @param overrides Optional column overrides (`plotId` provisioned automatically if omitted).
- * @returns Inserted `seasons` row.
  */
 export async function createSeason(
   db: DrizzleDB,
@@ -206,29 +186,22 @@ export async function createSeason(
   return season;
 }
 
-/**
- * Named domain presets for season test fixtures.
- */
 export const SeasonMother = {
-  /** Season still in initial planning status. */
   planning: (overrides: Partial<NewSeason> = {}): Partial<NewSeason> => ({
     status: SeasonStatus.PLANNING,
     ...overrides,
   }),
 
-  /** Currently active cultivation season. */
   active: (overrides: Partial<NewSeason> = {}): Partial<NewSeason> => ({
     status: SeasonStatus.ACTIVE,
     ...overrides,
   }),
 
-  /** Harvested season awaiting completion. */
   harvested: (overrides: Partial<NewSeason> = {}): Partial<NewSeason> => ({
     status: SeasonStatus.HARVESTED,
     ...overrides,
   }),
 
-  /** Completed terminal historical season. */
   completed: (overrides: Partial<NewSeason> = {}): Partial<NewSeason> => ({
     status: SeasonStatus.COMPLETED,
     ...overrides,
@@ -237,10 +210,6 @@ export const SeasonMother = {
 
 /**
  * Inserts a batch row, provisioning parent season, category, and product when omitted.
- *
- * @param db Drizzle database client.
- * @param overrides Optional column overrides.
- * @returns Inserted `batches` row.
  */
 export async function createBatch(
   db: DrizzleDB,
@@ -302,11 +271,7 @@ export async function createBatch(
   return batch;
 }
 
-/**
- * Named domain presets for batch test fixtures.
- */
 export const BatchMother = {
-  /** Standard in-stock harvested batch. */
   inStock: (overrides: Partial<NewBatch> = {}): Partial<NewBatch> => {
     const nowMs = Date.now();
     return {
@@ -317,7 +282,6 @@ export const BatchMother = {
     };
   },
 
-  /** Near-expiry batch eligible for flash sale (< 48h remaining). */
   nearExpiry: (overrides: Partial<NewBatch> = {}): Partial<NewBatch> => {
     const nowMs = Date.now();
     return {
@@ -328,14 +292,12 @@ export const BatchMother = {
     };
   },
 
-  /** Depleted batch still traceable via packaging QR code. */
   soldOut: (overrides: Partial<NewBatch> = {}): Partial<NewBatch> => ({
     status: BatchStatus.SOLD_OUT,
     availableQuantity: "0.00",
     ...overrides,
   }),
 
-  /** Expired batch still traceable via packaging QR code. */
   expired: (overrides: Partial<NewBatch> = {}): Partial<NewBatch> => {
     const nowMs = Date.now();
     return {
@@ -349,10 +311,6 @@ export const BatchMother = {
 
 /**
  * Inserts a minimal harvested batch row linked to a season for testing delete guards.
- *
- * @param db Drizzle database client.
- * @param seasonId Target season UUIDv7.
- * @returns Inserted `batches` row.
  */
 export async function createMinimalBatchForSeason(
   db: DrizzleDB,
@@ -364,10 +322,6 @@ export async function createMinimalBatchForSeason(
 /**
  * Inserts an append-only farming log row, provisioning parent season and staff
  * user automatically when omitted.
- *
- * @param db Drizzle database client.
- * @param overrides Optional column overrides.
- * @returns Inserted `farming_logs` row.
  */
 export async function createFarmingLog(
   db: DrizzleDB,
@@ -400,11 +354,7 @@ export async function createFarmingLog(
   return log;
 }
 
-/**
- * Named domain presets for cultivation farming log test fixtures.
- */
 export const FarmingLogMother = {
-  /** Pre-activation soil testing entry. */
   soilTesting: (
     overrides: Partial<NewFarmingLog> = {},
   ): Partial<NewFarmingLog> => ({
@@ -413,7 +363,6 @@ export const FarmingLogMother = {
     ...overrides,
   }),
 
-  /** Active cultivation watering entry. */
   watering: (
     overrides: Partial<NewFarmingLog> = {},
   ): Partial<NewFarmingLog> => ({
@@ -422,7 +371,6 @@ export const FarmingLogMother = {
     ...overrides,
   }),
 
-  /** Correction entry targeting an existing same-season log. */
   correction: (
     correctsLogId: string,
     overrides: Partial<NewFarmingLog> = {},
@@ -436,11 +384,6 @@ export const FarmingLogMother = {
 
 /**
  * Inserts a minimal append-only farming log row linked to a season for testing delete guards.
- *
- * @param db Drizzle database client.
- * @param seasonId Target season UUIDv7.
- * @param staffId Optional staff user UUIDv7 (provisioned automatically when omitted).
- * @returns Inserted `farming_logs` row.
  */
 export async function createMinimalFarmingLogForSeason(
   db: DrizzleDB,
@@ -458,10 +401,6 @@ export async function createMinimalFarmingLogForSeason(
 /**
  * Inserts a waste log row, provisioning parent batch and reporter user
  * automatically when omitted.
- *
- * @param db Drizzle database client.
- * @param overrides Optional column overrides.
- * @returns Inserted `waste_logs` row.
  */
 export async function createWasteLog(
   db: DrizzleDB,
@@ -500,11 +439,7 @@ export async function createWasteLog(
   return log;
 }
 
-/**
- * Named domain presets for two-step waste write-off test fixtures.
- */
 export const WasteLogMother = {
-  /** Pending waste proposal awaiting administrative review. */
   pendingApproval: (
     overrides: Partial<NewWasteLog> = {},
   ): Partial<NewWasteLog> => ({
@@ -515,7 +450,6 @@ export const WasteLogMother = {
     ...overrides,
   }),
 
-  /** Approved waste write-off finalized by an independent reviewer. */
   approved: (
     reviewedBy: string | null,
     overrides: Partial<NewWasteLog> = {},
@@ -527,7 +461,6 @@ export const WasteLogMother = {
     ...overrides,
   }),
 
-  /** Rejected waste proposal with mandatory administrative reason. */
   rejected: (
     reviewedBy: string | null,
     overrides: Partial<NewWasteLog> = {},

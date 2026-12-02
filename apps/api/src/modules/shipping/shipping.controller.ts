@@ -22,9 +22,6 @@ import {
 import { SHIPPING_ROUTES } from "./shipping.routes";
 import { ShippingService } from "./shipping.service";
 
-/**
- * Customer delivery quote endpoints (`/api/v1/shipping`).
- */
 @ApiTags(SHIPPING_ROUTES.TAG)
 @Controller({ path: SHIPPING_ROUTES.BASE, version: "1" })
 @ApiAuth(UserRole.CUSTOMER)

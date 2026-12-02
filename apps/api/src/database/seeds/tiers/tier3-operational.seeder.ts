@@ -35,10 +35,6 @@ interface Tier3Result {
 const SNAPSHOT_ADDRESS =
   "12 Nguyễn Văn Linh, Phường Tân Phú, Quận 7, TP. Hồ Chí Minh";
 
-/**
- * Tier 3 - operational data: address book, retail order, FEFO allocations,
- * recurring subscription with a child order, payments and a complaint.
- */
 export async function seedTier3Operational(
   db: DrizzleDB,
 ): Promise<Tier3Result> {

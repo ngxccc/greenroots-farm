@@ -152,7 +152,6 @@ describe("Farming Logs Integration", () => {
   });
 
   describe("POST /api/v1/seasons/:id/logs", () => {
-    // Invariant: INV-FLOG-4, INV-FLOG-5
     it("creates an append-only log with validated actionType, image/video mediaUrls, and server attribution", async () => {
       const season = await createSeason(setup.db, SeasonMother.active());
       const imageUrl = `https://res.cloudinary.com/${activeCloudName}/image/upload/v1700000001/farming_logs/watering-1.webp`;
@@ -182,7 +181,6 @@ describe("Farming Logs Integration", () => {
       expect(new Date(body.data.loggedAt).toString()).not.toBe("Invalid Date");
     });
 
-    // Invariant: INV-FLOG-2, INV-FLOG-6
     it("links correction logs within the same season and supports correction chains", async () => {
       const season = await createSeason(setup.db, SeasonMother.active());
       const original = await createFarmingLog(
@@ -277,7 +275,6 @@ describe("Farming Logs Integration", () => {
       ]);
     });
 
-    // Invariant: INV-FLOG-2
     it("rejects cross-season, missing, and non-correction correctsLogId payloads", async () => {
       const farm = await createFarm(setup.db);
       const plotA = await createPlot(setup.db, {
@@ -355,7 +352,6 @@ describe("Farming Logs Integration", () => {
       );
     });
 
-    // Invariant: INV-FLOG-3
     it("enforces phase-scoped action gates across planning, harvested, and completed seasons", async () => {
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, {
@@ -430,7 +426,6 @@ describe("Farming Logs Integration", () => {
         .expect(201);
     });
 
-    // Invariant: INV-FLOG-4, INV-FLOG-5
     it("rejects arbitrary media hosts, wrong Cloudinary folders, duplicate URLs, over-limit arrays, and client timestamps", async () => {
       const season = await createSeason(setup.db, SeasonMother.active());
 
@@ -685,7 +680,6 @@ describe("Farming Logs Integration", () => {
   });
 
   describe("Immutability Trigger & Concurrency Matrix", () => {
-    // Invariant: INV-FLOG-1
     it("rejects direct UPDATE and DELETE on farming_logs via trigger and maps to forbidden", async () => {
       const log = await createFarmingLog(setup.db);
 
@@ -757,7 +751,6 @@ describe("Farming Logs Integration", () => {
       );
     });
 
-    // Invariant: INV-FLOG-2
     it("enforces database self-correction check constraint on direct inserts", async () => {
       const season = await createSeason(setup.db, SeasonMother.active());
       const selfId = "019fa8bc-8f4d-7000-b366-e691f45c0123";
@@ -869,7 +862,6 @@ describe("Farming Logs Integration", () => {
       expect(adminRes.status).toBe(201);
     });
 
-    // Invariant: INV-FLOG-1
     it("blocks parent season deletion via ON DELETE CASCADE and preserves logs intact", async () => {
       const season = await createSeason(setup.db, SeasonMother.active());
       const baseLog = await createFarmingLog(
@@ -920,7 +912,6 @@ describe("Farming Logs Integration", () => {
       );
     });
 
-    // Invariant: INV-FLOG-1
     it("blocks parent plot deletion and preserves season and farming logs intact", async () => {
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, {
@@ -971,7 +962,6 @@ describe("Farming Logs Integration", () => {
       expect(persistedLog?.id).toBe(log.id);
     });
 
-    // Invariant: INV-FLOG-1
     it("rolls back multi-row UPDATE and DELETE statements atomically without altering persisted logs", async () => {
       const season = await createSeason(setup.db, SeasonMother.active());
       const log1 = await createFarmingLog(

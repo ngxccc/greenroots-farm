@@ -67,10 +67,6 @@ redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[3])
 return 1
 `;
 
-/**
- * Manages singleton farm operational settings with a 24-hour Redis cache-aside
- * read path, fail-open PostgreSQL fallback, and race-safe `UNLINK` invalidation.
- */
 @Injectable()
 export class FarmSettingsService {
   private readonly logger = new Logger(FarmSettingsService.name);
@@ -82,10 +78,6 @@ export class FarmSettingsService {
     private readonly traceCacheService: TraceCacheService,
   ) {}
 
-  /**
-   * Reads the singleton farm settings, preferring the 24-hour Redis cache and
-   * falling back cleanly to PostgreSQL on cache misses or Redis outages.
-   */
   async getSettings(): Promise<FarmSettings> {
     const cached = await this.readFromCache();
     if (cached) {
@@ -111,10 +103,6 @@ export class FarmSettingsService {
     return settings;
   }
 
-  /**
-   * Updates the singleton farm settings inside a serialized row-locked transaction
-   * and invalidates the Redis cache immediately after commit.
-   */
   async updateSettings(input: UpdateFarmSettingsInput): Promise<FarmSettings> {
     const updatedRow = await this.db.transaction(async (tx) => {
       const [current] = await tx

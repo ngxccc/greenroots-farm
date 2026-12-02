@@ -1,7 +1,3 @@
-/**
- * Centralized route and Swagger tag constants for the Subscriptions Module.
- * Conforms to docs/standards/api-design-and-error-handling.md §8.
- */
 export const SUBSCRIPTION_PLANS_ROUTES = Object.freeze({
   TAG: "subscription-plans",
   BASE: "subscription-plans",

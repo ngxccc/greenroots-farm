@@ -8,9 +8,6 @@ import {
   zUuidV7,
 } from "@/common/schemas/zod-primitives";
 
-/**
- * Zod schema for appending an immutable farming log entry (`POST /api/v1/seasons/:id/logs`).
- */
 export const createFarmingLogSchema = z
   .object({
     actionType: z.enum(FarmingActionType),
@@ -31,14 +28,8 @@ export const createFarmingLogSchema = z
   })
   .strict();
 
-/**
- * Validated payload for creating an append-only farming log entry.
- */
 export type CreateFarmingLogInput = z.infer<typeof createFarmingLogSchema>;
 
-/**
- * Request body DTO for `POST /api/v1/seasons/:id/logs`.
- */
 export class CreateFarmingLogDto extends createZodDto(createFarmingLogSchema) {
   public static readonly zodSchema = createFarmingLogSchema;
 }

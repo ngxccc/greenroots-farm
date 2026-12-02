@@ -7,9 +7,6 @@ import {
 } from "@/common/schemas/zod-primitives";
 import { STAFF_SORT_OPTIONS } from "../users.constant";
 
-/**
- * Zod schema for paginated staff directory filters and sorting.
- */
 export const listStaffQuerySchema = z
   .object({
     role: z.enum(UserRole).optional(),
@@ -21,14 +18,8 @@ export const listStaffQuerySchema = z
   })
   .strict();
 
-/**
- * Validated staff directory query input.
- */
 export type ListStaffQuery = z.infer<typeof listStaffQuerySchema>;
 
-/**
- * Query parameters DTO for paginated staff directory listing (`GET /api/v1/admin/users`).
- */
 export class ListStaffQueryDto extends createZodDto(listStaffQuerySchema) {
   public static readonly zodSchema = listStaffQuerySchema;
 }

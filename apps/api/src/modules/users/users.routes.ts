@@ -1,7 +1,3 @@
-/**
- * Centralized route and Swagger tag constants for the Users Module.
- * Conforms to docs/standards/api-design-and-error-handling.md §8.
- */
 export const USERS_ROUTES = Object.freeze({
   TAG: "users",
   BASE: "users",

@@ -1,8 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
-/**
- * RFC 9457 invalid parameter description representing validation errors.
- */
 export class InvalidParamDto {
   @ApiProperty({
     description: "Invalid field name or payload property path",
@@ -33,9 +30,6 @@ export class InvalidParamDto {
   params?: Record<string, unknown>;
 }
 
-/**
- * RFC 9457 Problem Details standard error response envelope.
- */
 export class Rfc9457ErrorResponseDto {
   @ApiProperty({
     description: "Standard HTTP error type URI relative to error dictionary",

@@ -167,7 +167,6 @@ describe("ComplaintsService", () => {
 
   describe("getOrderComplaint", () => {
     it("returns null when owned order has no complaint yet", async () => {
-      // Invariant: INV-CMP-1
       const { service } = createServiceHarness({
         orderRows: [
           {
@@ -185,7 +184,6 @@ describe("ComplaintsService", () => {
     });
 
     it("throws not-found when order belongs to another customer", async () => {
-      // Invariant: INV-CMP-1
       const { service } = createServiceHarness({
         orderRows: [
           {
@@ -207,7 +205,6 @@ describe("ComplaintsService", () => {
     });
 
     it("returns customer-safe complaint projection when complaint exists", async () => {
-      // Invariant: INV-CMP-6
       const now = new Date("2026-11-25T10:00:00.000Z");
       const { service } = createServiceHarness({
         orderRows: [
@@ -256,7 +253,6 @@ describe("ComplaintsService", () => {
 
   describe("submitComplaint", () => {
     it("creates a pending complaint within 24 hours of deliveredAt", async () => {
-      // Invariant: INV-CMP-2
       const deliveredAt = new Date("2026-11-24T10:00:00.000Z");
       const now = new Date("2026-11-25T10:00:00.000Z"); // exact 24h boundary
       const { service, verifyComplaintMedia } = createServiceHarness({
@@ -289,7 +285,6 @@ describe("ComplaintsService", () => {
     });
 
     it("rejects non-owned order with anti-enumeration not-found error", async () => {
-      // Invariant: INV-CMP-1
       const { service } = createServiceHarness({
         orderRows: [
           {
@@ -344,7 +339,6 @@ describe("ComplaintsService", () => {
     });
 
     it("rejects complaint submitted 1ms after the 24-hour window", async () => {
-      // Invariant: INV-CMP-2
       const deliveredAt = new Date("2026-11-24T10:00:00.000Z");
       const now = new Date("2026-11-25T10:00:00.001Z");
       const { service } = createServiceHarness({
@@ -380,7 +374,6 @@ describe("ComplaintsService", () => {
     });
 
     it("rejects affected order item IDs that do not belong to the target order", async () => {
-      // Invariant: INV-CMP-5
       const { service, verifyComplaintMedia } = createServiceHarness({
         orderRows: [
           {
@@ -416,7 +409,6 @@ describe("ComplaintsService", () => {
     });
 
     it("maps PostgreSQL 23505 on complaints_order_id_uidx to conflict exception", async () => {
-      // Invariant: INV-CMP-3
       const pgError = Object.assign(new Error("duplicate key"), {
         code: PG_ERROR_CODE.UNIQUE_VIOLATION,
       });
@@ -452,7 +444,6 @@ describe("ComplaintsService", () => {
     });
 
     it("propagates media verification failure without inserting complaint", async () => {
-      // Invariant: INV-CMP-4
       const { service, insertReturning } = createServiceHarness({
         orderRows: [
           {
@@ -523,7 +514,6 @@ describe("ComplaintsService", () => {
 
   describe("triageComplaintSchema", () => {
     it("requires trimmed HTML-stripped triageNote of at least 5 characters when status is rejected", () => {
-      // Invariant: INV-CMP-7
       const missingResult = triageComplaintSchema.safeParse({
         status: ComplaintStatus.REJECTED,
       });
@@ -544,7 +534,6 @@ describe("ComplaintsService", () => {
     });
 
     it("allows optional triageNote when status is triaged", () => {
-      // Invariant: INV-CMP-7
       const withoutNote = triageComplaintSchema.parse({
         status: ComplaintStatus.TRIAGED,
       });
@@ -634,7 +623,6 @@ describe("ComplaintsService", () => {
     });
 
     it("rejects triage when sales tries to override a triaged complaint", async () => {
-      // Invariant: INV-CMP-6
       const { service, setMock } = createTriageHarness({
         lockedRows: [{ id: COMPLAINT_ID, status: ComplaintStatus.TRIAGED }],
       });
@@ -655,7 +643,6 @@ describe("ComplaintsService", () => {
     });
 
     it("allows admin to override a triaged complaint to rejected", async () => {
-      // Invariant: INV-CMP-6, INV-CMP-7
       const now = new Date("2026-11-27T02:00:00.000Z");
       const { service, setMock } = createTriageHarness({
         lockedRows: [{ id: COMPLAINT_ID, status: ComplaintStatus.TRIAGED }],
@@ -710,7 +697,6 @@ describe("ComplaintsService", () => {
     });
 
     it("transitions pending complaint to triaged and normalizes empty note to null", async () => {
-      // Invariant: INV-CMP-6, INV-CMP-7
       const now = new Date("2026-11-27T02:00:00.000Z");
       const { service, setMock } = createTriageHarness({
         lockedRows: [{ id: COMPLAINT_ID, status: ComplaintStatus.PENDING }],
@@ -886,7 +872,6 @@ describe("ComplaintsService", () => {
     });
 
     it("rejects resolution when complaint is not in triaged status", async () => {
-      // Invariant: INV-CMP-9
       const { service } = createResolveHarness({
         lockedComplaints: [
           {
@@ -913,7 +898,6 @@ describe("ComplaintsService", () => {
     });
 
     it("rejects refund when order paymentStatus is not paid", async () => {
-      // Invariant: INV-CMP-11
       const { service } = createResolveHarness({
         lockedComplaints: [
           {
@@ -955,7 +939,6 @@ describe("ComplaintsService", () => {
     });
 
     it("rejects refund when refundAmountVnd exceeds order totalAmount", async () => {
-      // Invariant: INV-CMP-11
       const { service } = createResolveHarness({
         lockedComplaints: [
           {

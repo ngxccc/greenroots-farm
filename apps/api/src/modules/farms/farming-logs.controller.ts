@@ -37,9 +37,6 @@ import {
 import { FarmingLogsService } from "./farming-logs.service";
 import { FARMS_ROUTES } from "./farms.routes";
 
-/**
- * Append-only cultivation log endpoints (`/api/v1/seasons/:id/logs`).
- */
 @ApiTags(FARMS_ROUTES.TAG)
 @Controller({ path: FARMS_ROUTES.SEASON_LOGS_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

@@ -245,10 +245,6 @@ function isUniqueViolation(error: unknown): boolean {
   );
 }
 
-/**
- * Complaint domain service handling customer submission (`ADR-0040`) and
- * staff listing and one-shot triage (`ADR-0045`).
- */
 @Injectable()
 export class ComplaintsService {
   constructor(
@@ -257,9 +253,6 @@ export class ComplaintsService {
     private readonly cloudinaryService: CloudinaryService,
   ) {}
 
-  /**
-   * Returns the submitted complaint for an owned customer order, or null when none exists (`ADR-0032`).
-   */
   async getOrderComplaint(
     customerId: string,
     orderId: string,
@@ -289,9 +282,6 @@ export class ComplaintsService {
     return row ? toCustomerComplaintProjection(row) : null;
   }
 
-  /**
-   * Submits a complaint for an owned delivered/completed order within 24 hours of `deliveredAt`.
-   */
   async submitComplaint(
     customerId: string,
     orderId: string,
@@ -400,12 +390,6 @@ export class ComplaintsService {
     }
   }
 
-  /**
-   * Lists paginated, filtered, and hydrated complaints for authorized staff (`ADR-0045`).
-   *
-   * @param query Validated pagination, filter, date range, and search parameters.
-   * @returns Hydrated staff complaint projections and pagination metadata.
-   */
   async listComplaints(query: ListComplaintsQuery): Promise<{
     items: StaffComplaintProjection[];
     meta: PaginationMetaDto;
@@ -477,17 +461,6 @@ export class ComplaintsService {
     };
   }
 
-  /**
-   * Transitions a `pending` complaint to `triaged` or `rejected` — or allows `ADMIN`/`SUPER_ADMIN`
-   * to override `triaged -> rejected` — under a `FOR UPDATE` row lock (`INV-CMP-6`, `INV-CMP-7`).
-   *
-   * @param actorId Authenticated staff user UUIDv7 performing the triage.
-   * @param actorRole Role of the authenticated staff actor.
-   * @param complaintId Target complaint UUIDv7 identifier.
-   * @param input Validated triage status and optional/mandatory note.
-   * @param now Timestamp override for deterministic testing.
-   * @returns Hydrated staff complaint projection.
-   */
   async triageComplaint(
     actorId: string,
     actorRole: UserRole,
@@ -546,18 +519,6 @@ export class ComplaintsService {
     return this.findStaffComplaintById(complaintId);
   }
 
-  /**
-   * Atomically resolves a `triaged` complaint (`triaged -> approved`) via dual-channel refund
-   * or a `0đ` FEFO-allocated replacement order (`INV-CMP-9..13`, `ADR-0046`).
-   *
-   * Acquires `FOR UPDATE` row locks strictly in `complaints -> orders -> batches -> users` order.
-   *
-   * @param actorId Authenticated Admin/SuperAdmin user UUIDv7.
-   * @param complaintId Target complaint UUIDv7 identifier.
-   * @param input Validated resolution payload.
-   * @param now Timestamp override for deterministic testing.
-   * @returns Hydrated staff complaint projection.
-   */
   async resolveComplaint(
     actorId: string,
     complaintId: string,

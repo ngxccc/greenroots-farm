@@ -1,7 +1,3 @@
-/**
- * Centralized route and Swagger tag constants for the Catalog Module.
- * Conforms to docs/standards/api-design-and-error-handling.md §8.
- */
 export const CATALOG_ROUTES = Object.freeze({
   TAG: "catalog",
   CATEGORIES_BASE: "categories",

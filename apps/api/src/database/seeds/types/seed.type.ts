@@ -1,7 +1,5 @@
-/** Supported seed dataset profiles. */
 export type SeedProfile = "baseline" | "rich";
 
-/** Summary counts and metadata returned after a seed run completes. */
 export interface SeedSummary {
   profile: SeedProfile;
   scale: number;
@@ -26,7 +24,6 @@ export interface SeedSummary {
   durationMs: number;
 }
 
-/** Options controlling how `seedDatabase` executes. */
 export interface SeedOptions {
   clean?: boolean;
   profile?: SeedProfile;
@@ -34,7 +31,6 @@ export interface SeedOptions {
   seed?: number;
 }
 
-/** HCMC address template used for deterministic QA customer addresses. */
 export interface HcmcAddressTemplate {
   street: string;
   ward: string;
@@ -44,7 +40,6 @@ export interface HcmcAddressTemplate {
   longitude: string;
 }
 
-/** Catalog product template used by the rich QA seed profile. */
 export interface RichProductTemplate {
   slug: string;
   name: string;

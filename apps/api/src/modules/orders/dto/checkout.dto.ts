@@ -6,9 +6,6 @@ import { zUuidV7 } from "@/common/schemas/zod-primitives";
 import { MAX_CART_LINE_ITEMS } from "../orders.constant";
 import { cartLineItemInputSchema } from "./validate-cart.dto";
 
-/**
- * Zod schema for `POST /api/v1/orders/checkout` requests.
- */
 export const checkoutRequestSchema = z
   .object({
     items: z
@@ -24,12 +21,8 @@ export const checkoutRequestSchema = z
   })
   .strict();
 
-/** Validated request payload for COD checkout. */
 export type CheckoutRequestInput = z.infer<typeof checkoutRequestSchema>;
 
-/**
- * Request DTO for `POST /api/v1/orders/checkout`.
- */
 export class CheckoutRequestDto extends createZodDto(checkoutRequestSchema) {
   public static readonly zodSchema = checkoutRequestSchema;
 }

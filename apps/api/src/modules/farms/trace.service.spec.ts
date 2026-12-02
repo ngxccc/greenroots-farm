@@ -90,7 +90,6 @@ describe("TraceService", () => {
     );
   });
 
-  // Invariant: INV-TRACE-2
   it("preserves nullable telemetry and normalizes empty product imageUrls on cache miss", async () => {
     mockDb.setSelectResultsQueue([[sampleProvenanceRow], []]);
 
@@ -106,7 +105,6 @@ describe("TraceService", () => {
     expect(mockTraceCacheService.backfillTrace).toHaveBeenCalledTimes(1);
   });
 
-  // Invariant: INV-TRACE-4
   it("truncates to the latest 200 logs and reverses them into ascending chronological order", async () => {
     const newestLog = {
       totalCount: 205,
@@ -161,7 +159,6 @@ describe("TraceService", () => {
     );
   });
 
-  // Invariant: INV-TRACE-6
   it("writes negative cache and throws not found when batch code is absent", async () => {
     mockDb.setSelectResultsQueue([[]]);
 

@@ -122,7 +122,6 @@ describe("VietmapGeocodingDriver", () => {
       expect(resolved).toBeNull();
     });
 
-    // Invariant: INV-GEO-2
     it("redacts VIETMAP_API_KEY when fetch throws an error containing the key", async () => {
       globalThis.fetch = mock(() =>
         Promise.reject(
@@ -147,7 +146,6 @@ describe("VietmapGeocodingDriver", () => {
   });
 
   describe("production env fail-fast", () => {
-    // Invariant: INV-GEO-2
     it("throws when NODE_ENV is production and GEOCODING_DRIVER is vietmap without VIETMAP_API_KEY", () => {
       expect(() =>
         parseApiEnvironment({

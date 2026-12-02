@@ -8,10 +8,6 @@ import type { ShippingQuote, ShippingQuoteRequestInput } from "./dto";
 import { SHIPPING_DRIVER_TOKEN } from "./shipping.constant";
 import type { ShippingDriver } from "./shipping.interface";
 
-/**
- * Orchestrates server-authoritative delivery distance and fee quotes from
- * `FarmSettingsService`, `AddressService`, `GeocodingService`, and `ShippingDriver`.
- */
 @Injectable()
 export class ShippingService {
   constructor(
@@ -22,9 +18,6 @@ export class ShippingService {
     private readonly shippingDriver: ShippingDriver,
   ) {}
 
-  /**
-   * Computes a closed shipping quote (omitting coordinates) from an owned `addressId` or verified `placeId`.
-   */
   async quoteForCustomer(
     userId: string,
     input: ShippingQuoteRequestInput,
@@ -35,9 +28,6 @@ export class ShippingService {
     });
   }
 
-  /**
-   * Computes a closed shipping quote for server-derived coordinates against active runtime farm settings.
-   */
   async quoteForCoordinates(
     destination: GeoCoordinate,
     options: { isSubscription?: boolean } = {},

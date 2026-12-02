@@ -53,30 +53,18 @@ function withProductQueryGuards<
     );
 }
 
-/**
- * Zod schema for public paginated product listing (`GET /api/v1/products`).
- */
 export const listProductsQuerySchema = withProductQueryGuards(
   z.object(baseListProductsShape).strict(),
 );
 
-/**
- * Validated public product listing query parameters.
- */
 export type ListProductsQuery = z.infer<typeof listProductsQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/products`.
- */
 export class ListProductsQueryDto extends createZodDto(
   listProductsQuerySchema,
 ) {
   public static readonly zodSchema = listProductsQuerySchema;
 }
 
-/**
- * Zod schema for backoffice paginated product listing (`GET /api/v1/admin/products`).
- */
 export const adminListProductsQuerySchema = withProductQueryGuards(
   z
     .object({
@@ -86,16 +74,10 @@ export const adminListProductsQuerySchema = withProductQueryGuards(
     .strict(),
 );
 
-/**
- * Validated backoffice product listing query parameters.
- */
 export type AdminListProductsQuery = z.infer<
   typeof adminListProductsQuerySchema
 >;
 
-/**
- * Query parameters DTO for `GET /api/v1/admin/products`.
- */
 export class AdminListProductsQueryDto extends createZodDto(
   adminListProductsQuerySchema,
 ) {

@@ -13,9 +13,6 @@ import {
 } from "../inventory.constant";
 import { zInventoryQuantity } from "./inventory-zod.util";
 
-/**
- * Zod schema for creating a pending waste write-off proposal (`POST /api/v1/waste-logs`).
- */
 export const createWasteLogSchema = z
   .object({
     batchId: zUuidV7(),
@@ -36,12 +33,8 @@ export const createWasteLogSchema = z
   })
   .strict();
 
-/** Validated waste proposal payload consumed by `WasteLogsService`. */
 export type CreateWasteLogInput = z.infer<typeof createWasteLogSchema>;
 
-/**
- * Request body DTO for `POST /api/v1/waste-logs`.
- */
 export class CreateWasteLogDto extends createZodDto(createWasteLogSchema) {
   public static readonly zodSchema = createWasteLogSchema;
 }

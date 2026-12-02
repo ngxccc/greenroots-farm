@@ -175,7 +175,6 @@ describe("Idempotency Integration", () => {
 
   describe("Cache Replay Consistency within 24h", () => {
     it("processes initial request and returns identical cached response on replay without re-executing", async () => {
-      // Invariant: INV-IDEMP-1
       const key = randomUUID();
       const payload = {
         action: "create_order",
@@ -207,7 +206,6 @@ describe("Idempotency Integration", () => {
 
   describe("Payload Mismatch Detection", () => {
     it("rejects request when same key is reused with a different body", async () => {
-      // Invariant: INV-IDEMP-2
       const key = randomUUID();
 
       await request(app.getHttpServer())
@@ -232,7 +230,6 @@ describe("Idempotency Integration", () => {
 
   describe("Error Rollback and Key Release", () => {
     it("releases idempotency key when request fails so subsequent retry succeeds", async () => {
-      // Invariant: INV-IDEMP-5
       const key = randomUUID();
       const payload = { test: "rollback", simulateError: true };
 
@@ -280,7 +277,6 @@ describe("Idempotency Integration", () => {
 
   describe("Concurrent In-Flight Contention", () => {
     it("rejects parallel in-flight requests sharing the same key and payload without re-executing", async () => {
-      // Invariant: INV-IDEMP-3
       const key = randomUUID();
       const gateId = randomUUID();
       const gate = createExecutionGate(gateId);
@@ -320,7 +316,6 @@ describe("Idempotency Integration", () => {
     });
 
     it("rejects parallel in-flight request when key is reused with a different payload", async () => {
-      // Invariant: INV-IDEMP-2
       const key = randomUUID();
       const gateId = randomUUID();
       const gate = createExecutionGate(gateId);
@@ -353,7 +348,6 @@ describe("Idempotency Integration", () => {
     });
 
     it("executes mutation at most once when identical requests race simultaneously", async () => {
-      // Invariant: INV-IDEMP-1, INV-IDEMP-3
       const key = randomUUID();
       const trackingId = randomUUID();
       const payload = { trackingId, items: [{ id: "prod_1", qty: 3 }] };
@@ -383,7 +377,6 @@ describe("Idempotency Integration", () => {
 
   describe("Canonical Payload Equivalence", () => {
     it("replays cached response when payload has identical fields in different key order", async () => {
-      // Invariant: INV-IDEMP-1
       const key = randomUUID();
       const trackingId = randomUUID();
 
@@ -452,7 +445,6 @@ describe("Idempotency Integration", () => {
 
   describe("Fail-Closed Redis Behavior", () => {
     it("fails closed when Redis set fails during lock acquisition", async () => {
-      // Invariant: INV-IDEMP-4
       const redisService = app.get(RedisService);
       const client = redisService.getClient();
       const originalSet = client.set.bind(client);
@@ -474,7 +466,6 @@ describe("Idempotency Integration", () => {
     });
 
     it("fails closed when Redis get fails on existing key lookup", async () => {
-      // Invariant: INV-IDEMP-4
       const key = randomUUID();
       const payload = { action: "redis-get-failure" };
 
@@ -505,7 +496,6 @@ describe("Idempotency Integration", () => {
     });
 
     it("fails closed when stored idempotency record in Redis is corrupted JSON", async () => {
-      // Invariant: INV-IDEMP-4
       const key = randomUUID();
       const redisService = app.get(RedisService);
       const client = redisService.getClient();

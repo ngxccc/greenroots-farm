@@ -4,9 +4,6 @@ import { OrderStatus } from "@greenroots/shared";
 import { zNumericString } from "@/common/schemas/zod-primitives";
 import { ORDER_SORT_OPTIONS } from "../orders.constant";
 
-/**
- * Zod schema for paginated backoffice staff order fulfillment queue (`GET /api/v1/orders`).
- */
 export const listStaffOrdersQuerySchema = z
   .object({
     status: z.enum(OrderStatus).optional(),
@@ -53,12 +50,8 @@ export const listStaffOrdersQuerySchema = z
     },
   );
 
-/** Validated query parameters for backoffice staff order listing. */
 export type ListStaffOrdersQuery = z.infer<typeof listStaffOrdersQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/orders`.
- */
 export class ListStaffOrdersQueryDto extends createZodDto(
   listStaffOrdersQuerySchema,
 ) {

@@ -40,9 +40,6 @@ import { PAYMENTS_ROUTES } from "./payments.routes";
 import { PaymentsService } from "./payments.service";
 import { PaymentsWebhookService } from "./payments-webhook.service";
 
-/**
- * Staff payment ledger, COD confirmation, and public PayOS webhook endpoints (`/api/v1/payments`).
- */
 @ApiTags(PAYMENTS_ROUTES.TAG)
 @Controller({ path: PAYMENTS_ROUTES.BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

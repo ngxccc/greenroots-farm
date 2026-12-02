@@ -13,15 +13,6 @@ type MailDriverEnv = Pick<
   "NODE_ENV" | "MAIL_DRIVER" | "RESEND_API_KEY"
 >;
 
-/**
- * Selects the active `IMailDriver`, failing closed when `MAIL_DRIVER=resend`
- * is configured outside `test` without `RESEND_API_KEY`.
- *
- * @param activeEnv Active API environment configuration.
- * @param mock In-memory mock mail driver.
- * @param resend Resend API mail driver.
- * @returns Resolved `IMailDriver` implementation.
- */
 export function resolveMailDriver(
   activeEnv: MailDriverEnv,
   mock: MockMailDriver,

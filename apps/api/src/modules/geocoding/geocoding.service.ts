@@ -21,10 +21,6 @@ import type {
   ResolvedPlace,
 } from "./geocoding.interface";
 
-/**
- * Orchestrates place autocomplete and server-side coordinate resolution with
- * Redis caching and fail-closed `503 GEOCODING_UNAVAILABLE` translation (`INV-GEO-1`).
- */
 @Injectable()
 export class GeocodingService {
   private readonly logger = new Logger(GeocodingService.name);
@@ -70,9 +66,6 @@ export class GeocodingService {
     }
   }
 
-  /**
-   * Returns Ho Chi Minh City address suggestions for a validated query string (`>= 3` chars).
-   */
   async autocomplete(query: string): Promise<PlaceSuggestion[]> {
     const normalized = this.normalizeQueryKey(query);
     const cacheKey = `${GEOCODING_AUTOCOMPLETE_CACHE_PREFIX}${normalized}`;
@@ -103,10 +96,6 @@ export class GeocodingService {
     return suggestions;
   }
 
-  /**
-   * Resolves a `placeId` to verified coordinates and display ward server-side (`INV-GEO-1`).
-   * Fails closed with `503 GEOCODING_UNAVAILABLE` on upstream errors or `422 PLACE_ID_INVALID` when not found.
-   */
   async resolvePlace(placeId: string): Promise<ResolvedPlace> {
     const trimmedPlaceId = placeId.trim();
     const cacheKey = `${GEOCODING_PLACE_CACHE_PREFIX}${trimmedPlaceId}`;

@@ -129,7 +129,6 @@ describe("BatchesExpiryService", () => {
   });
 
   describe("runSweep", () => {
-    // Invariant: INV-BEXP-1, INV-BEXP-2, INV-BEXP-5
     it("transitions expired and near-expiry batches and invalidates trace cache post-commit", async () => {
       const now = new Date("2026-11-27T10:00:00.000Z");
       const events: string[] = [];
@@ -181,7 +180,6 @@ describe("BatchesExpiryService", () => {
       ]);
     });
 
-    // Invariant: INV-BEXP-4
     it("processes multiple chunks when a pass reaches the batch size limit", async () => {
       const now = new Date("2026-11-27T10:00:00.000Z");
       const fullChunk = Array.from(
@@ -209,7 +207,6 @@ describe("BatchesExpiryService", () => {
       ).toHaveBeenCalledTimes(2);
     });
 
-    // Invariant: INV-BEXP-3
     it("returns zero counts and skips cache invalidation when no batches qualify", async () => {
       mockDb.setSelectResultsQueue([[], []]);
 
@@ -247,7 +244,6 @@ describe("BatchesExpiryService", () => {
       expect(await firstRun).toEqual({ expired: 0, nearExpiry: 0 });
     });
 
-    // Invariant: INV-BEXP-5
     it("isolates Pass 1 expiry transitions from FarmSettings failure in production", async () => {
       const originalEnv = env.NODE_ENV;
       (env as { NODE_ENV: string }).NODE_ENV = "production";
@@ -321,7 +317,6 @@ describe("BatchesExpiryService", () => {
       );
     });
 
-    // Invariant: INV-BEXP-5
     it("continues to Pass 2 when Pass 1 throws a database error", async () => {
       let callCount = 0;
       (

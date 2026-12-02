@@ -1,7 +1,3 @@
-/**
- * Centralized route and Swagger tag constants for the Auth Module.
- * Conforms to docs/standards/api-design-and-error-handling.md §8, ADR-0015, and ADR-0016.
- */
 export const AUTH_ROUTES = {
   TAG: "auth",
   BASE: "auth",

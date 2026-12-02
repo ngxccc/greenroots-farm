@@ -18,9 +18,6 @@ export const logoutSchema = z
 export type LogoutInput = z.infer<typeof logoutSchema>;
 export type LogoutDtoType = LogoutInput;
 
-/**
- * Logout request DTO allowing optional body token when staff sessions authenticate via HttpOnly cookie.
- */
 export class LogoutDto extends createZodDto(logoutSchema) {
   public static readonly zodSchema = logoutSchema;
 }

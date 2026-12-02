@@ -178,7 +178,6 @@ describe("Orders Integration", () => {
   });
 
   describe("POST /api/v1/orders/checkout", () => {
-    // Invariants: INV-PAY-CHK-1, INV-PAY-CHK-3
     it("creates pending_payment order with FEFO allocation, paymentUrl, and 15-minute reservation expiry", async () => {
       const response = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
@@ -242,7 +241,6 @@ describe("Orders Integration", () => {
       ).toBe(body.data.paymentUrl);
     });
 
-    // Invariant: INV-PAY-CHK-1
     it("rejects PayOS checkout when PayOS is disabled in farm settings", async () => {
       await setup.db
         .update(farms)
@@ -269,7 +267,6 @@ describe("Orders Integration", () => {
       );
     });
 
-    // Invariant: INV-PAY-CHK-1 (EDGE-1)
     it("rejects PayOS checkout when totalAmountVnd is zero after loyalty redemption", async () => {
       await setup.db
         .update(farms)
@@ -293,7 +290,6 @@ describe("Orders Integration", () => {
         .set({ rewardPoints: 500_000 })
         .where(eq(users.id, customerId));
 
-      // Place address at farm coordinates (distance 0 => shippingFeeVnd = 0)
       const [freeShipAddr] = await setup.db
         .insert(userAddresses)
         .values({
@@ -333,7 +329,6 @@ describe("Orders Integration", () => {
       expect(userRow!.rewardPoints).toBe(500_000);
     });
 
-    // Invariant: INV-PAY-CHK-1
     it("rejects PayOS checkout when customer has reached the pending PayOS order limit", async () => {
       for (
         let i = 0;
@@ -368,7 +363,6 @@ describe("Orders Integration", () => {
       );
     });
 
-    // Invariant: INV-PAY-CHK-2 (ADV-2)
     it("compensates stock and loyalty points when payment link creation fails", async () => {
       const originalCreateLink =
         mockPaymentDriver.createPaymentLink.bind(mockPaymentDriver);
@@ -437,7 +431,6 @@ describe("Orders Integration", () => {
       }
     });
 
-    // Invariant: INV-PAY-CHK-4
     it("releases FEFO allocations when a pending_payment PayOS order is self-cancelled", async () => {
       const checkoutRes = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
@@ -475,7 +468,6 @@ describe("Orders Integration", () => {
       expect(userRow!.rewardPoints).toBe(50_000);
     });
 
-    // Invariant: INV-PAY-CHK-1
     it("enforces pending PayOS order limit under concurrent checkouts", async () => {
       const attempts = Array.from(
         { length: BUSINESS_RULES.MAX_PENDING_PAYOS_ORDERS_PER_CUSTOMER + 1 },
@@ -532,7 +524,6 @@ describe("Orders Integration", () => {
       return { order, payment: paymentRow! };
     }
 
-    // Invariants: INV-PAY-CHK-5, INV-PAY-CHK-6
     it("confirms pending_payment order on valid webhook, hides paymentUrl afterward, and handles duplicate replays idempotently", async () => {
       const { order, payment } = await createPendingPayosOrder();
 
@@ -590,7 +581,6 @@ describe("Orders Integration", () => {
         (detailRes.body as ApiResponse<OrderResponse>).data.paymentUrl,
       ).toBeNull();
 
-      // Replay identical webhook
       const replayRes = await request(app.getHttpServer())
         .post("/api/v1/payments/payos/webhook")
         .send(webhookPayload)
@@ -600,7 +590,6 @@ describe("Orders Integration", () => {
       ).toBe(true);
     });
 
-    // Invariant: INV-PAY-CHK-5 (ADV-4)
     it("rejects invalid webhook signature without mutating order state", async () => {
       const { order, payment } = await createPendingPayosOrder();
 
@@ -628,7 +617,6 @@ describe("Orders Integration", () => {
       expect(unchangedOrder!.orderStatus).toBe(OrderStatus.PENDING_PAYMENT);
     });
 
-    // Invariant: INV-PAY-CHK-5 (ADV-4)
     it("rejects amount mismatch without mutating order state", async () => {
       const { order, payment } = await createPendingPayosOrder();
 
@@ -656,11 +644,9 @@ describe("Orders Integration", () => {
       expect(unchangedOrder!.orderStatus).toBe(OrderStatus.PENDING_PAYMENT);
     });
 
-    // Invariant: INV-PAY-CHK-7 (ADV-3)
     it("records payment evidence without resurrecting an order already cancelled by expiry or customer", async () => {
       const { order, payment } = await createPendingPayosOrder();
 
-      // Cancel via expiry sweep
       const ordersService = app.get(OrdersService);
       await ordersService.expireStaleReservations(
         new Date(Date.now() + 20 * 60_000),
@@ -705,7 +691,6 @@ describe("Orders Integration", () => {
       expect(Number(batchRow!.availableQuantity)).toBe(20);
     });
 
-    // Invariant: INV-PAY-CHK-5
     it("rejects missing or empty webhook signature with unauthorized error", async () => {
       const { order, payment } = await createPendingPayosOrder();
 
@@ -787,7 +772,6 @@ describe("Orders Integration", () => {
       expect(unchangedOrder!.paymentStatus).toBe(PaymentStatus.PENDING);
     });
 
-    // Invariant: INV-PAY-CHK-6
     it("settles order exactly once under concurrent duplicate webhooks", async () => {
       const { order, payment } = await createPendingPayosOrder();
 
@@ -839,7 +823,6 @@ describe("Orders Integration", () => {
   });
 
   describe("15-Minute Reservation Expiry and Link Cancellation", () => {
-    // Invariant: INV-EXP-1, INV-EXP-3, INV-EXP-5
     it("expires stale PayOS orders and subscriptions, restores stock, and cancels only PayOS links post-commit", async () => {
       const payosOrderRes = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
@@ -959,7 +942,6 @@ describe("Orders Integration", () => {
       expect(customerAfter!.rewardPoints).toBe(50_000);
     });
 
-    // Invariant: INV-EXP-2
     it("commits DB cancellation and restores stock even when cancelPaymentLink rejects", async () => {
       const payosOrderRes = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
@@ -1007,7 +989,6 @@ describe("Orders Integration", () => {
       expect(Number(batchAfter!.availableQuantity)).toBe(20);
     });
 
-    // Invariant: INV-EXP-1
     it("cancels upstream PayOS link on customer self-cancel and staff cancel of pending_payment orders", async () => {
       const customerOrderRes = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")

@@ -20,9 +20,6 @@ import {
   extractVerifiedWebhookData,
 } from "./payment-validation.util";
 
-/**
- * PayOS merchant credentials required for authenticated API requests and HMAC verification.
- */
 export interface PayosCredentials {
   readonly clientId: string;
   readonly apiKey: string;
@@ -98,10 +95,6 @@ function formatScalar(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/**
- * Canonicalizes a PayOS webhook `data` object into a sorted query string
- * (`key=value&...`) matching PayOS v2 HMAC-SHA256 signing rules.
- */
 function canonicalizeWebhookData(data: Record<string, unknown>): string {
   return Object.keys(data)
     .sort()
@@ -119,22 +112,12 @@ function canonicalizeWebhookData(data: Record<string, unknown>): string {
     .join("&");
 }
 
-/**
- * PayOS v2 Merchant API adapter built on native `fetch`, `node:crypto`, and `AbortSignal.timeout`.
- */
 @Injectable()
 export class PayOSAdapter implements PaymentDriver {
   private readonly logger = new Logger(PayOSAdapter.name);
   private credentialsOverride?: PayosCredentials;
   private fetchImpl: PayosFetch = fetch;
 
-  /**
-   * Creates an isolated `PayOSAdapter` instance with explicit credentials and `fetch` implementation for testing.
-   *
-   * @param credentials PayOS merchant credentials.
-   * @param fetchImpl Optional `fetch` implementation override.
-   * @returns Configured `PayOSAdapter` instance.
-   */
   static withCredentials(
     credentials: PayosCredentials,
     fetchImpl: PayosFetch = fetch,
@@ -145,12 +128,6 @@ export class PayOSAdapter implements PaymentDriver {
     return adapter;
   }
 
-  /**
-   * Creates a PayOS VietQR payment link via `POST /v2/payment-requests`.
-   *
-   * @param input Payment link creation input.
-   * @returns Checkout URL, payment link ID, order code, QR code, and status.
-   */
   async createPaymentLink(
     input: CreatePaymentLinkInput,
   ): Promise<CreatePaymentLinkResult> {
@@ -207,12 +184,6 @@ export class PayOSAdapter implements PaymentDriver {
     };
   }
 
-  /**
-   * Verifies a PayOS webhook payload's HMAC-SHA256 signature in constant time.
-   *
-   * @param payload Raw webhook payload.
-   * @returns Verified payment transaction data.
-   */
   async verifyWebhook(
     payload: PayosWebhookPayload,
   ): Promise<VerifiedPaymentWebhookData> {
@@ -249,13 +220,6 @@ export class PayOSAdapter implements PaymentDriver {
     });
   }
 
-  /**
-   * Cancels an active PayOS payment link via `POST /v2/payment-requests/{orderCode}/cancel`.
-   *
-   * @param orderCode Numeric PayOS order code.
-   * @param reason Optional cancellation reason.
-   * @returns Cancellation status metadata.
-   */
   async cancelPaymentLink(
     orderCode: number,
     reason?: string,
@@ -278,12 +242,6 @@ export class PayOSAdapter implements PaymentDriver {
     };
   }
 
-  /**
-   * Queries PayOS for the current payment link status via `GET /v2/payment-requests/{orderCode}`.
-   *
-   * @param orderCode Numeric PayOS order code.
-   * @returns Normalized payment link status snapshot.
-   */
   async getPaymentLinkInfo(orderCode: number): Promise<PaymentLinkInfoResult> {
     assertValidOrderCode(orderCode);
 

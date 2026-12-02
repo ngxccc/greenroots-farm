@@ -112,11 +112,9 @@ describe("RedisService", () => {
         new Error("Redis down"),
       );
 
-      // Trigger first failure to enter degraded mode
       await service.isRevoked("user-1", "token-jti-1");
       expect(mgetSpy).toHaveBeenCalledTimes(1);
 
-      // Subsequent call during cooldown should return false without calling mget
       const secondResult = await service.isRevoked("user-1", "token-jti-1");
       expect(secondResult).toBe(false);
       expect(mgetSpy).toHaveBeenCalledTimes(1);
@@ -128,14 +126,11 @@ describe("RedisService", () => {
         new Error("Redis blip"),
       );
 
-      // Trigger degraded mode
       await service.isRevoked("user-1", "token-jti-1");
 
-      // Manually simulate cooldown elapsed
       (service as unknown as { degradedUntil: number }).degradedUntil =
         Date.now() - 1;
 
-      // Now Redis recovers
       mgetSpy.mockResolvedValueOnce([null, null] as never);
       const recoveredResult = await service.isRevoked("user-1", "token-jti-1");
 

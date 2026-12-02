@@ -14,7 +14,6 @@ const SELLABLE_BATCH_STATUS_SQL = sql.raw(
   `'${BatchStatus.IN_STOCK}', '${BatchStatus.NEAR_EXPIRY}'`,
 );
 
-/** Locked sellable batch row returned by `lockCandidateSellableBatches`. */
 export interface LockedSellableBatch {
   readonly id: string;
   readonly productId: string;
@@ -26,13 +25,11 @@ export interface LockedSellableBatch {
   readonly flashSaleDiscountPercent: number | null;
 }
 
-/** Normalized item input for FEFO batch allocation planning. */
 export interface FefoAllocationItemInput {
   readonly productId: string;
   readonly quantityCents: number;
 }
 
-/** Single batch allocation row planned for an order line item. */
 export interface PlannedBatchAllocation {
   readonly productId: string;
   readonly batchId: string;
@@ -42,27 +39,23 @@ export interface PlannedBatchAllocation {
   readonly flashSaleDiscountPercent: number | null;
 }
 
-/** Planned remaining-stock update for a locked batch after FEFO allocation. */
 export interface PlannedBatchUpdate {
   readonly batchId: string;
   readonly availableQuantity: string;
   readonly status: BatchStatus;
 }
 
-/** Complete FEFO allocation and batch-update plan ready for persistence. */
 export interface FefoAllocationPlan {
   readonly allocations: readonly PlannedBatchAllocation[];
   readonly batchUpdates: readonly PlannedBatchUpdate[];
 }
 
-/** Per-product stock shortage details when sellable batches cannot fulfill demand. */
 export interface FefoStockShortage {
   readonly productId: string;
   readonly requested: number;
   readonly available: number;
 }
 
-/** Discriminated result of `planFefoAllocations` indicating either a plan or stock shortages. */
 export type FefoPlanOutcome =
   | { readonly ok: true; readonly plan: FefoAllocationPlan }
   | {
@@ -71,30 +64,18 @@ export type FefoPlanOutcome =
       readonly allocations: readonly PlannedBatchAllocation[];
     };
 
-/**
- * Converts a numeric or decimal-string quantity into integer cents (`quantity * 100`).
- */
 export function toQuantityCents(value: string | number): number {
   return Math.round(Number(value) * 100);
 }
 
-/**
- * Formats integer quantity cents (`quantity * 100`) into a fixed 2-decimal string.
- */
 export function formatQuantityFromCents(cents: number): string {
   return (cents / 100).toFixed(2);
 }
 
-/**
- * Formats a `Date` into `YYYYMMDD` in `Asia/Ho_Chi_Minh` timezone for order codes.
- */
 export function formatOrderCalendarDateVn(date: Date): string {
   return formatVnCompactDate(date);
 }
 
-/**
- * Generates a unique-candidate `ORD-YYYYMMDD-XXXXXX` code using Crockford Base32.
- */
 export function buildOrderCode(yyyymmdd: string): string {
   const bytes = randomBytes(ORDER_CODE_RANDOM_LENGTH);
   let suffix = "";
@@ -104,9 +85,6 @@ export function buildOrderCode(yyyymmdd: string): string {
   return `${ORDER_CODE_PREFIX}-${yyyymmdd}-${suffix}`;
 }
 
-/**
- * Checks whether a database error is a PostgreSQL `23505` unique violation on `orders_order_code_uidx`.
- */
 export function isOrderCodeUniqueViolation(error: unknown): boolean {
   const details = extractDatabaseErrorDetails(error);
   return (
@@ -148,9 +126,6 @@ function buildSellableBatchesQuery(
     .orderBy(asc(batches.id));
 }
 
-/**
- * Queries candidate sellable batches for read-only FEFO pricing evaluation (e.g. cart validation).
- */
 export async function queryCandidateSellableBatches(
   executor: DrizzleDB | DrizzleTx,
   productIds: readonly string[],
@@ -162,10 +137,6 @@ export async function queryCandidateSellableBatches(
   return buildSellableBatchesQuery(executor, productIds, now);
 }
 
-/**
- * Locks all candidate sellable batches for the given product IDs in ascending `batches.id` order
- * to prevent crossed-item deadlocks (`ADR-0033`).
- */
 export async function lockCandidateSellableBatches(
   tx: DrizzleTx,
   productIds: readonly string[],
@@ -175,10 +146,6 @@ export async function lockCandidateSellableBatches(
   return buildSellableBatchesQuery(tx, productIds, now).for("update");
 }
 
-/**
- * Resolves the effective integer VND unit price for a batch slice (`ADR-0025`, `ADR-0050`).
- * Flash-sale discounts anchor strictly on `products.base_price` and never stack on `products.sale_price`.
- */
 export function resolveBatchUnitPriceVnd(
   product: { readonly basePrice: number; readonly salePrice: number | null },
   batch: {
@@ -195,9 +162,6 @@ export function resolveBatchUnitPriceVnd(
   return product.salePrice ?? product.basePrice;
 }
 
-/**
- * Computes a deterministic FEFO (`expirationDate` ascending, then `id` ascending) batch allocation plan.
- */
 export function planFefoAllocations(
   items: readonly FefoAllocationItemInput[],
   candidateBatches: readonly LockedSellableBatch[],
@@ -291,9 +255,6 @@ export function planFefoAllocations(
   return { ok: true, plan: { allocations, batchUpdates } };
 }
 
-/**
- * Persists planned `batch_allocations` rows and updates `batches` remaining stock and status.
- */
 export async function applyFefoAllocations(
   tx: DrizzleTx,
   plan: FefoAllocationPlan,

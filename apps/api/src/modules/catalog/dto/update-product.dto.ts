@@ -10,9 +10,6 @@ import {
   zProductImageUrls,
 } from "./catalog-primitives";
 
-/**
- * Zod schema for partial updates to an existing product (`PATCH /api/v1/products/:id`).
- */
 export const updateProductSchema = z
   .object({
     categoryId: zUuidV7().optional(),
@@ -45,14 +42,8 @@ export const updateProductSchema = z
     },
   );
 
-/**
- * Validated partial update payload for `PATCH /api/v1/products/:id`.
- */
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 
-/**
- * Request body DTO for `PATCH /api/v1/products/:id`.
- */
 export class UpdateProductDto extends createZodDto(updateProductSchema) {
   public static readonly zodSchema = updateProductSchema;
 }

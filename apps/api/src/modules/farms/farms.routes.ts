@@ -1,7 +1,3 @@
-/**
- * Centralized route and Swagger tag constants for the Farms Module.
- * Conforms to docs/standards/api-design-and-error-handling.md §8.
- */
 export const FARMS_ROUTES = Object.freeze({
   TAG: "farms",
   SETTINGS_BASE: "farms/settings",

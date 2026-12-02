@@ -56,7 +56,6 @@ describe("PaymentsWebhookService", () => {
   });
 
   describe("handlePayosWebhook", () => {
-    // Invariant: INV-PAY-CHK-5
     it("rejects invalid webhook signatures before querying the database", async () => {
       const txSpy = mock(mockDb.transaction.bind(mockDb));
       mockDb.transaction = txSpy as unknown as typeof mockDb.transaction;
@@ -78,7 +77,6 @@ describe("PaymentsWebhookService", () => {
       expect(txSpy).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-PAY-CHK-5
     it("throws not found when orderCode does not match any payment record", async () => {
       mockDb.setSelectResultsQueue([[]]);
 
@@ -105,7 +103,6 @@ describe("PaymentsWebhookService", () => {
       expect(res).toEqual({ received: true });
     });
 
-    // Invariant: INV-PAY-CHK-6
     it("returns acknowledged idempotently when payment is already paid", async () => {
       const updates: unknown[] = [];
       const origUpdate = mockDb.update.bind(mockDb);
@@ -141,7 +138,6 @@ describe("PaymentsWebhookService", () => {
       expect(updates).toHaveLength(0);
     });
 
-    // Invariant: INV-PAY-CHK-5
     it("fails closed on verified amount mismatch without mutating order or payment", async () => {
       const updates: unknown[] = [];
       const origUpdate = mockDb.update.bind(mockDb);
@@ -187,7 +183,6 @@ describe("PaymentsWebhookService", () => {
       expect(updates).toHaveLength(0);
     });
 
-    // Invariant: INV-PAY-CHK-7
     it("records payment evidence without resurrecting an already-cancelled order", async () => {
       const paymentUpdates: Record<string, unknown>[] = [];
       const orderUpdates: Record<string, unknown>[] = [];
@@ -357,7 +352,6 @@ describe("PaymentsWebhookService", () => {
       expect(orderUpdates).toHaveLength(0);
     });
 
-    // Invariant: INV-SUB-1
     it("activates pending_payment subscription and clears reservationExpiresAt on verified paid webhook", async () => {
       const subscriptionId = "019fa8bc-8f4d-7000-b366-e691f45cfb70";
       const paymentUpdates: Record<string, unknown>[] = [];

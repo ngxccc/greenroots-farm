@@ -188,7 +188,6 @@ describe("Subscriptions Integration", () => {
   });
 
   describe("POST /api/v1/subscriptions", () => {
-    // Invariant: INV-SUB-1
     it("creates pending_payment subscription with paymentUrl and activates on verified PayOS webhook", async () => {
       const plan = await createSubscriptionPlan(setup.db, {
         price: 1_200_000,
@@ -260,7 +259,6 @@ describe("Subscriptions Integration", () => {
       expect(detail.paymentUrl).toBeNull();
     });
 
-    // Invariant: INV-SUB-2
     it("preserves immutable plan and receiver snapshots after plan mutation and address deletion", async () => {
       const plan = await createSubscriptionPlan(setup.db, {
         name: "Gói Rau Mùa Xuân",
@@ -315,7 +313,6 @@ describe("Subscriptions Integration", () => {
       expect(snapshot.shippingAddress).toContain("123 Lê Lợi");
     });
 
-    // Invariant: INV-SUB-3
     it("collects upfront shipping fee across all deliveries when address is in outer subscription ring", async () => {
       const plan = await createSubscriptionPlan(setup.db, {
         price: 1_000_000,
@@ -346,7 +343,6 @@ describe("Subscriptions Integration", () => {
       expect(paymentRow?.amount).toBe(created.totalAmountVnd);
     });
 
-    // Invariant: INV-SUB-4
     it("rejects out-of-radius address without inserting subscription rows", async () => {
       const plan = await createSubscriptionPlan(setup.db);
 
@@ -368,7 +364,6 @@ describe("Subscriptions Integration", () => {
       expect(rows).toHaveLength(0);
     });
 
-    // Invariant: INV-SUB-4
     it("rejects inactive subscription plan without inserting subscription rows", async () => {
       const plan = await createSubscriptionPlan(setup.db, { isActive: false });
 
@@ -387,7 +382,6 @@ describe("Subscriptions Integration", () => {
       expect(problem.code).toBe(API_ERROR_CODES.SUBSCRIPTION_PLAN_INACTIVE);
     });
 
-    // Invariant: INV-SUB-5
     it("enforces maximum pending subscriptions under concurrent checkouts and database check constraints", async () => {
       const plan = await createSubscriptionPlan(setup.db);
 

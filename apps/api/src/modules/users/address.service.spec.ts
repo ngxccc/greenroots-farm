@@ -85,7 +85,6 @@ describe("AddressService", () => {
       ]);
     });
 
-    // Invariant: INV-SHIP-2
     it("excludes userId and internal coordinate cache columns", () => {
       const keys = Object.keys(ADDRESS_COLUMNS);
       expect(keys).not.toContain("userId");
@@ -95,7 +94,6 @@ describe("AddressService", () => {
   });
 
   describe("createAddress", () => {
-    // Invariant: INV-GEO-1
     it("fails closed before opening a database transaction when placeId resolution fails", async () => {
       resolvePlaceMock.mockRejectedValueOnce(
         new ServiceUnavailableException({
@@ -167,7 +165,6 @@ describe("AddressService", () => {
       expect(mockDb.insert).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-ADDR-1, INV-GEO-1
     it("resolves district, fixed city, and server-side coordinates on insert", async () => {
       mockDb.setSelectResultsQueue([[{ id: userId }], [], [sampleAddressRow]]);
 
@@ -292,7 +289,6 @@ describe("AddressService", () => {
   });
 
   describe("address DTO schemas", () => {
-    // Invariant: INV-ADDR-1
     it("rejects latitude, longitude, city, and unknown fields on create", () => {
       const base = {
         receiverName: "Nguyen Van An",

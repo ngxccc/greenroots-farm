@@ -7,10 +7,6 @@ import {
 } from "@greenroots/shared";
 import { zUuidV7 } from "@/common/schemas/zod-primitives";
 
-/**
- * Zod schema for a sanitized, hydrated staff payment ledger item (`ADR-0043`).
- * Excludes `rawPayload` and `paymentUrl`.
- */
 export const paymentLedgerItemSchema = z.object({
   id: zUuidV7(),
   orderId: zUuidV7().nullable(),
@@ -30,14 +26,10 @@ export const paymentLedgerItemSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-/** Sanitized staff payment ledger projection type. */
 export type PaymentLedgerItemProjection = z.infer<
   typeof paymentLedgerItemSchema
 >;
 
-/**
- * Response DTO for a sanitized staff payment ledger entry.
- */
 export class PaymentLedgerItemDto extends createZodDto(
   paymentLedgerItemSchema,
 ) {

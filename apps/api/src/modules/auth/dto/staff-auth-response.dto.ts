@@ -10,9 +10,6 @@ export const staffAuthResponseSchema = z.object({
 export type StaffAuthResponse = z.infer<typeof staffAuthResponseSchema>;
 export type StaffAuthResponseDtoType = StaffAuthResponse;
 
-/**
- * Staff login and refresh response DTO omitting refreshToken (delivered via HttpOnly cookie).
- */
 export class StaffAuthResponseDto extends createZodDto(
   staffAuthResponseSchema,
 ) {

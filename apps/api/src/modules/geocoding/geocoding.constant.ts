@@ -1,44 +1,20 @@
 import type { ResolvedPlace } from "./geocoding.interface";
 
-/**
- * NestJS DI token for the active `GeocodingDriver` implementation.
- */
 export const GEOCODING_DRIVER_TOKEN = Symbol("GEOCODING_DRIVER_TOKEN");
 
-/**
- * Upstream HTTP timeout for Goong/Vietmap Place API requests in milliseconds.
- */
 export const GEOCODING_TIMEOUT_MS = 3_000;
 
-/**
- * Redis TTL (24 hours) for cached autocomplete suggestions.
- */
 export const GEOCODING_AUTOCOMPLETE_TTL_SECONDS = 24 * 60 * 60;
 
-/**
- * Redis TTL (14 days) for cached place detail coordinate resolutions.
- */
 export const GEOCODING_PLACE_TTL_SECONDS = 14 * 24 * 60 * 60;
 
-/**
- * Redis key prefix for autocomplete query caching.
- */
 export const GEOCODING_AUTOCOMPLETE_CACHE_PREFIX = "geo:ac:";
 
-/**
- * Redis key prefix for resolved place detail caching.
- */
 export const GEOCODING_PLACE_CACHE_PREFIX = "geo:place:";
 
-/**
- * Strict rate-limit parameters for customer autocomplete requests (30 req / 60s).
- */
 export const GEOCODING_AUTOCOMPLETE_THROTTLE_LIMIT = 30;
 export const GEOCODING_AUTOCOMPLETE_THROTTLE_TTL_MS = 60_000;
 
-/**
- * Deterministic Ho Chi Minh City (and out-of-radius test) place fixtures for `GEOCODING_DRIVER=mock`.
- */
 export const MOCK_PLACES: readonly ResolvedPlace[] = [
   {
     placeId: "mock_place_quan_1",

@@ -58,17 +58,6 @@ function sanitizeUserAgent(rawHeader: unknown): string | undefined {
   return sanitized.length > 0 ? sanitized : undefined;
 }
 
-/**
- * Resolves the trusted client IP for an incoming Express request.
- *
- * Trusts `X-BFF-Client-IP` (validated via `isIP`) only when `INTERNAL_PROXY_SECRET`
- * is configured and `X-Internal-Proxy-Secret` matches in constant time. Otherwise
- * ignores unauthenticated proxy headers and falls back to `req.ip` (`trust proxy`).
- *
- * @param req Express request object.
- * @param expectedSecret Optional shared secret override for deterministic unit tests.
- * @returns Client IP clamped to 45 characters (IPv6 max), or `undefined`.
- */
 export function resolveTrustedClientIp(
   req?: Request,
   expectedSecret: string | undefined = env.INTERNAL_PROXY_SECRET,
@@ -101,16 +90,6 @@ export function resolveTrustedClientIp(
   return trimmed.length > 0 ? trimmed.substring(0, 45) : undefined;
 }
 
-/**
- * Extracts client network and device metadata from an Express request.
- * Normalizes headers, enforces the BFF shared-secret trust boundary, and clamps to schema limits:
- * - ipAddress: max 45 chars (IPv6 max length, matching DB schema)
- * - deviceName / userAgent: max 255 chars (matching DB schema), `undefined` when empty
- *
- * @param req Express request object.
- * @param expectedSecret Optional shared secret override for deterministic unit tests.
- * @returns Sanitized client metadata for session persistence.
- */
 export function extractClientMetadata(
   req?: Request,
   expectedSecret: string | undefined = env.INTERNAL_PROXY_SECRET,

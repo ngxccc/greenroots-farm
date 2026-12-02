@@ -2,18 +2,12 @@ import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 import { zUuidV7 } from "@/common/schemas/zod-primitives";
 
-/**
- * Zod schema for serialized heavy-metals laboratory measurements.
- */
 export const heavyMetalsTestSchema = z.object({
   lead_ppm: z.number(),
   cadmium_ppm: z.number(),
   pass: z.boolean(),
 });
 
-/**
- * Zod schema for serialized `SoilTestResult` JSONB payloads on plots.
- */
 export const soilTestResultSchema = z.object({
   ph: z.number(),
   nitrogen_ppm: z.number(),
@@ -24,9 +18,6 @@ export const soilTestResultSchema = z.object({
   certificate_url: z.string().optional(),
 });
 
-/**
- * Zod schema for serialized `WaterTestResult` JSONB payloads on plots.
- */
 export const waterTestResultSchema = z.object({
   ph: z.number(),
   ec_ms_cm: z.number(),
@@ -37,9 +28,6 @@ export const waterTestResultSchema = z.object({
   certificate_url: z.string().optional(),
 });
 
-/**
- * Zod schema for the closed plot projection returned by `/api/v1/plots*`.
- */
 export const plotSchema = z.object({
   id: zUuidV7(),
   farmId: zUuidV7(),
@@ -52,14 +40,8 @@ export const plotSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-/**
- * Closed plot projection type excluding `deletedAt`.
- */
 export type PlotProjection = z.infer<typeof plotSchema>;
 
-/**
- * Response DTO for a single cultivation plot (`/api/v1/plots`).
- */
 export class PlotDto extends createZodDto(plotSchema) {
   public static readonly zodSchema = plotSchema;
 }

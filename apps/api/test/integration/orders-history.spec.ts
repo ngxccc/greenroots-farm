@@ -296,7 +296,6 @@ describe("Orders History Integration", () => {
       });
     });
 
-    // Invariant: INV-ORD-7
     it("paginates, filters by status, sorts deterministically, and isolates orders by JWT sub", async () => {
       const t1 = new Date("2026-11-20T08:00:00.000Z");
       const t2 = new Date("2026-11-20T09:00:00.000Z");
@@ -347,7 +346,6 @@ describe("Orders History Integration", () => {
           },
         ],
       });
-      // Seed foreign customer order that must never leak into customer's list
       await seedOrder({
         customerId: otherCustomerId,
         orderCode: "ORD-20261120-OTHER1",
@@ -535,7 +533,6 @@ describe("Orders History Integration", () => {
       ]).toEqual(expectedIdsDesc);
     });
 
-    // Invariant: INV-ORD-7
     it("rejects unknown query params, spoofed customerId, and out-of-range pagination values", async () => {
       const spoofed = await request(app.getHttpServer())
         .get(`/api/v1/orders/me?customerId=${otherCustomerId}`)
@@ -566,7 +563,6 @@ describe("Orders History Integration", () => {
         .expect(400);
     });
 
-    // Invariant: INV-ORD-8, INV-ORD-10
     it("excludes internal payment and allocation fields while preserving deactivated or soft-deleted product items and subscription orders", async () => {
       const [subRow] = await setup.db
         .insert(subscriptions)
@@ -650,7 +646,6 @@ describe("Orders History Integration", () => {
       expect(list[0]!.items[0]?.lineTotalVnd).toBe(60_000);
     });
 
-    // Invariant: INV-ORD-9
     it("rejects unauthenticated, guest, staff, and suspended customer callers", async () => {
       await request(app.getHttpServer()).get("/api/v1/orders/me").expect(401);
 
@@ -696,7 +691,6 @@ describe("Orders History Integration", () => {
   });
 
   describe("GET /api/v1/orders/:id", () => {
-    // Invariant: INV-ORD-8, INV-ORD-10
     it("returns full order details with line items, thumbnails, and totals for the owning customer", async () => {
       const orderId = await seedOrder({
         customerId,
@@ -760,7 +754,6 @@ describe("Orders History Integration", () => {
       expect(rawRecord["verifiedBy"]).toBeUndefined();
     });
 
-    // Invariant: INV-ORD-7
     it("returns not found for missing UUIDv7 and for orders belonging to another customer", async () => {
       const otherOrderId = await seedOrder({
         customerId: otherCustomerId,
@@ -790,7 +783,6 @@ describe("Orders History Integration", () => {
         API_ERROR_CODES.ORDER_NOT_FOUND,
       );
 
-      // Verify owner can still read their own order
       await request(app.getHttpServer())
         .get(`/api/v1/orders/${otherOrderId}`)
         .set(otherCustomerHeader)
@@ -807,7 +799,6 @@ describe("Orders History Integration", () => {
       );
     });
 
-    // Invariant: INV-ORD-9
     it("rejects unauthenticated, guest, staff, and suspended customer requests", async () => {
       const orderId = await seedOrder({
         customerId,

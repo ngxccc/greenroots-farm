@@ -3,10 +3,6 @@ import { z } from "zod";
 import { MESSAGES } from "@/common/constants/messages.constant";
 import { zUuidV7 } from "@/common/schemas/zod-primitives";
 
-/**
- * Zod schema for `POST /api/v1/shipping/quote` enforcing a strict XOR between
- * a saved `addressId` and a Goong/mock `placeId`.
- */
 export const shippingQuoteRequestSchema = z
   .object({
     addressId: zUuidV7().optional(),
@@ -32,16 +28,10 @@ export const shippingQuoteRequestSchema = z
     }
   });
 
-/**
- * Validated request payload for `POST /api/v1/shipping/quote`.
- */
 export type ShippingQuoteRequestInput = z.infer<
   typeof shippingQuoteRequestSchema
 >;
 
-/**
- * Request body DTO for `POST /api/v1/shipping/quote`.
- */
 export class ShippingQuoteRequestDto extends createZodDto(
   shippingQuoteRequestSchema,
 ) {

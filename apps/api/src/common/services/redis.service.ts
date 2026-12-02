@@ -10,12 +10,6 @@ import { MESSAGES } from "@/common/constants/messages.constant";
 import { env } from "@/common/config/env.config";
 import { parseRedisOptions } from "@/common/config/redis.config";
 
-/**
- * Redis-backed session revocation store.
- *
- * The guard contract is fail-open: when Redis is unreachable the API logs a
- * warning and authorizes the request instead of taking the platform down.
- */
 @Injectable()
 export class RedisService implements OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
@@ -40,18 +34,10 @@ export class RedisService implements OnModuleDestroy {
     });
   }
 
-  /**
-   * Returns the underlying Redis client for fail-closed critical sections.
-   */
   getClient(): Redis {
     return this.client;
   }
 
-  /**
-   * Returns whether a user or specific token is revoked in Redis.
-   * Performs a single round-trip pipelined mget for user and token keys.
-   * Returns `false` (fail-open) when Redis is degraded or unreachable.
-   */
   async isRevoked(userId: string, jti?: string): Promise<boolean> {
     if (Date.now() < this.degradedUntil) {
       return false;
@@ -72,10 +58,6 @@ export class RedisService implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Blacklists a single access token by its jti in Redis until expiration (max 15 minutes).
-   * If ttlSeconds <= 0, no-op since the token is already expired.
-   */
   async revokeToken(jti: string, ttlSeconds: number): Promise<void> {
     if (ttlSeconds <= 0) {
       return;
@@ -99,9 +81,6 @@ export class RedisService implements OnModuleDestroy {
     }
   }
 
-  /**
-   * Revokes all access tokens for a user for the 15-minute access-token window.
-   */
   async revokeUser(
     userId: string,
     ttlSeconds = AUTH_REVOCATION_TTL_SECONDS,

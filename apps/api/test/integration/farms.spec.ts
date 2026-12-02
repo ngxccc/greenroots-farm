@@ -136,7 +136,6 @@ describe("Farms Integration", () => {
       }
     });
 
-    // Invariant: INV-FARM-1
     it("returns farm not found when the farms table has not been seeded", async () => {
       const res = await request(app.getHttpServer())
         .get("/api/v1/farms/settings")
@@ -147,7 +146,6 @@ describe("Farms Integration", () => {
       expect(body.code).toBe(API_ERROR_CODES.FARM_NOT_FOUND);
     });
 
-    // Invariant: INV-FARM-2
     it("returns singleton farm settings to admin and super_admin and populates the 24h Redis cache", async () => {
       const farm = await createFarm(setup.db);
 
@@ -183,7 +181,6 @@ describe("Farms Integration", () => {
       expect(secondBody.data.name).toBe(farm.name);
     });
 
-    // Invariant: INV-FARM-2
     it("falls back to PostgreSQL when Redis cache is corrupt or unreachable", async () => {
       const farm = await createFarm(setup.db);
       await appRedisClient.set(FARM_SETTINGS_CACHE_KEY, "{not-valid-json");
@@ -212,7 +209,6 @@ describe("Farms Integration", () => {
       }
     });
 
-    // Invariant: INV-FARM-2
     it("skips cache backfill when a write invalidation marker is newer than the DB read start", async () => {
       const farm = await createFarm(setup.db);
       await appRedisClient.set(
@@ -236,7 +232,6 @@ describe("Farms Integration", () => {
   });
 
   describe("PATCH /api/v1/farms/settings", () => {
-    // Invariant: INV-FARM-1
     it("returns farm not found when patching an unseeded farms table", async () => {
       const res = await request(app.getHttpServer())
         .patch("/api/v1/farms/settings")
@@ -269,7 +264,6 @@ describe("Farms Integration", () => {
       }
     });
 
-    // Invariant: INV-FARM-2, INV-FARM-4
     it("updates validated settings, clears nullable fields, and unlinks the Redis cache", async () => {
       await createFarm(setup.db);
 
@@ -364,7 +358,6 @@ describe("Farms Integration", () => {
         .expect(400);
     });
 
-    // Invariant: INV-FARM-5, INV-FARM-6
     it("rejects missing shipping radii and cross-field radius violations at the DTO boundary", async () => {
       await createFarm(setup.db);
 
@@ -509,7 +502,6 @@ describe("Farms Integration", () => {
         .expect(400);
     });
 
-    // Invariant: INV-FARM-3
     it("rejects updates that disable both PayOS and COD concurrently", async () => {
       await createFarm(setup.db);
 
@@ -546,7 +538,6 @@ describe("Farms Integration", () => {
   });
 
   describe("seedTier1Reference", () => {
-    // Invariant: INV-FARM-5
     it("populates explicit maxRadiusKm and subscriptionFreeRadiusKm on the singleton farm row", async () => {
       await setup.db.execute(sql`TRUNCATE TABLE "farms", "users" CASCADE;`);
 
@@ -596,7 +587,6 @@ describe("Farms Integration", () => {
       }
     });
 
-    // Invariant: INV-PLOT-1
     it("excludes soft-deleted plots, supports pagination and sorting, and escapes search wildcards", async () => {
       const farm = await createFarm(setup.db);
       await createPlot(setup.db, {
@@ -652,7 +642,6 @@ describe("Farms Integration", () => {
   });
 
   describe("GET /api/v1/plots/:id", () => {
-    // Invariant: INV-PLOT-1
     it("returns active plot details, rejects non-UUIDv7 params, and hides soft-deleted plots", async () => {
       const farm = await createFarm(setup.db);
       const activePlot = await createPlot(
@@ -741,7 +730,6 @@ describe("Farms Integration", () => {
       );
     });
 
-    // Invariant: INV-PLOT-3, INV-PLOT-5, INV-FARM-4
     it("rejects non-positive area, unknown fields, and invalid certificate URLs at DTO and DB layers", async () => {
       const farm = await createFarm(setup.db);
 
@@ -827,7 +815,6 @@ describe("Farms Integration", () => {
       }
     });
 
-    // Invariant: INV-PLOT-2
     it("enforces unique active plotCode under concurrency and permits reuse after soft delete", async () => {
       const farm = await createFarm(setup.db);
 
@@ -939,7 +926,6 @@ describe("Farms Integration", () => {
       }
     });
 
-    // Invariant: INV-PLOT-4
     it("blocks soft delete when planning or active seasons exist and succeeds when only harvested seasons remain", async () => {
       const farm = await createFarm(setup.db);
       const activeSeasonPlot = await createPlot(setup.db, { farmId: farm.id });

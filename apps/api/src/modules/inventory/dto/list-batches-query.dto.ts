@@ -8,9 +8,6 @@ import {
 } from "@/common/schemas/zod-primitives";
 import { BATCH_SORT_OPTIONS } from "../inventory.constant";
 
-/**
- * Zod schema for paginated inventory batch listing (`GET /api/v1/batches`).
- */
 export const listBatchesQuerySchema = z
   .object({
     productId: zUuidV7().optional(),
@@ -23,12 +20,8 @@ export const listBatchesQuerySchema = z
   })
   .strict();
 
-/** Validated batch listing query parameters. */
 export type ListBatchesQuery = z.infer<typeof listBatchesQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/batches`.
- */
 export class ListBatchesQueryDto extends createZodDto(listBatchesQuerySchema) {
   public static readonly zodSchema = listBatchesQuerySchema;
 }

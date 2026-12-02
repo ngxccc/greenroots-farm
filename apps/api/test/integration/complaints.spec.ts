@@ -155,7 +155,6 @@ describe("Complaints Integration", () => {
 
   describe("POST /api/v1/orders/:id/complaints", () => {
     it("creates a pending complaint for an owned delivered order within 24 hours", async () => {
-      // Invariant: INV-CMP-2
       const { order, items } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -193,7 +192,6 @@ describe("Complaints Integration", () => {
     });
 
     it("stamps deliveredAt on shipping-to-delivered transition and allows complaint after completed within 24h", async () => {
-      // Invariant: INV-CMP-2
       const { order, items } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.SHIPPING,
@@ -243,7 +241,6 @@ describe("Complaints Integration", () => {
     });
 
     it("returns not-found when order belongs to another customer", async () => {
-      // Invariant: INV-CMP-1
       const { order, items } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -290,7 +287,6 @@ describe("Complaints Integration", () => {
     });
 
     it("rejects complaint submitted more than 24 hours after deliveredAt", async () => {
-      // Invariant: INV-CMP-2
       const { order, items } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -314,7 +310,6 @@ describe("Complaints Integration", () => {
     });
 
     it("rejects duplicate complaint submission for the same order", async () => {
-      // Invariant: INV-CMP-3
       const { order, items } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -369,7 +364,6 @@ describe("Complaints Integration", () => {
     });
 
     it("rejects invalid media constraints reported by server-side Cloudinary verification", async () => {
-      // Invariant: INV-CMP-4
       const { order, items } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -444,7 +438,6 @@ describe("Complaints Integration", () => {
     });
 
     it("allows only one complaint under concurrent submissions for the same order", async () => {
-      // Invariant: INV-CMP-3
       const { order, items } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -478,7 +471,6 @@ describe("Complaints Integration", () => {
     });
 
     it("omits internal staff attribution fields from customer ComplaintDto", async () => {
-      // Invariant: INV-CMP-8
       const { order, items } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -507,7 +499,6 @@ describe("Complaints Integration", () => {
 
   describe("GET /api/v1/complaints", () => {
     it("permits sales, admin, and super_admin and rejects non-triage roles", async () => {
-      // Invariant: INV-CMP-5
       await request(app.getHttpServer()).get("/api/v1/complaints").expect(401);
       await request(app.getHttpServer())
         .get("/api/v1/complaints")
@@ -533,7 +524,6 @@ describe("Complaints Integration", () => {
     });
 
     it("returns paginated hydrated staff projections sorted newest first and supports filters", async () => {
-      // Invariant: INV-CMP-8
       const { order: order1 } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -615,7 +605,6 @@ describe("Complaints Integration", () => {
 
   describe("PATCH /api/v1/complaints/:id/triage", () => {
     it("permits sales, admin, and super_admin and rejects non-triage roles", async () => {
-      // Invariant: INV-CMP-5
       const seedPendingComplaint = async () => {
         const { order } = await createOrder(setup.db, {
           customerId,
@@ -679,7 +668,6 @@ describe("Complaints Integration", () => {
     });
 
     it("transitions pending complaint to triaged and blocks subsequent triage", async () => {
-      // Invariant: INV-CMP-6
       const { order } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -737,7 +725,6 @@ describe("Complaints Integration", () => {
     });
 
     it("requires valid HTML-stripped triageNote when rejecting a pending complaint", async () => {
-      // Invariant: INV-CMP-7
       const { order } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -791,7 +778,6 @@ describe("Complaints Integration", () => {
     });
 
     it("allows only one triage under concurrent requests for the same pending complaint", async () => {
-      // Invariant: INV-CMP-6
       const { order } = await createOrder(setup.db, {
         customerId,
         orderStatus: OrderStatus.DELIVERED,
@@ -874,7 +860,6 @@ describe("Complaints Integration", () => {
     }
 
     it("restricts resolution to admin and super_admin and requires an idempotency key", async () => {
-      // Invariant: INV-CMP-9
       const { complaintId } = await seedTriagedComplaint();
       const idempotencyKey = crypto.randomUUID();
       const payload = {
@@ -945,7 +930,6 @@ describe("Complaints Integration", () => {
     });
 
     it("rejects refund when order is not paid or refundAmountVnd exceeds order total", async () => {
-      // Invariant: INV-CMP-11
       const unpaid = await seedTriagedComplaint({
         paymentStatus: PaymentStatus.PENDING,
         paymentMethod: PaymentMethod.COD,
@@ -987,7 +971,6 @@ describe("Complaints Integration", () => {
     });
 
     it("records full bank_transfer refund ledger, updates order paymentStatus, and restores loyaltyPointsUsed", async () => {
-      // Invariant: INV-CMP-12
       const { order, complaintId } = await seedTriagedComplaint({
         paymentStatus: PaymentStatus.PAID,
         items: [{ productId, quantity: "2.00", unitPrice: 67_500 }],
@@ -1052,7 +1035,6 @@ describe("Complaints Integration", () => {
     });
 
     it("keeps order paid on partial bank_transfer refund and isolates loyalty_points refund from payments ledger", async () => {
-      // Invariant: INV-CMP-12
       const partial = await seedTriagedComplaint({
         paymentStatus: PaymentStatus.PAID,
         items: [{ productId, quantity: "2.00", unitPrice: 65_000 }],
@@ -1124,7 +1106,6 @@ describe("Complaints Integration", () => {
     });
 
     it("creates a zero-VND FEFO-allocated replacement order and rolls back on insufficient stock", async () => {
-      // Invariant: INV-CMP-13
       const { complaintId } = await seedTriagedComplaint({
         items: [{ productId, quantity: "3.00", unitPrice: 50_000 }],
       });
@@ -1270,7 +1251,6 @@ describe("Complaints Integration", () => {
     });
 
     it("serializes concurrent resolution attempts on the same triaged complaint", async () => {
-      // Invariant: INV-CMP-9, INV-CMP-10
       const { complaintId } = await seedTriagedComplaint({
         customerRewardPoints: 0,
       });

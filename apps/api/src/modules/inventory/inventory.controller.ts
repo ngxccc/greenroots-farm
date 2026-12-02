@@ -18,9 +18,6 @@ import {
 } from "./dto";
 import { INVENTORY_ROUTES } from "./inventory.routes";
 
-/**
- * Inventory inspection endpoints (`/api/v1/inventory`).
- */
 @ApiTags(INVENTORY_ROUTES.TAG)
 @Controller({ path: INVENTORY_ROUTES.INVENTORY_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

@@ -15,9 +15,6 @@ import {
   RESOLUTION_NOTE_MAX_LENGTH,
 } from "../complaints.constant";
 
-/**
- * Zod schema for a single replacement line item (`ADR-0046`).
- */
 export const resolveReplacementItemSchema = z
   .object({
     productId: zUuidV7().describe("Product UUIDv7 from the original order"),
@@ -34,10 +31,6 @@ export const resolveReplacementItemSchema = z
   })
   .strict();
 
-/**
- * Zod schema for Admin complaint resolution (`POST /api/v1/complaints/:id/resolve`, `ADR-0046`).
- * Supports dual-channel refunds (`bank_transfer` or `loyalty_points`) and `0đ` FEFO replacements.
- */
 export const resolveComplaintSchema = z
   .object({
     resolution: z
@@ -127,12 +120,8 @@ export const resolveComplaintSchema = z
     }
   });
 
-/** Validated Admin resolution payload consumed by `ComplaintsService`. */
 export type ResolveComplaintInput = z.infer<typeof resolveComplaintSchema>;
 
-/**
- * Request body DTO for `POST /api/v1/complaints/:id/resolve`.
- */
 export class ResolveComplaintDto extends createZodDto(resolveComplaintSchema) {
   public static readonly zodSchema = resolveComplaintSchema;
 }

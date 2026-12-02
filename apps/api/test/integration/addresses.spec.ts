@@ -184,7 +184,6 @@ describe("Addresses Integration", () => {
       expect(envelope.data).toEqual([]);
     });
 
-    // Invariant: INV-ADDR-7
     it("rejects callers whose account is soft-deleted across all address endpoints", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -225,7 +224,6 @@ describe("Addresses Integration", () => {
       }
     });
 
-    // Invariant: INV-ADDR-4, INV-ADDR-8
     it("returns only the caller addresses ordered with default first and without coordinate fields", async () => {
       const owner = await createAuthenticatedUser(db, jwtService);
       const other = await createAuthenticatedUser(db, jwtService);
@@ -267,7 +265,6 @@ describe("Addresses Integration", () => {
   });
 
   describe("POST /api/v1/users/me/addresses", () => {
-    // Invariant: INV-ADDR-1, INV-ADDR-2, INV-ADDR-8
     it("creates the first address as default with server-derived district centroid", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -302,7 +299,6 @@ describe("Addresses Integration", () => {
       expect(persisted?.longitude).toBe(QUAN_7.longitude.toFixed(8));
     });
 
-    // Invariant: INV-ADDR-1
     it("rejects client-supplied latitude, longitude, city, userId, and unknown fields", async () => {
       const { authHeader } = await createAuthenticatedUser(db, jwtService);
 
@@ -331,7 +327,6 @@ describe("Addresses Integration", () => {
       }
     });
 
-    // Invariant: INV-ADDR-1
     it("rejects unknown placeId values with unprocessable entity error", async () => {
       const { authHeader } = await createAuthenticatedUser(db, jwtService);
 
@@ -361,7 +356,6 @@ describe("Addresses Integration", () => {
       expect(body.invalidParams?.[0]?.code).toBe(API_ERROR_CODES.REQUIRED);
     });
 
-    // Invariant: INV-ADDR-3
     it("rejects an eleventh address without inserting a row", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -391,7 +385,6 @@ describe("Addresses Integration", () => {
       expect(rows).toHaveLength(BUSINESS_RULES.MAX_USER_ADDRESSES);
     });
 
-    // Invariant: INV-ADDR-2
     it("creates two concurrent first addresses cleanly with exactly one default", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -420,7 +413,6 @@ describe("Addresses Integration", () => {
       expect(rows.filter((r) => r.isDefault)).toHaveLength(1);
     });
 
-    // Invariant: INV-ADDR-3
     it("enforces the 10-address cap when two concurrent creates race at nine addresses", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -456,7 +448,6 @@ describe("Addresses Integration", () => {
   });
 
   describe("PATCH /api/v1/users/me/addresses/:id", () => {
-    // Invariant: INV-ADDR-6
     it("updates fields and recomputes district and centroid coordinates on district change", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -493,7 +484,6 @@ describe("Addresses Integration", () => {
       expect(persisted?.longitude).toBe(THU_DUC.longitude.toFixed(8));
     });
 
-    // Invariant: INV-ADDR-1
     it("rejects unknown placeId values when updating an address", async () => {
       const { authHeader } = await createAuthenticatedUser(db, jwtService);
       const created = await createAddressViaApi(authHeader);
@@ -537,7 +527,6 @@ describe("Addresses Integration", () => {
       }
     });
 
-    // Invariant: INV-ADDR-4
     it("returns not found when updating another user address", async () => {
       const owner = await createAuthenticatedUser(db, jwtService);
       const attacker = await createAuthenticatedUser(db, jwtService);
@@ -556,7 +545,6 @@ describe("Addresses Integration", () => {
   });
 
   describe("PATCH /api/v1/users/me/addresses/:id/default", () => {
-    // Invariant: INV-ADDR-2
     it("keeps the address as default idempotently when already default", async () => {
       const { authHeader } = await createAuthenticatedUser(db, jwtService);
       const created = await createAddressViaApi(authHeader);
@@ -582,7 +570,6 @@ describe("Addresses Integration", () => {
       }
     });
 
-    // Invariant: INV-ADDR-2
     it("keeps exactly one default address under two concurrent default requests", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -623,7 +610,6 @@ describe("Addresses Integration", () => {
       expect(defaults[0]?.id).not.toBe(addr1.id);
     });
 
-    // Invariant: INV-ADDR-4
     it("returns not found when defaulting another user address", async () => {
       const owner = await createAuthenticatedUser(db, jwtService);
       const attacker = await createAuthenticatedUser(db, jwtService);
@@ -652,7 +638,6 @@ describe("Addresses Integration", () => {
       }
     });
 
-    // Invariant: INV-ADDR-5
     it("promotes the most recently created remaining address when deleting the default", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -683,7 +668,6 @@ describe("Addresses Integration", () => {
       expect(promoted?.id).toBe(newest.id);
     });
 
-    // Invariant: INV-ADDR-2
     it("hard-deletes the sole address without failing default continuity and preserves order and subscription snapshots", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -764,7 +748,6 @@ describe("Addresses Integration", () => {
       expect(persistedOrder?.shippingAddress).toBe(snapshotText);
     });
 
-    // Invariant: INV-ADDR-4
     it("returns not found when deleting another user address", async () => {
       const owner = await createAuthenticatedUser(db, jwtService);
       const attacker = await createAuthenticatedUser(db, jwtService);
@@ -780,7 +763,6 @@ describe("Addresses Integration", () => {
       );
     });
 
-    // Invariant: INV-ADDR-2
     it("preserves single-default invariant when deleting the default concurrently with switching default", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,

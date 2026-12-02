@@ -4,17 +4,8 @@ import type { DrizzleTx } from "@/database/database.module";
 import { staffAuditLogs } from "@/database/schemas";
 import type { StaffAuditRecordInput } from "./users.interface";
 
-/**
- * Writes append-only `staff_audit_logs` records inside the caller's database transaction.
- */
 @Injectable()
 export class AuditService {
-  /**
-   * Builds a redacted audit snapshot containing only non-credential staff fields.
-   *
-   * @param source Staff projection source row.
-   * @returns Redacted snapshot safe for JSONB persistence.
-   */
   toSnapshot(source: StaffAuditSnapshot): StaffAuditSnapshot {
     return {
       email: source.email,
@@ -25,12 +16,6 @@ export class AuditService {
     };
   }
 
-  /**
-   * Persists exactly one immutable `staff_audit_logs` entry inside `tx`.
-   *
-   * @param tx Active database transaction.
-   * @param input Audit log entry payload.
-   */
   async recordStaffAudit(
     tx: DrizzleTx,
     input: StaffAuditRecordInput,

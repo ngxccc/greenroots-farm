@@ -12,9 +12,6 @@ import {
   SUBSCRIPTION_PLAN_SLUG_REGEX,
 } from "../subscriptions.constant";
 
-/**
- * Validates a strict lowercase kebab-case subscription plan slug (1..255 chars).
- */
 export function zSubscriptionPlanSlug() {
   return z
     .string()
@@ -26,9 +23,6 @@ export function zSubscriptionPlanSlug() {
     .meta({ example: "goi-rau-gia-dinh-1-thang" });
 }
 
-/**
- * Zod schema for creating a subscription plan (`POST /api/v1/subscription-plans`).
- */
 export const createSubscriptionPlanSchema = z
   .object({
     name: zSanitizedString({ min: 1, max: 255 }),
@@ -51,16 +45,10 @@ export const createSubscriptionPlanSchema = z
   })
   .strict();
 
-/**
- * Validated payload for creating a subscription plan.
- */
 export type CreateSubscriptionPlanInput = z.infer<
   typeof createSubscriptionPlanSchema
 >;
 
-/**
- * Request body DTO for `POST /api/v1/subscription-plans`.
- */
 export class CreateSubscriptionPlanDto extends createZodDto(
   createSubscriptionPlanSchema,
 ) {

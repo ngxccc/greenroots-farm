@@ -9,9 +9,6 @@ import { ProfileService } from "./profile.service";
 import { StaffController } from "./staff.controller";
 import { StaffService } from "./staff.service";
 
-/**
- * Users module (profiles, staff management, address book).
- */
 @Module({
   imports: [AuthModule, GeocodingModule],
   controllers: [ProfileController, AddressController, StaffController],

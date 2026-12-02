@@ -4,9 +4,6 @@ import { FarmingActionType } from "@greenroots/shared";
 import { zNumericString } from "@/common/schemas/zod-primitives";
 import { FARMING_LOG_SORT_OPTIONS } from "../farms.constant";
 
-/**
- * Zod schema for paginated farming log listing query parameters (`GET /api/v1/seasons/:id/logs`).
- */
 export const listFarmingLogsQuerySchema = z
   .object({
     actionType: z.enum(FarmingActionType).optional(),
@@ -16,14 +13,8 @@ export const listFarmingLogsQuerySchema = z
   })
   .strict();
 
-/**
- * Validated query parameters for listing farming logs of a season.
- */
 export type ListFarmingLogsQuery = z.infer<typeof listFarmingLogsQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/seasons/:id/logs`.
- */
 export class ListFarmingLogsQueryDto extends createZodDto(
   listFarmingLogsQuerySchema,
 ) {

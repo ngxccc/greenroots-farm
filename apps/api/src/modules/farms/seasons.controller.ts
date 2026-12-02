@@ -42,9 +42,6 @@ import {
 import { FARMS_ROUTES } from "./farms.routes";
 import { SeasonsService } from "./seasons.service";
 
-/**
- * Cultivation seasons lifecycle endpoints (`/api/v1/seasons`).
- */
 @ApiTags(FARMS_ROUTES.TAG)
 @Controller({ path: FARMS_ROUTES.SEASONS_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

@@ -47,9 +47,8 @@ describe("TokenCleanupService", () => {
 
       try {
         service.onApplicationShutdown();
-        expect(clearIntervalMock).toHaveBeenCalledTimes(0); // timer was null initially
+        expect(clearIntervalMock).toHaveBeenCalledTimes(0);
 
-        // Set timer and test clearing
         (service as unknown as { timer: unknown }).timer = 123;
         service.onApplicationShutdown();
         expect(clearIntervalMock).toHaveBeenCalledTimes(1);

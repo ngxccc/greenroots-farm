@@ -87,7 +87,6 @@ describe("CategoriesService", () => {
 
   describe("createCategory", () => {
     it("rejects assigning a child category as parent to enforce two-level depth", async () => {
-      // Invariant: INV-CAT-2
       mockDb.setSelectResultsQueue([[{ id: childId, parentId: rootId }]]);
 
       try {
@@ -167,7 +166,6 @@ describe("CategoriesService", () => {
 
   describe("updateCategory", () => {
     it("rejects self-parenting before acquiring locks", async () => {
-      // Invariant: INV-CAT-2
       try {
         await service.updateCategory(rootId, { parentId: rootId });
         expect.unreachable("Expected UnprocessableEntityException");
@@ -181,7 +179,6 @@ describe("CategoriesService", () => {
     });
 
     it("rejects assigning a parent to a category that already owns live child categories", async () => {
-      // Invariant: INV-CAT-2
       const otherRootId = "019fa8bc-8f4d-7000-b366-e691f45cfb12";
       mockDb.setSelectResultsQueue([
         [
@@ -206,7 +203,6 @@ describe("CategoriesService", () => {
 
   describe("deleteCategory", () => {
     it("rejects deletion when live child categories exist", async () => {
-      // Invariant: INV-CAT-3
       mockDb.setSelectResultsQueue([[{ id: rootId }], [{ id: childId }]]);
 
       try {
@@ -222,7 +218,6 @@ describe("CategoriesService", () => {
     });
 
     it("rejects deletion when non-deleted products exist", async () => {
-      // Invariant: INV-CAT-3
       const productId = "019fa8bc-8f4d-7000-b366-e691f45cfb20";
       mockDb.setSelectResultsQueue([[{ id: rootId }], [], [{ id: productId }]]);
 

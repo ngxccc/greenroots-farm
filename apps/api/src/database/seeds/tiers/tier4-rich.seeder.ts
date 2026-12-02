@@ -77,7 +77,6 @@ import {
   type SeedPrng,
 } from "../utils/seed-prng.util";
 
-/** Row counts inserted by the Tier 4 rich seeder. */
 export interface Tier4RichResult {
   users: number;
   plots: number;
@@ -97,7 +96,6 @@ export interface Tier4RichResult {
   complaints: number;
 }
 
-/** Zeroed Tier 4 result used when running the `baseline` profile. */
 export const EMPTY_TIER4_RESULT: Tier4RichResult = {
   users: 0,
   plots: 0,
@@ -1251,13 +1249,6 @@ function buildOrdersAndComplaints(params: {
   };
 }
 
-/**
- * Tier 4 - rich QA, analytics, and raw-SQL practice dataset.
- *
- * @param db Drizzle database or transaction client.
- * @param options Scale multiplier, PRNG seed, and optional pre-hashed password.
- * @returns Counts of all inserted Tier 4 rows.
- */
 export async function seedTier4Rich(
   db: DrizzleDB,
   options: { scale: number; seed: number; passwordHash?: string },

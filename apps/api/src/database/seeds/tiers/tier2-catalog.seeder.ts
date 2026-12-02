@@ -30,10 +30,6 @@ interface Tier2Result {
   subscriptionPlans: number;
 }
 
-/**
- * Tier 2 - catalog and farm operations: plots, seasons, categories, products,
- * FEFO batches, immutable farming logs, write-offs and subscription plans.
- */
 export async function seedTier2Catalog(db: DrizzleDB): Promise<Tier2Result> {
   const cloudName = env.CLOUDINARY_CLOUD_NAME;
 

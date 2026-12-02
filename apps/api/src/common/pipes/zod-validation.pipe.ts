@@ -62,9 +62,6 @@ function formatValueList(values: unknown): string {
   return "";
 }
 
-/**
- * Checks if a Zod issue has an explicit custom message provided by the developer.
- */
 export function isCustomZodMessage(issue: ZodIssue): boolean {
   const msg = issue.message;
   if (!msg) return false;
@@ -84,10 +81,6 @@ const VALIDATION_CODE_REASONS: Partial<Record<string, string>> = {
     MESSAGES.VALIDATION.FARM_SHIPPING_FREE_THRESHOLD_INVALID,
 };
 
-/**
- * Maps a Zod issue into a standardized machine error code, English developer reason,
- * and dynamic constraint metadata for client-side interpolation.
- */
 export function formatZodIssue(issue: ZodIssue): FormattedZodIssue {
   const issueRecord = issue as unknown as Record<string, unknown>;
 
@@ -277,16 +270,10 @@ export function formatZodIssue(issue: ZodIssue): FormattedZodIssue {
   }
 }
 
-/**
- * Returns the human-readable English reason for a Zod issue.
- */
 export function formatZodIssueReason(issue: ZodIssue): string {
   return formatZodIssue(issue).reason;
 }
 
-/**
- * Formats a Zod issue path into dot/bracket notation (`items[2].price`).
- */
 export function formatZodIssuePath(path?: readonly PropertyKey[]): string {
   if (!path || path.length === 0) return "";
 
@@ -299,10 +286,6 @@ export function formatZodIssuePath(path?: readonly PropertyKey[]): string {
   }, "");
 }
 
-/**
- * Validates request payloads with Zod and converts issues into RFC 9457
- * `invalidParams` entries with standardized error codes, English reasons, and interpolation metadata.
- */
 @Injectable()
 export class ZodValidationPipe implements PipeTransform {
   constructor(@Optional() private readonly schema?: ZodType) {}

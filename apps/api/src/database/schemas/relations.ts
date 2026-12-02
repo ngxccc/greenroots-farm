@@ -12,10 +12,6 @@ import { subscriptionPlans, subscriptions } from "./subscription.schema";
 import { payments } from "./payment.schema";
 import { complaints } from "./complaint.schema";
 
-/**
- * Drizzle v1 relational metadata for all 19 tables.
- * Explicit aliases disambiguate multiple FKs that point at `users`.
- */
 export const schemaRelations = defineRelations(
   {
     users,

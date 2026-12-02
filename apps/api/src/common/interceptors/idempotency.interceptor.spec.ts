@@ -180,7 +180,6 @@ describe("IdempotencyInterceptor", () => {
       ]);
     });
 
-    // Invariant: INV-IDEMP-1
     it("returns cached response and skips handler execution when request is replayed with Idempotency-Key header", async () => {
       const cachedService = {
         acquire: () =>
@@ -217,7 +216,6 @@ describe("IdempotencyInterceptor", () => {
       expect(result).toEqual({ orderId: "cached-123" });
     });
 
-    // Invariant: INV-IDEMP-5
     it("releases key when downstream handler throws an error and Idempotency-Key header is present", () => {
       const interceptor = new IdempotencyInterceptor(
         mockService,

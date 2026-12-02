@@ -13,12 +13,6 @@ const DEV_JWT_ACCESS_SECRET = "greenroots-dev-access-secret-min-32-chars";
 
 const LOOPBACK_HOSTNAMES = new Set(["localhost", "::1", "[::1]", "0.0.0.0"]);
 
-/**
- * Checks whether a URL hostname targets a loopback or unspecified local address.
- *
- * @param hostname Parsed URL hostname.
- * @returns `true` when the hostname is a loopback or `.localhost` address.
- */
 export function isLoopbackHostname(hostname: string): boolean {
   const normalized = hostname.toLowerCase();
   return (
@@ -28,13 +22,6 @@ export function isLoopbackHostname(hostname: string): boolean {
   );
 }
 
-/**
- * Validates and normalizes `STOREFRONT_URL` to a canonical HTTP(S) origin without
- * credentials, trailing slashes, path prefixes, query strings, or hash fragments.
- *
- * @param rawUrl Raw URL string supplied from environment configuration.
- * @returns Normalized URL origin (`scheme://host[:port]`).
- */
 export function normalizeStorefrontOrigin(rawUrl: string): string {
   const parsed = new URL(rawUrl);
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
@@ -54,14 +41,6 @@ export function normalizeStorefrontOrigin(rawUrl: string): string {
   return parsed.origin;
 }
 
-/**
- * Resolves the canonical public storefront origin for link and QR URL generation,
- * failing closed in production when the origin is non-HTTPS or loopback.
- *
- * @param rawUrl Configured `STOREFRONT_URL` string.
- * @param nodeEnv Active `NODE_ENV` value.
- * @returns Normalized storefront origin safe for the active environment.
- */
 export function resolvePublicStorefrontOrigin(
   rawUrl: string,
   nodeEnv: string,
@@ -81,12 +60,6 @@ export function resolvePublicStorefrontOrigin(
   return origin;
 }
 
-/**
- * Validated process environment for the API process and CLI tooling.
- *
- * Defaults keep local tooling (type-check, unit tests, drizzle-kit) runnable
- * without a populated `.env`; real deployments inject values through Doppler.
- */
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   NODE_ENV: z.enum(NODE_ENVIRONMENTS).default("development"),
@@ -169,10 +142,6 @@ const envSchema = z.object({
 
 export type ApiEnvironment = z.infer<typeof envSchema>;
 
-/**
- * Parses and validates API environment variables, failing fast in production
- * when required secrets or integration credentials are missing or use dev defaults.
- */
 export function parseApiEnvironment(
   rawEnv: Record<string, string | undefined>,
 ): ApiEnvironment {

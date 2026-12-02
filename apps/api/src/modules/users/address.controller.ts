@@ -41,9 +41,6 @@ import {
 } from "./dto";
 import { USERS_ROUTES } from "./users.routes";
 
-/**
- * Self-service customer address book endpoints (`/api/v1/users/me/addresses`).
- */
 @ApiTags(USERS_ROUTES.TAG)
 @Controller({ path: USERS_ROUTES.BASE, version: "1" })
 @ApiAuth(UserRole.CUSTOMER)

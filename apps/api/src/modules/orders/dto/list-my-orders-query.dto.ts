@@ -4,9 +4,6 @@ import { OrderStatus } from "@greenroots/shared";
 import { zNumericString } from "@/common/schemas/zod-primitives";
 import { ORDER_SORT_OPTIONS } from "../orders.constant";
 
-/**
- * Zod schema for paginated customer order history (`GET /api/v1/orders/me`).
- */
 export const listMyOrdersQuerySchema = z
   .object({
     status: z.enum(OrderStatus).optional(),
@@ -48,12 +45,8 @@ export const listMyOrdersQuerySchema = z
     },
   );
 
-/** Validated query parameters for customer order history. */
 export type ListMyOrdersQuery = z.infer<typeof listMyOrdersQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/orders/me`.
- */
 export class ListMyOrdersQueryDto extends createZodDto(
   listMyOrdersQuerySchema,
 ) {

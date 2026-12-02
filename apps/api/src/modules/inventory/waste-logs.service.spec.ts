@@ -116,7 +116,6 @@ describe("WasteLogsService", () => {
   });
 
   describe("createWasteLog", () => {
-    // Invariant: INV-WASTE-1, INV-WASTE-2
     it("creates a pending waste proposal when unallocated batch stock covers the request", async () => {
       const joined = buildJoinedRow({ availableQuantity: "10.00" });
       mockDb.setSelectResultsQueue([
@@ -209,7 +208,6 @@ describe("WasteLogsService", () => {
       );
     });
 
-    // Invariant: INV-WASTE-2
     it("rejects proposal when discarded quantity exceeds available stock minus pending logs", async () => {
       mockDb.setSelectResultsQueue([
         [
@@ -313,7 +311,6 @@ describe("WasteLogsService", () => {
   });
 
   describe("approveWasteLog", () => {
-    // Invariant: INV-WASTE-2
     it("deducts available quantity and transitions depleted in_stock and near_expiry batches to sold_out", async () => {
       for (const initialBatchStatus of [
         BatchStatus.IN_STOCK,
@@ -415,7 +412,6 @@ describe("WasteLogsService", () => {
       );
     });
 
-    // Invariant: INV-WASTE-3
     it("forbids reporter from approving their own waste log proposal", async () => {
       mockDb.setSelectResultsQueue([
         [
@@ -436,7 +432,6 @@ describe("WasteLogsService", () => {
       );
     });
 
-    // Invariant: INV-WASTE-4
     it("throws conflict when waste log has already been reviewed", async () => {
       mockDb.setSelectResultsQueue([
         [
@@ -457,7 +452,6 @@ describe("WasteLogsService", () => {
       );
     });
 
-    // Invariant: INV-WASTE-2
     it("throws conflict without mutating state when batch available quantity dropped below proposal", async () => {
       mockDb.setSelectResultsQueue([
         [
@@ -488,7 +482,6 @@ describe("WasteLogsService", () => {
   });
 
   describe("rejectWasteLog", () => {
-    // Invariant: INV-WASTE-4
     it("marks pending waste log as rejected with reason and leaves batch stock untouched", async () => {
       const rejectedRow = buildJoinedRow({
         status: WasteLogStatus.REJECTED,
@@ -525,7 +518,6 @@ describe("WasteLogsService", () => {
       });
     });
 
-    // Invariant: INV-WASTE-3
     it("forbids reporter from rejecting their own waste log proposal", async () => {
       mockDb.setSelectResultsQueue([
         [

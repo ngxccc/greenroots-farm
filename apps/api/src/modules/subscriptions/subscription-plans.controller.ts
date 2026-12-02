@@ -25,9 +25,6 @@ import {
 } from "./dto";
 import { SubscriptionPlansService } from "./subscription-plans.service";
 
-/**
- * Public and backoffice endpoints for seasonal subscription plans (`/api/v1/subscription-plans`).
- */
 @ApiTags(SUBSCRIPTION_PLANS_ROUTES.TAG)
 @Controller({ path: SUBSCRIPTION_PLANS_ROUTES.BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

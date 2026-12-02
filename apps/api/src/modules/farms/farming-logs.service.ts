@@ -75,10 +75,6 @@ const FARMING_LOG_SORT_EXPRESSIONS = new Map<FarmingLogSortOption, SQL[]>([
   ["loggedAt:asc", [asc(farmingLogs.loggedAt), asc(farmingLogs.id)]],
 ]);
 
-/**
- * Manages append-only cultivation logs, phase-scoped action gates,
- * same-season correction linkage, and paginated timeline queries.
- */
 @Injectable()
 export class FarmingLogsService {
   constructor(
@@ -87,15 +83,6 @@ export class FarmingLogsService {
     private readonly traceCacheService: TraceCacheService,
   ) {}
 
-  /**
-   * Lists paginated farming logs for a cultivation season ordered deterministically
-   * by action timestamp (`loggedAt`), including staff summaries and bidirectional
-   * correction linkage.
-   *
-   * @param seasonId Target season UUIDv7.
-   * @param query Validated pagination, filter, and sort options.
-   * @returns Paginated farming log projections and pagination metadata.
-   */
   async listLogs(
     seasonId: string,
     query: ListFarmingLogsQuery,
@@ -191,15 +178,6 @@ export class FarmingLogsService {
     };
   }
 
-  /**
-   * Appends a new immutable farming log or correction entry to a season after
-   * acquiring `seasons ... FOR SHARE` (`seasons -> farming_logs` lock order).
-   *
-   * @param seasonId Target season UUIDv7.
-   * @param staffId Authenticated staff UUIDv7 from JWT `sub`.
-   * @param input Validated log creation payload.
-   * @returns Created farming log projection with staff and correction linkage.
-   */
   async createLog(
     seasonId: string,
     staffId: string,

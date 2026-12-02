@@ -40,9 +40,6 @@ export class ProfileService {
     };
   }
 
-  /**
-   * Returns the closed profile projection for an active, non-deleted subject.
-   */
   async getProfile(sub: string): Promise<UserProfile> {
     const [row] = await this.db
       .select(PROFILE_COLUMNS)
@@ -73,9 +70,6 @@ export class ProfileService {
     return values;
   }
 
-  /**
-   * Atomically updates self-editable profile fields (`fullName`, `phone`) in a single statement.
-   */
   async updateProfile(
     sub: string,
     patch: UpdateProfileInput,
@@ -112,14 +106,6 @@ export class ProfileService {
       .returning(columns);
   }
 
-  /**
-   * Transaction-scoped helper for updating `fullName`/`phone` without `rewardPoints` per ADR-0020.
-   *
-   * @param executor Active database client or transaction.
-   * @param userId Target user UUID.
-   * @param patch Partial profile fields (`fullName`, `phone`).
-   * @returns Updated rows projected without `rewardPoints`.
-   */
   async updateStaffProfileWithinTx(
     executor: DrizzleDB | DrizzleTx,
     userId: string,
@@ -133,14 +119,6 @@ export class ProfileService {
     ) as Promise<StaffUserRow[]>;
   }
 
-  /**
-   * Transaction-scoped helper for updating `fullName`/`phone` with full `PROFILE_COLUMNS`.
-   *
-   * @param executor Active database client or transaction.
-   * @param userId Target user UUID.
-   * @param patch Partial profile fields (`fullName`, `phone`).
-   * @returns Updated rows projected with `PROFILE_COLUMNS`.
-   */
   async updateProfileWithinTx(
     executor: DrizzleDB | DrizzleTx,
     userId: string,

@@ -1,11 +1,5 @@
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/**
- * Returns a `YYYY-MM-DD` date offset from today in UTC.
- *
- * Seeds must stay valid whenever they run: relative dates keep batches fresh
- * and subscriptions current instead of expiring on a hardcoded calendar day.
- */
 export function seedDate(offsetDays: number): string {
   const date = new Date();
   date.setUTCHours(0, 0, 0, 0);
@@ -13,7 +7,6 @@ export function seedDate(offsetDays: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** Returns a stable UTC timestamp offset from today by whole days. */
 export function seedTimestamp(
   offsetDays: number,
   hourUtc = 0,
@@ -24,13 +17,11 @@ export function seedTimestamp(
   return date;
 }
 
-/** Relative calendar dates used by the demo dataset. */
 export const SEED_DATES = {
   subscriptionStart: seedDate(-1),
   subscriptionEnd: seedDate(27),
 } as const;
 
-/** Relative timestamps used by the demo dataset. */
 export const SEED_TIMESTAMPS = {
   tomatoHarvest: seedTimestamp(-8, 21, 0),
   tomatoExpiry: seedTimestamp(6, 21, 0),

@@ -2,9 +2,6 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/**
- * Strips sensitive query parameter values and raw secret occurrences from error or log strings (`INV-GEO-2`).
- */
 export function redactQueryParamSecret(
   message: string,
   paramName: string,

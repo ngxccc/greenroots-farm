@@ -131,7 +131,6 @@ describe("Orders Concurrency Integration", () => {
   }
 
   describe("Concurrent Lock Ordering", () => {
-    // Invariant: INV-ORD-18, INV-ORD-19
     it("serializes ten parallel distinct-user checkouts across multiple batches in strict FEFO order", async () => {
       const now = Date.now();
       const nearBatch = await createBatch(setup.db, {
@@ -218,7 +217,6 @@ describe("Orders Concurrency Integration", () => {
       expect(freshAllocated).toBe(7);
     });
 
-    // Invariant: INV-ORD-19
     it("serializes concurrent loyalty checkouts and customer or staff cancellations on shared batches without deadlocks", async () => {
       const now = Date.now();
       const sharedBatch = await createBatch(setup.db, {
@@ -239,7 +237,6 @@ describe("Orders Concurrency Integration", () => {
         Array.from({ length: 4 }, () => createCustomerWithAddress(20_000)),
       );
 
-      // Seed 4 pending orders holding 8.00 kg total (2.00 kg remains)
       const initialOrders = await Promise.all(
         initialCustomers.map(async (session) => {
           const res = await request(app.getHttpServer())
@@ -258,7 +255,6 @@ describe("Orders Concurrency Integration", () => {
         }),
       );
 
-      // Race 2 customer self-cancels + 2 staff cancels + 4 new loyalty checkouts
       const cancelPromises = [
         request(app.getHttpServer())
           .post(`/api/v1/orders/${initialOrders[0]!.orderId}/cancel`)
@@ -300,7 +296,6 @@ describe("Orders Concurrency Integration", () => {
         expect([201, 409]).toContain(res.status);
       }
 
-      // Cancelled customers have their 20,000 points fully restored
       for (const { session } of initialOrders) {
         const [userRow] = await setup.db
           .select({ rewardPoints: users.rewardPoints })

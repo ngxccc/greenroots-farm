@@ -22,7 +22,7 @@ spyOn(Logger.prototype, "log").mockImplementation(() => undefined);
 spyOn(Logger.prototype, "debug").mockImplementation(() => undefined);
 spyOn(Logger.prototype, "verbose").mockImplementation(() => undefined);
 
-export const ORPHAN_SCHEMA_MAX_AGE_MS = 60 * 60 * 1000; // 1 hour
+export const ORPHAN_SCHEMA_MAX_AGE_MS = 60 * 60 * 1000;
 
 /**
  * Sweeps and purges leftover test schemas from crashed or interrupted test executions.
@@ -53,10 +53,6 @@ export async function cleanupOrphanTestSchemas(pool: Pool): Promise<void> {
   }
 }
 
-/**
- * Global pre-flight initialization hook executed before parallel test workers spawn.
- * Enforces Fail-Fast probe against offline Docker dependencies.
- */
 let isGlobalEnvInitialized = false;
 
 export async function setupGlobalTestEnvironment(): Promise<void> {
@@ -86,7 +82,6 @@ export async function setupGlobalTestEnvironment(): Promise<void> {
     return;
   }
 
-  // Layer 1: Fail-fast infrastructure probe
   const infra = await probeInfrastructure(500);
   if (!infra.isReady) {
     printInfrastructureFailureAlert(infra);

@@ -6,9 +6,6 @@ import { CategoriesService } from "./categories.service";
 import { ProductsController } from "./products.controller";
 import { ProductsService } from "./products.service";
 
-/**
- * Catalog module hosting categories and products CRUD plus public/backoffice read boundaries.
- */
 @Module({
   controllers: [
     CategoriesController,

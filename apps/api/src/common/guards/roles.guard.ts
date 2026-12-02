@@ -15,10 +15,6 @@ interface AuthenticatedRequest extends Request {
   user?: JwtPayload;
 }
 
-/**
- * Global role-based access control guard. Evaluates `@Roles(...)` metadata
- * after JwtAuthGuard has attached the authenticated payload.
- */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}

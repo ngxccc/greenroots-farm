@@ -3,9 +3,6 @@ import { z } from "zod";
 import { SubscriptionStatus } from "@greenroots/shared";
 import { zNumericString } from "@/common/schemas/zod-primitives";
 
-/**
- * Zod schema for paginated customer subscription history (`GET /api/v1/subscriptions/me`).
- */
 export const listMySubscriptionsQuerySchema = z
   .object({
     status: z.enum(SubscriptionStatus).optional(),
@@ -14,14 +11,10 @@ export const listMySubscriptionsQuerySchema = z
   })
   .strict();
 
-/** Validated query parameters for customer subscription history. */
 export type ListMySubscriptionsQuery = z.infer<
   typeof listMySubscriptionsQuerySchema
 >;
 
-/**
- * Query parameters DTO for `GET /api/v1/subscriptions/me`.
- */
 export class ListMySubscriptionsQueryDto extends createZodDto(
   listMySubscriptionsQuerySchema,
 ) {

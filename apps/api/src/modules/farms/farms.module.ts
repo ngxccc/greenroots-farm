@@ -11,10 +11,6 @@ import { TraceCacheService } from "./trace-cache.service";
 import { TraceController } from "./trace.controller";
 import { TraceService } from "./trace.service";
 
-/**
- * Farms module hosting singleton farm settings, cultivation plots, seasons,
- * append-only farming logs, and public QR batch traceability.
- */
 @Module({
   controllers: [
     FarmSettingsController,

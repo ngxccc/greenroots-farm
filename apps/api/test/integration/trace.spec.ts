@@ -132,7 +132,6 @@ describe("Traceability Integration", () => {
   });
 
   describe("GET /api/v1/trace/:batchCode", () => {
-    // Invariant: INV-TRACE-1
     it("returns redacted public provenance record without authentication and omits internal inventory and staff IDs", async () => {
       const farm = await createFarm(setup.db, {
         certificationUrl: `https://res.cloudinary.com/${activeCloudName}/image/upload/v1/farms/vietgap.png`,
@@ -222,7 +221,6 @@ describe("Traceability Integration", () => {
       expect(logRecord["staffId"]).toBeUndefined();
     });
 
-    // Invariant: INV-TRACE-2
     it("preserves null laboratory telemetry and certification URL when unset on plot and farm", async () => {
       const farm = await createFarm(setup.db, { certificationUrl: null });
       const plot = await createPlot(setup.db, {
@@ -253,7 +251,6 @@ describe("Traceability Integration", () => {
       expect(body.data.logsTruncated).toBe(false);
     });
 
-    // Invariant: INV-TRACE-3
     it("resolves historical traceability even after linked plot and product are soft-deleted and batch is sold out", async () => {
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });
@@ -300,7 +297,6 @@ describe("Traceability Integration", () => {
       ).toBe(BatchStatus.EXPIRED);
     });
 
-    // Invariant: INV-TRACE-4
     it("truncates timelines exceeding 200 entries to the latest 200 chronological logs while keeping correction linkage", async () => {
       const farm = await createFarm(setup.db);
       const plot = await createPlot(setup.db, { farmId: farm.id });
@@ -366,7 +362,6 @@ describe("Traceability Integration", () => {
         );
       }
 
-      // Invariant: INV-TRACE-6
       const missRes = await request(app.getHttpServer())
         .get("/api/v1/trace/BATCH-UNKNOWN-999")
         .expect(404);
@@ -387,7 +382,6 @@ describe("Traceability Integration", () => {
       );
     });
 
-    // Invariant: INV-TRACE-5
     it("invalidates cached batch traces immediately after post-harvest correction logs, plot updates, and farm settings updates", async () => {
       const farm = await createFarm(setup.db, {
         certificationUrl: `https://res.cloudinary.com/${activeCloudName}/image/upload/v1/farms/cert-v1.png`,
@@ -402,7 +396,6 @@ describe("Traceability Integration", () => {
         seasonId: season.id,
       });
 
-      // Warm positive Redis cache.
       await request(app.getHttpServer())
         .get(`/api/v1/trace/${batch.batchCode}`)
         .expect(200);
@@ -410,7 +403,6 @@ describe("Traceability Integration", () => {
         await appRedisClient.get(`${TRACE_CACHE_PREFIX}${batch.batchCode}`),
       ).not.toBeNull();
 
-      // 1. Appending a correction log on a harvested season invalidates the cached trace.
       await request(app.getHttpServer())
         .post(`/api/v1/seasons/${season.id}/logs`)
         .set(farmStaffHeader)
@@ -427,7 +419,6 @@ describe("Traceability Integration", () => {
         (afterLogRes.body as ApiResponse<TraceRecordSchema>).data.farmingLogs,
       ).toHaveLength(1);
 
-      // 2. Updating plot test telemetry invalidates the cached trace.
       await request(app.getHttpServer())
         .patch(`/api/v1/plots/${plot.id}`)
         .set(farmStaffHeader)
@@ -457,7 +448,6 @@ describe("Traceability Integration", () => {
           .certificationUrl,
       ).toBe(newCertUrl);
 
-      // 4. Transitioning season harvested -> completed invalidates the cached trace.
       await request(app.getHttpServer())
         .patch(`/api/v1/seasons/${season.id}`)
         .set(farmStaffHeader)
@@ -472,7 +462,6 @@ describe("Traceability Integration", () => {
           .status,
       ).toBe(SeasonStatus.COMPLETED);
 
-      // 5. Post-close correction on completed season invalidates the cached trace.
       await request(app.getHttpServer())
         .post(`/api/v1/seasons/${season.id}/logs`)
         .set(farmStaffHeader)
@@ -586,7 +575,6 @@ describe("Traceability Integration", () => {
       expect(selectSpy).toHaveBeenCalledTimes(2);
       selectSpy.mockRestore();
 
-      // Invariant: INV-TRACE-6
       const mgetSpy = spyOn(appRedisClient, "mget").mockRejectedValueOnce(
         new Error("Redis temporarily unavailable"),
       );

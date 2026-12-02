@@ -125,14 +125,6 @@ function readString(
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-/**
- * Global RFC 9457 (`application/problem+json`) exception filter.
- *
- * - Always returns a static `/errors/<slug>` problem type and machine error code.
- * - Maps PostgreSQL P0001 (trigger rejection) to HTTP 403.
- * - Maps PostgreSQL 23503 (foreign key violation) to HTTP 409.
- * - Maps PostgreSQL 23514 (check violation) to HTTP 422.
- */
 @Injectable()
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -252,10 +244,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       .json(problem);
   }
 
-  /**
-   * Replaces NestJS/Express framework-default messages with the
-   * centralized English detail for the status code.
-   */
   private normalizeDetail(detail: string, status: number): string {
     const isFrameworkDefault =
       detail === HTTP_TITLES[status] ||

@@ -24,7 +24,6 @@ describe("OrdersExpiryService", () => {
   });
 
   describe("onModuleInit", () => {
-    // Invariant: INV-ORD-22
     it("suppresses the interval scheduler when NODE_ENV is test", () => {
       const originalSetInterval = globalThis.setInterval;
       const setIntervalMock = mock(() => ({
@@ -113,7 +112,6 @@ describe("OrdersExpiryService", () => {
       expect(await firstRun).toBe(2);
     });
 
-    // Invariant: INV-EXP-4
     it("isolates order sweep failures from subscription sweep and sums expired counts", async () => {
       const errorMock = mock(() => undefined);
       (

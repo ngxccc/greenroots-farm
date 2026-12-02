@@ -7,9 +7,6 @@ import {
   waterTestResultInputSchema,
 } from "./create-plot.dto";
 
-/**
- * Zod schema for updating an existing cultivation plot (`PATCH /api/v1/plots/:id`).
- */
 export const updatePlotSchema = z
   .object({
     plotCode: zSanitizedString({ min: 1, max: 50 }).optional(),
@@ -29,14 +26,8 @@ export const updatePlotSchema = z
     },
   );
 
-/**
- * Validated partial update payload for `PATCH /api/v1/plots/:id`.
- */
 export type UpdatePlotInput = z.infer<typeof updatePlotSchema>;
 
-/**
- * Request body DTO for `PATCH /api/v1/plots/:id`.
- */
 export class UpdatePlotDto extends createZodDto(updatePlotSchema) {
   public static readonly zodSchema = updatePlotSchema;
 }

@@ -1,7 +1,3 @@
-/**
- * Time duration constants in seconds and milliseconds.
- * Eliminates magic numbers and repetitive arithmetic across the codebase.
- */
 export const TIME_IN_SECONDS = {
   SECOND: 1,
   MINUTE: 60,
@@ -18,5 +14,4 @@ export const TIME_IN_MS = {
   WEEK: 7 * 24 * 60 * 60 * 1_000,
 } as const;
 
-/** Canonical farm timezone for calendar-date comparisons and order/batch code dates. */
 export const VIETNAM_TIMEZONE = "Asia/Ho_Chi_Minh";

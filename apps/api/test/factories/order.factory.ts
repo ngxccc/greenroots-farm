@@ -41,10 +41,6 @@ export interface CreateOrderOptions {
 
 /**
  * Inserts an order, its line items, and its initial payment record for integration tests.
- *
- * @param db Drizzle database client.
- * @param options Order attributes and line items.
- * @returns Persisted `order` and `items` rows.
  */
 export async function createOrder(
   db: DrizzleDB,

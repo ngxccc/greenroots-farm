@@ -38,9 +38,6 @@ import {
 import { StaffService } from "./staff.service";
 import { USERS_ROUTES } from "./users.routes";
 
-/**
- * Staff directory, onboarding, role/status governance, and credential-reset endpoints (`/api/v1/admin/users`).
- */
 @ApiTags(USERS_ROUTES.ADMIN_TAG)
 @Controller({ path: USERS_ROUTES.ADMIN_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

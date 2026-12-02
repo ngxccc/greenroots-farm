@@ -1,7 +1,3 @@
-/**
- * Developer-facing RFC 9457 English messages and status descriptions.
- * User-facing localized copy is mapped on the client via @greenroots/shared API_ERROR_DICTIONARY.
- */
 export const MESSAGES = {
   COMMON: {
     SUCCESS: "Operation completed successfully.",
@@ -326,9 +322,6 @@ export const MESSAGES = {
   },
 } as const;
 
-/**
- * Static RFC 9457 problem type slugs served under `/errors/<slug>`.
- */
 export const ERROR_SLUGS = {
   BAD_REQUEST: "bad-request",
   UNAUTHORIZED: "unauthorized",

@@ -190,7 +190,6 @@ describe("Orders Checkout Integration", () => {
         initialQuantity: "10.00",
         availableQuantity: "4.00",
       }),
-      // Expired batch must be ignored in live stock aggregation
       createBatch(
         setup.db,
         BatchMother.expired({
@@ -254,7 +253,6 @@ describe("Orders Checkout Integration", () => {
   });
 
   describe("POST /api/v1/orders/validate-cart", () => {
-    // Invariant: INV-ORD-1, INV-ORD-4
     it("normalizes duplicate items, recomputes catalog prices, returns stock, shipping, loyalty cap, and MOV status", async () => {
       const res = await request(app.getHttpServer())
         .post("/api/v1/orders/validate-cart")
@@ -273,7 +271,6 @@ describe("Orders Checkout Integration", () => {
 
       const payload = (res.body as ApiResponse<ValidateCartResponse>).data;
 
-      // regular: 1.5 * 80,000 = 120,000; markdown: 1 * 35,000 = 35,000 -> subtotal = 155,000
       expect(payload.subtotalVnd).toBe(155_000);
       expect(payload.minOrderValueVnd).toBe(50_000);
       expect(payload.meetsMinOrderValue).toBe(true);
@@ -402,7 +399,6 @@ describe("Orders Checkout Integration", () => {
       );
     });
 
-    // Invariant: INV-ORD-1, INV-ORD-4, INV-ORD-5, INV-ORD-18
     it("creates COD order atomically with pending confirmation status, payment ledger row, loyalty cap, and FEFO batch allocation", async () => {
       const idempotencyKey = randomUUID();
 
@@ -412,12 +408,12 @@ describe("Orders Checkout Integration", () => {
         .set("Idempotency-Key", idempotencyKey)
         .send({
           items: [
-            { productId: regularProductId, quantity: 2 }, // 160,000
-            { productId: markdownProductId, quantity: 1 }, // 35,000
+            { productId: regularProductId, quantity: 2 },
+            { productId: markdownProductId, quantity: 1 },
           ],
           addressId: deliverableAddressId,
-          loyaltyPoints: 90_000, // exceeds balance 50,000
-          clientTotalVnd: 1, // tampered client total ignored
+          loyaltyPoints: 90_000,
+          clientTotalVnd: 1,
         })
         .expect(201);
 
@@ -441,14 +437,12 @@ describe("Orders Checkout Integration", () => {
         /^https:\/\/res\.cloudinary\.com\//,
       );
 
-      // Verify customer rewardPoints decremented
       const [userRow] = await setup.db
         .select({ rewardPoints: users.rewardPoints })
         .from(users)
         .where(eq(users.id, customerId));
       expect(userRow?.rewardPoints).toBe(0);
 
-      // Verify paired payments ledger row created
       const [paymentRow] = await setup.db
         .select()
         .from(payments)
@@ -507,7 +501,6 @@ describe("Orders Checkout Integration", () => {
       );
     });
 
-    // Invariant: INV-ORD-18
     it("marks a depleted batch as sold_out when checkout consumes its remaining quantity", async () => {
       await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
@@ -536,7 +529,6 @@ describe("Orders Checkout Integration", () => {
       expect(batchRow?.status).toBe(BatchStatus.SOLD_OUT);
     });
 
-    // Invariant: INV-ORD-4
     it("caps loyalty deduction at merchandise subtotal without deducting shipping fee", async () => {
       await setup.db
         .update(users)
@@ -548,7 +540,7 @@ describe("Orders Checkout Integration", () => {
         .set(customerHeader)
         .set("Idempotency-Key", randomUUID())
         .send({
-          items: [{ productId: regularProductId, quantity: 2 }], // 160,000
+          items: [{ productId: regularProductId, quantity: 2 }],
           loyaltyPoints: 500_000,
         })
         .expect(201);
@@ -567,14 +559,13 @@ describe("Orders Checkout Integration", () => {
       expect(userRow?.rewardPoints).toBe(340_000);
     });
 
-    // Invariant: INV-ORD-2
     it("rejects orders below minimum order value and persists no rows", async () => {
       const res = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
         .set(customerHeader)
         .set("Idempotency-Key", randomUUID())
         .send({
-          items: [{ productId: markdownProductId, quantity: 1 }], // 1 * 35,000 = 35,000 < 50,000
+          items: [{ productId: markdownProductId, quantity: 1 }],
         })
         .expect(422);
 
@@ -591,7 +582,6 @@ describe("Orders Checkout Integration", () => {
       expect(persistedOrders).toHaveLength(0);
     });
 
-    // Invariant: INV-ORD-3
     it("rejects undeliverable addresses outside delivery radius with maximum radius parameter", async () => {
       const res = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
@@ -616,7 +606,7 @@ describe("Orders Checkout Integration", () => {
         .set(customerHeader)
         .set("Idempotency-Key", randomUUID())
         .send({
-          items: [{ productId: regularProductId, quantity: 6 }], // available is 5
+          items: [{ productId: regularProductId, quantity: 6 }],
         })
         .expect(409);
 
@@ -658,7 +648,6 @@ describe("Orders Checkout Integration", () => {
       expect(problem.code).toBe(API_ERROR_CODES.ADDRESS_NOT_FOUND);
     });
 
-    // Invariant: INV-ORD-6
     it("replays identical key, rejects payload mismatch, and isolates keys across customer accounts", async () => {
       const sharedKey = randomUUID();
       const payload = {
@@ -695,7 +684,6 @@ describe("Orders Checkout Integration", () => {
         })
         .expect(422);
 
-      // Different user reusing the exact same UUID + payload executes independently (no PII leak)
       const resOther = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
         .set(otherCustomerHeader)
@@ -727,7 +715,6 @@ describe("Orders Checkout Integration", () => {
       expect(persistedOrder?.shippingAddress).toContain("123 Lê Lợi");
     });
 
-    // Invariant: INV-ORD-6
     it("releases idempotency key after failed checkout so immediate retry with replenished stock succeeds", async () => {
       const key = randomUUID();
       const payload = {
@@ -761,7 +748,6 @@ describe("Orders Checkout Integration", () => {
       ).toBeDefined();
     });
 
-    // Invariant: INV-ORD-6
     it("fails closed when Redis is unavailable during idempotency acquisition", async () => {
       const redisService = app.get(RedisService);
       const client = redisService.getClient();
@@ -782,9 +768,7 @@ describe("Orders Checkout Integration", () => {
       }
     });
 
-    // Invariant: INV-ORD-4, INV-ORD-6, INV-ORD-20
     it("serializes parallel same-key and distinct-key concurrent checkouts without negative rewardPoints", async () => {
-      // Top up stock so stock is not the bottleneck for this loyalty-serialization test
       await createBatch(setup.db, {
         seasonId,
         productId: regularProductId,
@@ -813,7 +797,6 @@ describe("Orders Checkout Integration", () => {
         expect([201, 409]).toContain(res.status);
       }
 
-      // Case B: parallel distinct-key checkouts (2 more fit under MAX_PENDING_COD_ORDERS_PER_CUSTOMER=3)
       const distinctResults = await Promise.all(
         Array.from({ length: 2 }, () =>
           request(app.getHttpServer())
@@ -851,7 +834,6 @@ describe("Orders Checkout Integration", () => {
       expect(persistedItems.length).toBe(persistedOrders.length);
     });
 
-    // Invariant: INV-ORD-20
     it("rejects the fourth concurrent pending COD order for the same customer and allows a new one after cancellation", async () => {
       await createBatch(setup.db, {
         seasonId,
@@ -890,7 +872,6 @@ describe("Orders Checkout Integration", () => {
         API_ERROR_CODES.ORDER_PENDING_LIMIT_EXCEEDED,
       );
 
-      // Cancelling one frees a pending slot
       await request(app.getHttpServer())
         .post(`/api/v1/orders/${createdIds[0]}/cancel`)
         .set(customerHeader)
@@ -908,7 +889,6 @@ describe("Orders Checkout Integration", () => {
   });
 
   describe("POST /api/v1/orders/:id/cancel", () => {
-    // Invariant: INV-ORD-21
     it("cancels an owned pending_confirmation order, returns closed OrderDto without batchCode, and restores stock and loyalty points", async () => {
       const checkoutRes = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
@@ -964,7 +944,6 @@ describe("Orders Checkout Integration", () => {
       expect(activeAllocs).toHaveLength(0);
     });
 
-    // Invariant: INV-ORD-21
     it("rejects cancellation when the order belongs to another customer or is already confirmed", async () => {
       const checkoutRes = await request(app.getHttpServer())
         .post("/api/v1/orders/checkout")
@@ -986,13 +965,11 @@ describe("Orders Checkout Integration", () => {
         API_ERROR_CODES.ORDER_NOT_FOUND,
       );
 
-      // Staff confirms order
       await request(app.getHttpServer())
         .post(`/api/v1/orders/${orderId}/confirm`)
         .set(salesHeader)
         .expect(200);
 
-      // Customer cannot self-cancel after confirmation
       const confirmedCancelRes = await request(app.getHttpServer())
         .post(`/api/v1/orders/${orderId}/cancel`)
         .set(customerHeader)
@@ -1004,7 +981,6 @@ describe("Orders Checkout Integration", () => {
   });
 
   describe("Reservation Expiry", () => {
-    // Invariant: INV-ORD-22
     it("cancels expired reservations, restores stock and loyalty points, and skips non-expired orders", async () => {
       const ordersService = app.get(OrdersService);
 
@@ -1066,7 +1042,6 @@ describe("Orders Checkout Integration", () => {
           ),
         )
         .limit(1);
-      // 5 - 3 - 2 + 3 (restored) = 3.00
       expect(batchRow?.availableQuantity).toBe("3.00");
       expect(batchRow?.status).toBe(BatchStatus.IN_STOCK);
 

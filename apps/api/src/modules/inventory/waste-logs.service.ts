@@ -109,10 +109,6 @@ const WASTE_LOG_SORT_EXPRESSIONS = new Map<WasteLogSortOption, SQL[]>([
   ],
 ]);
 
-/**
- * Manages two-step inventory waste write-off proposals, role-scoped reads,
- * and atomic administrative approval/rejection transactions.
- */
 @Injectable()
 export class WasteLogsService {
   constructor(
@@ -120,13 +116,6 @@ export class WasteLogsService {
     private readonly db: DrizzleDB,
   ) {}
 
-  /**
-   * Creates a pending waste write-off proposal without deducting sellable batch stock.
-   *
-   * @param input Validated proposal payload.
-   * @param actorId Authenticated staff reporter UUIDv7.
-   * @returns Created waste log projection.
-   */
   async createWasteLog(
     input: CreateWasteLogInput,
     actor: Pick<JwtPayload, "sub" | "role">,
@@ -213,13 +202,6 @@ export class WasteLogsService {
     return this.toProjection(createdRow);
   }
 
-  /**
-   * Lists waste logs with filters and role-based ownership scoping.
-   *
-   * @param query Validated pagination, filter, and sort parameters.
-   * @param actor Authenticated staff JWT payload.
-   * @returns Paginated waste log projections and metadata.
-   */
   async listWasteLogs(
     query: ListWasteLogsQuery,
     actor: Pick<JwtPayload, "sub" | "role">,
@@ -281,13 +263,6 @@ export class WasteLogsService {
     };
   }
 
-  /**
-   * Retrieves a single waste log by UUIDv7, enforcing reporter ownership for farm staff.
-   *
-   * @param id Waste log UUIDv7 identifier.
-   * @param actor Authenticated staff JWT payload.
-   * @returns Waste log projection.
-   */
   async getWasteLogById(
     id: string,
     actor: Pick<JwtPayload, "sub" | "role">,
@@ -316,14 +291,6 @@ export class WasteLogsService {
     return this.toProjection(row);
   }
 
-  /**
-   * Atomically approves a pending waste log, deducting batch stock and transitioning
-   * depleted sellable batches to `sold_out`.
-   *
-   * @param id Waste log UUIDv7 identifier.
-   * @param actor Authenticated admin or super-admin JWT payload.
-   * @returns Approved waste log projection with updated batch summary.
-   */
   async approveWasteLog(
     id: string,
     actor: Pick<JwtPayload, "sub" | "role">,
@@ -410,14 +377,6 @@ export class WasteLogsService {
     return this.toProjection(updatedRow);
   }
 
-  /**
-   * Atomically rejects a pending waste log with a mandatory rejection reason and no stock mutation.
-   *
-   * @param id Waste log UUIDv7 identifier.
-   * @param input Validated rejection payload.
-   * @param actor Authenticated admin or super-admin JWT payload.
-   * @returns Rejected waste log projection.
-   */
   async rejectWasteLog(
     id: string,
     input: RejectWasteLogInput,

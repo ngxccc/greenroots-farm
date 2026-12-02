@@ -21,9 +21,6 @@ import {
   type CategoryProjection,
 } from "./dto";
 
-/**
- * Backoffice category read endpoints (`/api/v1/admin/categories`) exposing inactive items.
- */
 @ApiTags(CATALOG_ROUTES.TAG)
 @Controller({ path: CATALOG_ROUTES.ADMIN_CATEGORIES_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

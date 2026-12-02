@@ -291,7 +291,6 @@ describe("OrdersService", () => {
   });
 
   describe("validateCart", () => {
-    // Invariant: INV-ORD-1, INV-ORD-4
     it("merges duplicate productIds, computes catalog prices, caps loyalty at subtotal, and debug-logs clientTotalVnd mismatch", async () => {
       const debugSpy = spyOn(Logger.prototype, "debug");
       debugSpy.mockClear();
@@ -462,7 +461,6 @@ describe("OrdersService", () => {
       ).toMatchObject({ code: API_ERROR_CODES.ORDER_COD_DISABLED });
     });
 
-    // Invariant: INV-ORD-3
     it("rejects out-of-radius address with maximum radius parameter", async () => {
       quoteForCoordinatesMock.mockImplementation(() =>
         Promise.resolve({
@@ -584,7 +582,6 @@ describe("OrdersService", () => {
       ).toMatchObject({ code: API_ERROR_CODES.INSUFFICIENT_STOCK });
     });
 
-    // Invariant: INV-ORD-2
     it("rejects subtotal below minimum order value with threshold details", async () => {
       mockDb.setSelectResultsQueue([
         [{ id: userId, status: UserStatus.ACTIVE, rewardPoints: 0 }],
@@ -645,7 +642,6 @@ describe("OrdersService", () => {
       );
     });
 
-    // Invariant: INV-ORD-1, INV-ORD-5, INV-ORD-18, INV-ORD-19
     it("creates COD order with FEFO batch allocations, reservation expiry, recipient snapshot, and debug-logs clientTotalVnd mismatch", async () => {
       const debugSpy = spyOn(Logger.prototype, "debug");
       debugSpy.mockClear();
@@ -782,7 +778,6 @@ describe("OrdersService", () => {
       ).toBe(true);
     });
 
-    // Invariant: INV-ORD-18
     it("rejects checkout with insufficient stock when locked batches cannot fulfill requested quantity", async () => {
       mockDb.setSelectResultsQueue([
         [{ id: userId, status: UserStatus.ACTIVE, rewardPoints: 0 }],
@@ -832,7 +827,6 @@ describe("OrdersService", () => {
       expect(mockDb.insert).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-ORD-20
     it("rejects checkout when customer has reached maximum pending COD orders", async () => {
       mockDb.setSelectResultsQueue([
         [{ id: userId, status: UserStatus.ACTIVE, rewardPoints: 0 }],
@@ -1415,7 +1409,6 @@ describe("OrdersService", () => {
       });
     });
 
-    // Invariant: INV-ORD-8, INV-ORD-10
     it("hydrates paginated order rows with thumbnail URLs and integer-cent line totals", async () => {
       const orderId = "019fa8bc-8f4d-7000-b366-e691f45cfb50";
       const createdAt = new Date("2026-11-21T03:00:00.000Z");
@@ -1569,7 +1562,6 @@ describe("OrdersService", () => {
   });
 
   describe("getMyOrderById", () => {
-    // Invariant: INV-ORD-7
     it("throws not-found exception when the order is missing or owned by another customer", async () => {
       mockDb.setSelectResultsQueue([
         [{ id: userId, status: UserStatus.ACTIVE, rewardPoints: 0 }],
@@ -1675,7 +1667,6 @@ describe("OrdersService", () => {
       };
     }
 
-    // Invariant: INV-ORD-12
     it("returns active allocations idempotently when order is already confirmed without touching stock", async () => {
       const exp = new Date("2026-11-23T00:00:00.000Z");
       const confirmedOrder = buildOrderRow({
@@ -1719,7 +1710,6 @@ describe("OrdersService", () => {
       expect(mockDb.update).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-ORD-12
     it("rejects confirmation when order is in packing, pending_payment, or cancelled", async () => {
       for (const status of [
         OrderStatus.PENDING_PAYMENT,
@@ -1746,7 +1736,6 @@ describe("OrdersService", () => {
       }
     });
 
-    // Invariant: INV-ORD-18
     it("confirms pending_confirmation order with active allocations and clears reservationExpiresAt", async () => {
       const pendingOrder = buildOrderRow();
       const confirmedOrder = buildOrderRow({
@@ -1804,7 +1793,6 @@ describe("OrdersService", () => {
       expect(mockDb.insert).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-ORD-18
     it("rejects confirmation when pending_confirmation order has no active batch allocations", async () => {
       mockDb.setSelectResultsQueue([[buildOrderRow()], []]);
 
@@ -1842,7 +1830,6 @@ describe("OrdersService", () => {
       ).toBe(false);
     });
 
-    // Invariant: INV-ORD-13
     it("rejects direct transition into confirmed or backward and terminal FSM transitions", async () => {
       const invalidCases: [OrderStatus, OrderStatus][] = [
         [OrderStatus.PENDING_CONFIRMATION, OrderStatus.CONFIRMED],
@@ -1898,7 +1885,6 @@ describe("OrdersService", () => {
       }
     });
 
-    // Invariant: INV-ORD-15
     it("rejects cancelling a PAID or subscription order", async () => {
       mockDb.setSelectResultsQueue([
         [
@@ -1941,7 +1927,6 @@ describe("OrdersService", () => {
       });
     });
 
-    // Invariant: INV-ORD-14
     it("re-evaluates restored batch status as expired, near_expiry, or in_stock when cancelling an allocated order", async () => {
       const nowMs = Date.now();
       const expiredAt = new Date(nowMs - 60_000);
@@ -2047,7 +2032,6 @@ describe("OrdersService", () => {
       });
     });
 
-    // Invariant: INV-ORD-18
     it("releases active batch allocations and clears reservationExpiresAt when cancelling a pending_confirmation order", async () => {
       const nowMs = Date.now();
       const freshAt = new Date(nowMs + 96 * 3_600_000);
@@ -2131,7 +2115,6 @@ describe("OrdersService", () => {
       });
     });
 
-    // Invariant: INV-PAID-COMPLETE
     it("rejects delivered to completed transition when order paymentStatus is not PAID", async () => {
       mockDb.setSelectResultsQueue([
         [
@@ -2175,7 +2158,6 @@ describe("OrdersService", () => {
       });
     });
 
-    // Invariant: INV-PAID-COMPLETE
     it("allows delivered to completed transition when order paymentStatus is PAID", async () => {
       const deliveredPaidOrder = {
         id: orderId,
@@ -2220,7 +2202,6 @@ describe("OrdersService", () => {
     const batch1Id = "019fa8bc-8f4d-7000-b366-e691f45cfb61";
     const batch2Id = "019fa8bc-8f4d-7000-b366-e691f45cfb62";
 
-    // Invariant: INV-ORD-18, INV-ORD-19
     it("groups active allocations by batchId in FEFO order, sums duplicate product lines in cents, and marks expired batches", async () => {
       const nowMs = Date.now();
       const expiredAt = new Date(nowMs - 60_000);
@@ -2312,7 +2293,6 @@ describe("OrdersService", () => {
       ]);
     });
 
-    // Invariant: INV-ORD-17
     it("throws not found when the order does not exist", async () => {
       mockDb.setSelectResultsQueue([[]]);
 
@@ -2331,7 +2311,6 @@ describe("OrdersService", () => {
       });
     });
 
-    // Invariant: INV-ORD-17
     it("rejects orders outside confirmed, packing, and shipping statuses", async () => {
       for (const disallowedStatus of [
         OrderStatus.PENDING_PAYMENT,
@@ -2375,7 +2354,6 @@ describe("OrdersService", () => {
       }
     });
 
-    // Invariant: INV-ORD-17
     it("rejects pickable orders when active allocations are missing", async () => {
       mockDb.setSelectResultsQueue([
         [
@@ -2440,7 +2418,6 @@ describe("OrdersService", () => {
       };
     };
 
-    // Invariant: INV-ORD-21
     it("cancels an owned pending_confirmation order, releases allocations, refunds loyalty, and returns closed OrderProjection", async () => {
       const nowMs = Date.now();
       const freshAt = new Date(nowMs + 96 * 3_600_000);
@@ -2524,7 +2501,6 @@ describe("OrdersService", () => {
       expect(userUpdates.length).toBeGreaterThanOrEqual(1);
     });
 
-    // Invariant: INV-ORD-21
     it("rejects cancellation when the order is missing or belongs to another customer", async () => {
       for (const queued of [[], [buildOrderRow({ customerId: otherUserId })]]) {
         mockDb.setSelectResultsQueue([queued]);
@@ -2545,7 +2521,6 @@ describe("OrdersService", () => {
       }
     });
 
-    // Invariant: INV-ORD-21
     it("rejects cancelling a paid or subscription order", async () => {
       for (const row of [
         buildOrderRow({
@@ -2578,7 +2553,6 @@ describe("OrdersService", () => {
       }
     });
 
-    // Invariant: INV-ORD-21
     it("rejects cancelling when the order is confirmed or in a later status", async () => {
       for (const disallowedStatus of [
         OrderStatus.CONFIRMED,
@@ -2614,7 +2588,6 @@ describe("OrdersService", () => {
   describe("expireStaleReservations", () => {
     const orderId = "019fa8bc-8f4d-7000-b366-e691f45cfb80";
 
-    // Invariant: INV-ORD-22
     it("returns zero without mutating records when no reservations have expired", async () => {
       mockDb.setSelectResultsQueue([[]]);
 
@@ -2626,7 +2599,6 @@ describe("OrdersService", () => {
       expect(mockDb.update).not.toHaveBeenCalled();
     });
 
-    // Invariant: INV-ORD-19, INV-ORD-22
     it("cancels expired pending_confirmation orders, soft-releases allocations, refunds loyalty points, and cancels pending payments", async () => {
       const now = new Date("2026-11-25T10:00:00.000Z");
       const freshAt = new Date(now.getTime() + 96 * 3_600_000);
@@ -2707,7 +2679,6 @@ describe("OrdersService", () => {
       });
     });
 
-    // Invariant: INV-ORD-22
     it("cancels expired pending_payment orders without releasing allocations when order has no active allocations", async () => {
       const now = new Date("2026-11-25T10:00:00.000Z");
       const batchUpdates: Record<string, unknown>[] = [];

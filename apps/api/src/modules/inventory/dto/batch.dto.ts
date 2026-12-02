@@ -7,9 +7,6 @@ import {
   FLASH_SALE_DISCOUNT_MIN,
 } from "../inventory.constant";
 
-/**
- * Closed summary of the product linked to a harvested batch.
- */
 export const batchProductSummarySchema = z.object({
   id: zUuidV7(),
   name: z.string(),
@@ -17,18 +14,12 @@ export const batchProductSummarySchema = z.object({
   unit: z.string(),
 });
 
-/**
- * Closed summary of the cultivation season linked to a harvested batch.
- */
 export const batchSeasonSummarySchema = z.object({
   id: zUuidV7(),
   seasonName: z.string(),
   plotId: zUuidV7(),
 });
 
-/**
- * Zod schema for the closed batch projection returned by `/api/v1/batches*`.
- */
 export const batchSchema = z.object({
   id: zUuidV7(),
   batchCode: z.string(),
@@ -52,18 +43,12 @@ export const batchSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-/** Closed product summary attached to a batch projection. */
 export type BatchProductSummary = z.infer<typeof batchProductSummarySchema>;
 
-/** Closed season summary attached to a batch projection. */
 export type BatchSeasonSummary = z.infer<typeof batchSeasonSummarySchema>;
 
-/** Closed batch projection returned by `BatchesService`. */
 export type BatchProjection = z.infer<typeof batchSchema>;
 
-/**
- * Response DTO for a single inventory batch.
- */
 export class BatchDto extends createZodDto(batchSchema) {
   public static readonly zodSchema = batchSchema;
 }

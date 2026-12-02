@@ -13,7 +13,6 @@ describe("client-info.util", () => {
       expect(resolveTrustedClientIp(undefined, TEST_SECRET)).toBeUndefined();
     });
 
-    // Invariant: INV-SF-AUTH-9
     it("trusts X-BFF-Client-IP when X-Internal-Proxy-Secret matches in constant time", () => {
       const req = {
         headers: {
@@ -26,7 +25,6 @@ describe("client-info.util", () => {
       expect(resolveTrustedClientIp(req, TEST_SECRET)).toBe("203.0.113.195");
     });
 
-    // Invariant: INV-SF-AUTH-9
     it("ignores X-BFF-Client-IP when secret is missing or mismatched", () => {
       const wrongSecretReq = {
         headers: {
@@ -63,7 +61,6 @@ describe("client-info.util", () => {
       );
     });
 
-    // Invariant: INV-SF-AUTH-9
     it("falls back to req.ip when X-BFF-Client-IP is not a valid IP address", () => {
       const req = {
         headers: {
@@ -76,7 +73,6 @@ describe("client-info.util", () => {
       expect(resolveTrustedClientIp(req, TEST_SECRET)).toBe("10.0.0.8");
     });
 
-    // Invariant: INV-SF-AUTH-9
     it("ignores unauthenticated x-forwarded-for and x-real-ip headers", () => {
       const req = {
         headers: {

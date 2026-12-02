@@ -11,9 +11,6 @@ import {
   zUuidV7,
 } from "@/common/schemas/zod-primitives";
 
-/**
- * Zod schema for paginated staff payment ledger queries (`GET /api/v1/payments`).
- */
 export const listPaymentsQuerySchema = z
   .object({
     page: zNumericString({ integer: true, min: 1 }).default(1),
@@ -39,12 +36,8 @@ export const listPaymentsQuerySchema = z
     },
   );
 
-/** Validated query parameters for staff payment ledger listing. */
 export type ListPaymentsQuery = z.infer<typeof listPaymentsQuerySchema>;
 
-/**
- * Query parameters DTO for `GET /api/v1/payments`.
- */
 export class ListPaymentsQueryDto extends createZodDto(
   listPaymentsQuerySchema,
 ) {

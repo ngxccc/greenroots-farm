@@ -89,7 +89,6 @@ describe("Mail", () => {
     });
 
     it("routes staff password reset email to backoffice origin when isStaff is true", async () => {
-      // Invariant: INV-3
       await mailService.sendPasswordResetEmail(
         "staff@greenroots.farm",
         "Staff",

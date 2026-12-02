@@ -1,8 +1,3 @@
-/**
- * Serializes an object to a deterministic JSON string with sorted keys,
- * ensuring identical payload structures generate identical SHA-256 hashes
- * regardless of property insertion order.
- */
 export function canonicalJson(obj: unknown): string {
   if (obj === undefined) {
     return "";

@@ -21,9 +21,6 @@ import {
 } from "./dto";
 import { ProductsService } from "./products.service";
 
-/**
- * Backoffice product read endpoints (`/api/v1/admin/products`) exposing inactive SKUs.
- */
 @ApiTags(CATALOG_ROUTES.TAG)
 @Controller({ path: CATALOG_ROUTES.ADMIN_PRODUCTS_BASE, version: "1" })
 @ApiBadRequestResponseRfc9457()

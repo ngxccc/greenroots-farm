@@ -10,10 +10,6 @@ import { ShippingController } from "./shipping.controller";
 import { SHIPPING_DRIVER_TOKEN } from "./shipping.constant";
 import { ShippingService } from "./shipping.service";
 
-/**
- * Standalone shipping calculation module shared across orders and subscriptions
- * without creating circular module dependencies.
- */
 @Module({
   imports: [UsersModule, FarmsModule, GeocodingModule],
   controllers: [ShippingController],

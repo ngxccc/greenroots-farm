@@ -6,10 +6,6 @@ import { normalizeDatabaseUrl } from "./database-url.util";
 import * as schema from "./schemas";
 import type { DrizzleDB } from "./database.module";
 
-/**
- * Creates the `pg` pool for either a URL-based (Neon) or discrete (local)
- * configuration. `DB_URL` always wins; discrete DB_* variables are the fallback.
- */
 export function createDatabasePool(
   overrides?: PoolConfig,
   customUrl?: string,
@@ -42,9 +38,6 @@ export function createDatabasePool(
   });
 }
 
-/**
- * Instantiates the Drizzle client with v1 relational metadata (`defineRelations`).
- */
 export function createDrizzleClient(
   pool: Pool,
   logger?: DrizzleLogger,

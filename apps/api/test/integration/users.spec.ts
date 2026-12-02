@@ -70,7 +70,6 @@ describe("Users Integration", () => {
   }, 15000);
 
   describe("GET /api/v1/users/me", () => {
-    // Invariant: INV-PROFILE-1, INV-PROFILE-2
     it("returns the closed profile projection and caller values", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -121,7 +120,6 @@ describe("Users Integration", () => {
       expect(error.type).toBe("/errors/unauthorized");
     });
 
-    // Invariant: INV-PROFILE-8
     it("rejects valid tokens belonging to a soft-deleted user", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -190,7 +188,6 @@ describe("Users Integration", () => {
       expect(res.status).toBe(401);
     });
 
-    // Invariant: INV-PROFILE-7
     it("updates and sanitizes fullName while preserving phone and advancing updatedAt", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -245,7 +242,6 @@ describe("Users Integration", () => {
       expect(body.data.phone).toBe("0387654321");
     });
 
-    // Invariant: INV-PROFILE-4
     it("updates both fullName and phone together", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -278,7 +274,6 @@ describe("Users Integration", () => {
       expect(persisted?.phone).toBe("0701122334");
     });
 
-    // Invariant: INV-PROFILE-6
     it("clears the phone column when null is sent", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -305,7 +300,6 @@ describe("Users Integration", () => {
       expect(persisted?.phone).toBeNull();
     });
 
-    // Invariant: INV-PROFILE-5
     it("rejects an empty payload body", async () => {
       const { authHeader } = await createAuthenticatedUser(db, jwtService);
 
@@ -324,7 +318,6 @@ describe("Users Integration", () => {
       ).toBe(true);
     });
 
-    // Invariant: INV-PROFILE-6, INV-PROFILE-7
     it("rejects empty or invalid phone and invalid or over-length fullName values", async () => {
       const { authHeader } = await createAuthenticatedUser(db, jwtService);
 
@@ -360,7 +353,6 @@ describe("Users Integration", () => {
       }
     });
 
-    // Invariant: INV-PROFILE-3
     it("rejects every protected or unrecognized field in the payload", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -400,7 +392,6 @@ describe("Users Integration", () => {
       }
     });
 
-    // Invariant: INV-PROFILE-8
     it("rejects profile updates for a soft-deleted user", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
@@ -444,7 +435,6 @@ describe("Users Integration", () => {
       expect(body.data.fullName).toBe("Suspended Updated");
     });
 
-    // Invariant: INV-PROFILE-2
     it("isolates updates to the authenticated subject without affecting other users", async () => {
       const userA = await createAuthenticatedUser(db, jwtService, {
         fullName: "User Alpha",
@@ -479,7 +469,6 @@ describe("Users Integration", () => {
       expect(rowB?.phone).toBe("0922222222");
     });
 
-    // Invariant: INV-PROFILE-9
     it("keeps independent values when two users update concurrently", async () => {
       const userA = await createAuthenticatedUser(db, jwtService, {
         fullName: "Concurrent A",
@@ -521,7 +510,6 @@ describe("Users Integration", () => {
       expect(rowB?.phone).toBeNull();
     });
 
-    // Invariant: INV-PROFILE-9
     it("converges per-column when the same user sends concurrent partial updates", async () => {
       const { user, authHeader } = await createAuthenticatedUser(
         db,
