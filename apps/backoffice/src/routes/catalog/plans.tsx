@@ -1,3 +1,4 @@
+import { UserRole } from "@greenroots/shared";
 import {
   Alert,
   AlertDescription,
@@ -42,9 +43,8 @@ const EMPTY_PLANS: SubscriptionPlanDto[] = [];
 export const Route = createFileRoute("/catalog/plans")({
   beforeLoad: () => {
     const role = useAuthStore.getState().user?.role;
-    if (role && role !== "admin" && role !== "super_admin") {
-      // oxlint-disable-next-line typescript/only-throw-error
-      throw redirect({ to: getDefaultRouteForRole(role) });
+    if (role && role !== UserRole.ADMIN && role !== UserRole.SUPER_ADMIN) {
+      redirect({ to: getDefaultRouteForRole(role), throw: true });
     }
   },
   component: SubscriptionPlansPage,

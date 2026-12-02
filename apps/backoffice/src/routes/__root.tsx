@@ -61,8 +61,7 @@ export const Route = createRootRoute({
     if (!isPublicAuth) {
       const hasSession = await ensureStaffSession();
       if (!hasSession) {
-        // oxlint-disable-next-line typescript/only-throw-error
-        throw redirect({ to: "/login" });
+        redirect({ to: "/login", throw: true });
       }
       return;
     }
@@ -72,8 +71,7 @@ export const Route = createRootRoute({
       if (hasSession) {
         const role = useAuthStore.getState().user?.role;
         if (role) {
-          // oxlint-disable-next-line typescript/only-throw-error
-          throw redirect({ to: getDefaultRouteForRole(role) });
+          redirect({ to: getDefaultRouteForRole(role), throw: true });
         }
       }
     }

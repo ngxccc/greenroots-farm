@@ -11,8 +11,7 @@ export const Route = createFileRoute("/inventory/expiry")({
   beforeLoad: () => {
     const role = useAuthStore.getState().user?.role;
     if (role && role !== UserRole.ADMIN && role !== UserRole.SUPER_ADMIN) {
-      // oxlint-disable-next-line typescript/only-throw-error
-      throw redirect({ to: getDefaultRouteForRole(role) });
+      redirect({ to: getDefaultRouteForRole(role), throw: true });
     }
   },
   component: NearExpiryPage,
