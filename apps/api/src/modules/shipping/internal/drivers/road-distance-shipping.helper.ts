@@ -6,11 +6,11 @@ import {
 } from "@greenroots/shared";
 import type { RedisService } from "@/common/services/redis.service";
 import type { TraceCacheService } from "@/modules/farms/trace-cache.service";
-import { SHIPPING_ROUTE_CACHE_TTL_SECONDS } from "../shipping.constant";
+import { SHIPPING_ROUTE_CACHE_TTL_SECONDS } from "../../shipping.constant";
 import type {
   ShippingDriverQuote,
   ShippingQuoteInput,
-} from "../shipping.interface";
+} from "../../shipping.interface";
 import type { HaversineShippingDriver } from "./haversine-shipping.driver";
 
 const COORD_PRECISION = 5;
@@ -73,11 +73,6 @@ async function writeCachedRoadKm(
   }
 }
 
-/**
- * Resolves road distance via Redis cache (`farm_ver`-scoped, 24h TTL) or the
- * upstream routing provider, falling back to `HaversineShippingDriver` on any
- * upstream error (`INV-SHIP-1`) with redacted warning logs (`INV-GEO-2`).
- */
 export async function calculateCachedRoadQuote(
   params: CachedRoadQuoteParams,
 ): Promise<ShippingDriverQuote> {

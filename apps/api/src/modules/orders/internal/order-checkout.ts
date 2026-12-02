@@ -20,6 +20,7 @@ import type { DrizzleTx } from "@/database/database.module";
 import { orderItems, orders, payments, users } from "@/database/schemas";
 import { PAYMENT_ORDER_CODE_UIDX } from "@/modules/payments/payments.constant";
 import { generatePayosOrderCode } from "@/modules/payments/payos.util";
+import type { ShippingQuote } from "@/modules/shipping/dto";
 import type {
   CheckoutRequestInput,
   OrderItemProjection,
@@ -41,7 +42,6 @@ import {
 } from "../fefo-allocation.util";
 import { ORDER_CODE_MAX_GENERATION_ATTEMPTS } from "../orders.constant";
 import type { NormalizedCartItem } from "../orders.interface";
-import type { ShippingQuote } from "../shipping/dto";
 import {
   planFefoAllocationsOrThrow,
   resolveHoursThreshold,

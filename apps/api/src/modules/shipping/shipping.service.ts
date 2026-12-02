@@ -23,12 +23,7 @@ export class ShippingService {
   ) {}
 
   /**
-   * Computes a shipping quote for an authenticated customer using either an owned
-   * saved address (`addressId`) or a Goong/mock `placeId`.
-   *
-   * @param userId Authenticated customer UUID from JWT `sub`.
-   * @param input Validated XOR quote request input.
-   * @returns Closed shipping quote payload omitting all geographic coordinates.
+   * Computes a closed shipping quote (omitting coordinates) from an owned `addressId` or verified `placeId`.
    */
   async quoteForCustomer(
     userId: string,
@@ -41,12 +36,7 @@ export class ShippingService {
   }
 
   /**
-   * Computes a shipping quote for already-verified destination coordinates
-   * against the farm's active runtime settings.
-   *
-   * @param destination Server-derived destination coordinates.
-   * @param options Optional subscription delivery flag.
-   * @returns Closed shipping quote payload with effective radius thresholds.
+   * Computes a closed shipping quote for server-derived coordinates against active runtime farm settings.
    */
   async quoteForCoordinates(
     destination: GeoCoordinate,

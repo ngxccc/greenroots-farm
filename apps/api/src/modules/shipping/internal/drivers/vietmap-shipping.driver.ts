@@ -4,12 +4,12 @@ import { env } from "@/common/config/env.config";
 import { RedisService } from "@/common/services/redis.service";
 import { TraceCacheService } from "@/modules/farms/trace-cache.service";
 import { redactVietmapSecrets } from "@/modules/geocoding/drivers/vietmap-geocoding.driver";
-import { SHIPPING_ROUTE_TIMEOUT_MS } from "../shipping.constant";
+import { SHIPPING_ROUTE_TIMEOUT_MS } from "../../shipping.constant";
 import type {
   ShippingDriver,
   ShippingDriverQuote,
   ShippingQuoteInput,
-} from "../shipping.interface";
+} from "../../shipping.interface";
 import { HaversineShippingDriver } from "./haversine-shipping.driver";
 import { calculateCachedRoadQuote } from "./road-distance-shipping.helper";
 
@@ -23,11 +23,6 @@ interface VietmapMatrixResponse {
   readonly distances?: readonly (readonly number[])[];
 }
 
-/**
- * Live Vietmap Maps API v4 Matrix (`vehicle=motorcycle`) shipping driver
- * (`SHIPPING_DRIVER=vietmap`) with 24h `farm_ver`-keyed Redis caching and
- * automatic fallback to `HaversineShippingDriver` (`INV-SHIP-1`).
- */
 @Injectable()
 export class VietmapShippingDriver implements ShippingDriver {
   private readonly logger = new Logger(VietmapShippingDriver.name);

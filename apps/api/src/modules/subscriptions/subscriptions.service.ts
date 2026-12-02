@@ -50,7 +50,7 @@ import {
   type Subscription,
 } from "@/database/schemas";
 import { FarmSettingsService } from "@/modules/farms/farm-settings.service";
-import { ShippingService } from "@/modules/orders/shipping/shipping.service";
+import { ShippingService } from "@/modules/shipping/shipping.service";
 import {
   PAYMENT_DRIVER_TOKEN,
   PAYMENT_ORDER_CODE_UIDX,

@@ -27,8 +27,8 @@ import { UsersModule } from "@/modules/users/users.module";
 import { MailModule } from "@/modules/mail/mail.module";
 import { MediaModule } from "@/modules/media/media.module";
 import { OrdersModule } from "@/modules/orders/orders.module";
-import { ShippingModule } from "@/modules/orders/shipping/shipping.module";
 import { PaymentsModule } from "@/modules/payments/payments.module";
+import { ShippingModule } from "@/modules/shipping/shipping.module";
 import { SubscriptionsModule } from "@/modules/subscriptions/subscriptions.module";
 
 @Module({

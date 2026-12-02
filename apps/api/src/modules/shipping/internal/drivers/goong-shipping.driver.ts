@@ -4,12 +4,12 @@ import { env } from "@/common/config/env.config";
 import { RedisService } from "@/common/services/redis.service";
 import { TraceCacheService } from "@/modules/farms/trace-cache.service";
 import { redactGoongSecrets } from "@/modules/geocoding/drivers/goong-geocoding.driver";
-import { SHIPPING_ROUTE_TIMEOUT_MS } from "../shipping.constant";
+import { SHIPPING_ROUTE_TIMEOUT_MS } from "../../shipping.constant";
 import type {
   ShippingDriver,
   ShippingDriverQuote,
   ShippingQuoteInput,
-} from "../shipping.interface";
+} from "../../shipping.interface";
 import { HaversineShippingDriver } from "./haversine-shipping.driver";
 import { calculateCachedRoadQuote } from "./road-distance-shipping.helper";
 
@@ -30,11 +30,6 @@ interface GoongDistanceMatrixResponse {
   readonly rows?: readonly GoongDistanceMatrixRow[];
 }
 
-/**
- * Live Goong Maps Distance Matrix (`vehicle=bike`) shipping driver
- * (`SHIPPING_DRIVER=goong`) with 24h `farm_ver`-keyed Redis caching and
- * automatic fallback to `HaversineShippingDriver` (`INV-SHIP-1`).
- */
 @Injectable()
 export class GoongShippingDriver implements ShippingDriver {
   private readonly logger = new Logger(GoongShippingDriver.name);
