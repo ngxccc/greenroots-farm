@@ -23,6 +23,8 @@ jobs:
       shared_package: ${{ steps.scope.outputs.shared_package }}
       format_check: ${{ steps.scope.outputs.format_check }}
       syncpack: ${{ steps.scope.outputs.syncpack }}
+      boundaries: ${{ steps.scope.outputs.boundaries }}
+      types_check: ${{ steps.scope.outputs.types_check }}
       shared_checks: ${{ steps.scope.outputs.shared_checks }}
       ui_checks: ${{ steps.scope.outputs.ui_checks }}
       scripts_checks: ${{ steps.scope.outputs.scripts_checks }}
@@ -111,6 +113,14 @@ jobs:
       - name: Check Tailwind CSS v4 canonical classes
         if: needs.changes.outputs.tailwind == 'true'
         run: bun run check:tailwind
+
+      - name: Check module boundaries
+        if: needs.changes.outputs.boundaries == 'true'
+        run: bun run lint:boundaries
+
+      - name: Check OpenAPI contracts are current
+        if: needs.changes.outputs.types_check == 'true'
+        run: bun run types:check
 
       - name: Test shared contracts
         if: needs.changes.outputs.shared_checks == 'true'

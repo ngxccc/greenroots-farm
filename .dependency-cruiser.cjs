@@ -50,6 +50,65 @@ module.exports = {
         circular: true,
       },
     },
+    {
+      name: "no-non-module-api-internal-imports",
+      severity: "error",
+      comment:
+        "API module internal/ folders are private to their owning module and must not be imported from tests, shared code, or other apps/packages.",
+      from: {
+        pathNot: "^apps/api/src/modules/",
+      },
+      to: {
+        path: "^apps/api/src/modules/[^/]+/internal/",
+      },
+    },
+    {
+      name: "no-cross-module-api-internal-imports",
+      severity: "error",
+      comment: "API modules may not import another module's internal/ files.",
+      from: {
+        path: "^apps/api/src/modules/([^/]+)/",
+      },
+      to: {
+        path: "^apps/api/src/modules/(?!$1/)[^/]+/internal/",
+      },
+    },
+    {
+      name: "no-api-internal-alias-imports",
+      severity: "error",
+      comment:
+        "Never import API module internal/ files via the @/ path alias; external callers must use the module's public facade, and owning modules must use relative ./internal/ imports so depcruise resolves cycles.",
+      from: {
+        path: "^apps/api/",
+      },
+      to: {
+        path: "^@/modules/[^/]+/internal/",
+      },
+    },
+    {
+      name: "no-circular-api-module-internals",
+      severity: "error",
+      comment:
+        "Files inside an API module's internal/ folder must remain acyclic.",
+      from: {
+        path: "^apps/api/src/modules/[^/]+/internal/",
+      },
+      to: {
+        circular: true,
+      },
+    },
+    {
+      name: "no-circular-storefront-features",
+      severity: "error",
+      comment:
+        "Storefront feature slices must remain acyclic (one-directional cross-feature reads).",
+      from: {
+        path: "^apps/storefront/src/features/",
+      },
+      to: {
+        circular: true,
+      },
+    },
   ],
   options: {
     doNotFollow: {
