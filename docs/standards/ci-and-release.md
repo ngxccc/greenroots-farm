@@ -30,17 +30,17 @@ Each workflow owns one responsibility. A check runs in one workflow and nowhere 
 
 `ci.yml` runs on every pull request to `main` and is the only place that runs the quality commands.
 
-| Job                   | Commands                                                                                                                          |
-| :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| `changes`             | Shallow `git diff` + `bun scripts/ci-scope.ts` computing transitive job and step scope flags                                      |
-| `version-consistency` | `bun run version:check`                                                                                                           |
-| `shared-package`      | `format:check`, `syncpack lint`, `check-types:{shared,scripts,ui}`, `lint:ui`, `check:tailwind`, shared/script tests (step-gated) |
-| `api-static`          | `check-types:api`, `lint:api`, `test:api`, and `build` in `apps/api` (no service containers)                                      |
-| `api-e2e`             | `test:e2e` in `apps/api` against PostgreSQL 18 + Redis 8 service containers                                                       |
-| `storefront`          | `check-types:storefront`, `lint:storefront`, `test:storefront`, and `build` in `apps/storefront`                                  |
-| `backoffice`          | `check-types:backoffice`, `lint:backoffice`, `test:backoffice`, and `build` in `apps/backoffice`                                  |
-| `database`            | `db:migrate`, `db:generate` drift check, `db:seed --clean` on PostgreSQL 18 + Redis 8                                             |
-| `quality-gate`        | Requires `changes == success` and `{success, skipped}` across all downstream jobs                                                 |
+| Job                   | Commands                                                                                                                                                            |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `changes`             | Shallow `git diff` + `bun scripts/ci-scope.ts` computing transitive job and step scope flags                                                                        |
+| `version-consistency` | `bun run version:check`                                                                                                                                             |
+| `shared-package`      | `format:check`, `syncpack lint`, `check-types:{shared,scripts,ui}`, `lint:ui`, `check:tailwind`, `lint:boundaries`, `types:check`, shared/script tests (step-gated) |
+| `api-static`          | `check-types:api`, `lint:api`, `test:api`, and `build` in `apps/api` (no service containers)                                                                        |
+| `api-e2e`             | `test:e2e` in `apps/api` against PostgreSQL 18 + Redis 8 service containers                                                                                         |
+| `storefront`          | `check-types:storefront`, `lint:storefront`, `test:storefront`, and `build` in `apps/storefront`                                                                    |
+| `backoffice`          | `check-types:backoffice`, `lint:backoffice`, `test:backoffice`, and `build` in `apps/backoffice`                                                                    |
+| `database`            | `db:migrate`, `db:generate` drift check, `db:seed --clean` on PostgreSQL 18 + Redis 8                                                                               |
+| `quality-gate`        | Requires `changes == success` and `{success, skipped}` across all downstream jobs                                                                                   |
 
 - CI does not run on `push` to `main`; `main` moves only through pull requests that passed.
 - Required workflows carry no top-level `on.pull_request.paths` or `paths-ignore` filters, because a skipped workflow never reports a status and blocks the pull request forever. Path filtering lives in `changes` + job/step `if:` conditionals (`scripts/ci-scope.ts`), emitting explicit `skipped` conclusions accepted by GitHub branch protection.
@@ -83,4 +83,4 @@ Required checks:
 
 ## 7. Local Checks
 
-`bun run check` covers type checks, lint, and Tailwind canonical classes; `bun run format:check` and `bunx syncpack lint` cover formatting and workspace manifests. Database commands need `bun run docker:up` first. Run the pipeline locally before opening a pull request and never bypass the pre-commit hook.
+`bun run check` covers type checks, lint, module boundaries, Tailwind canonical classes, and OpenAPI contract sync (`types:check`); `bun run format:check` and `bunx syncpack lint` cover formatting and workspace manifests. Database commands need `bun run docker:up` first. Run the pipeline locally before opening a pull request and never bypass the pre-commit hook.

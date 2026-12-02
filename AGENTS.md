@@ -28,7 +28,7 @@ GreenRoots Farm — farm-to-customer commerce monorepo (Bun workspaces, TypeScri
 
 ## Commands & Release
 
-Scripts live in root `package.json` (`bun run dev`, `check`, `test`, `test:e2e`, `types:sync`, `format`, `version:check`, `release`, `actions:pin`). Release and workflow rules live in `docs/standards/ci-and-release.md`.
+Scripts live in root `package.json` (`bun run dev`, `check`, `test`, `test:e2e`, `types:sync`, `format`, `version:check`, `release`, `actions:pin`). Checks run via `tsc`, `oxlint`, `oxfmt`, and `depcruise` (not ESLint or Prettier); see `docs/standards/code-review.md` (`Rule → Enforcer`) and `docs/standards/ci-and-release.md`.
 
 ## Issue Tracking
 
