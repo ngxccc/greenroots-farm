@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { FarmsModule } from "@/modules/farms/farms.module";
-import { ShippingModule } from "@/modules/orders/shipping/shipping.module";
 import { PaymentsModule } from "@/modules/payments/payments.module";
+import { ShippingModule } from "@/modules/shipping/shipping.module";
 import { UsersModule } from "@/modules/users/users.module";
 import { SubscriptionPlansController } from "./subscription-plans.controller";
 import { SubscriptionPlansService } from "./subscription-plans.service";

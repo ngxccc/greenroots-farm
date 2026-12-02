@@ -28,6 +28,8 @@ import {
 import type { FarmSettings } from "@/modules/farms/dto";
 import type { FarmSettingsService } from "@/modules/farms/farm-settings.service";
 import { MockPaymentDriver } from "@/modules/payments/drivers/mock-payment.driver";
+import type { ShippingQuote } from "@/modules/shipping/dto";
+import type { ShippingService } from "@/modules/shipping/shipping.service";
 import type { AddressService } from "@/modules/users/address.service";
 import type { ResolvedQuoteAddress } from "@/modules/users/users.interface";
 import { createMockDb } from "../../../test/mocks/mock-database";
@@ -38,8 +40,6 @@ import {
   validateCartRequestSchema,
 } from "./dto";
 import { OrdersService } from "./orders.service";
-import type { ShippingQuote } from "./shipping/dto";
-import type { ShippingService } from "./shipping/shipping.service";
 
 type MockDb = ReturnType<typeof createMockDb> & {
   setSelectResult: (result: unknown[]) => void;

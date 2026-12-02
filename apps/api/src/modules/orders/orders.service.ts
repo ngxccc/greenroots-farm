@@ -8,6 +8,7 @@ import {
 import { FarmSettingsService } from "@/modules/farms/farm-settings.service";
 import { PAYMENT_DRIVER_TOKEN } from "@/modules/payments/payments.constant";
 import type { PaymentDriver } from "@/modules/payments/payments.interface";
+import { ShippingService } from "@/modules/shipping/shipping.service";
 import { AddressService } from "@/modules/users/address.service";
 import type {
   CheckoutRequestInput,
@@ -34,7 +35,6 @@ import {
   listStaffOrders,
 } from "./internal/order-queries";
 import type { OrdersModuleDeps } from "./internal/order-types";
-import { ShippingService } from "./shipping/shipping.service";
 
 /**
  * Public facade for customer cart validation, retail checkout, order history,

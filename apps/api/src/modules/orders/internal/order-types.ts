@@ -4,10 +4,10 @@ import type { DrizzleDB } from "@/database/database.module";
 import { orders } from "@/database/schemas";
 import type { FarmSettingsService } from "@/modules/farms/farm-settings.service";
 import type { PaymentDriver } from "@/modules/payments/payments.interface";
+import type { ShippingService } from "@/modules/shipping/shipping.service";
 import type { AddressService } from "@/modules/users/address.service";
 import type { CartItemIssue } from "../orders.constant";
 import type { NormalizedCartItem } from "../orders.interface";
-import type { ShippingService } from "../shipping/shipping.service";
 
 export const ORDER_COLUMNS = {
   id: orders.id,

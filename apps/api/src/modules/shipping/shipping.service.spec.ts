@@ -11,7 +11,7 @@ import { MOCK_PLACES } from "@/modules/geocoding/geocoding.constant";
 import type { GeocodingService } from "@/modules/geocoding/geocoding.service";
 import type { AddressService } from "@/modules/users/address.service";
 import type { ResolvedQuoteAddress } from "@/modules/users/users.interface";
-import { HaversineShippingDriver } from "./drivers/haversine-shipping.driver";
+import { HaversineShippingDriver } from "./internal/drivers/haversine-shipping.driver";
 import { ShippingService } from "./shipping.service";
 
 describe("ShippingService", () => {

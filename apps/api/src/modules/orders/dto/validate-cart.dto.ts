@@ -3,7 +3,7 @@ import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 import { MESSAGES } from "@/common/constants/messages.constant";
 import { zDecimalQuantity, zUuidV7 } from "@/common/schemas/zod-primitives";
-import { shippingQuoteSchema } from "../shipping/dto";
+import { shippingQuoteSchema } from "@/modules/shipping/dto";
 import {
   CART_ITEM_ISSUES,
   MAX_CART_LINE_ITEMS,
