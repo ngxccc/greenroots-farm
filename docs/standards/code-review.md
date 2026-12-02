@@ -22,17 +22,18 @@ Repo-specific overrides and structural invariants for `/code-review` (complement
 
 ## Rule → Enforcer
 
-| Rule                                                               | Enforcer                                              | Scope                                                  |
-| :----------------------------------------------------------------- | :---------------------------------------------------- | :----------------------------------------------------- |
-| Type safety & strict contracts                                     | `bun run check-types` (`tsc --noEmit`)                | Pre-commit + CI                                        |
-| Static & type-aware lint                                           | `bun run lint` (`oxlint --type-aware`)                | Pre-commit (staged) + CI                               |
-| Formatting                                                         | `bun run format:check` (`oxfmt --check .`)            | Pre-commit + CI                                        |
-| Deep-module, API `internal/`, & Storefront feature cycles          | `bun run lint:boundaries` (`depcruise`)               | Pre-commit + CI (`bun run check`)                      |
-| Pure `.interface.ts` / `.type.ts` / `.constant.ts` (`ADR-0035`)    | `apps/api/src/common/interface-purity.spec.ts`        | `bun run test:api`                                     |
-| API controller routes, error decorators, auth & closed `.select()` | `apps/api/src/common/controller-contract.spec.ts`     | `bun run test:api`                                     |
-| DB schema `timestamptz` & integer VND columns                      | `apps/api/src/database/schema-hygiene.spec.ts`        | `bun run test:api`                                     |
-| Shared `@greenroots/shared` SSOT (no re-exports / aliases)         | `scripts/shared-ssot.test.ts`                         | `bun run test:scripts` (CI on `apps/**`/`packages/**`) |
-| UI primitives, tokens, assets, trust & security boundaries         | `scripts/ui-primitives-hygiene.test.ts`               | `bun run test:scripts` (CI on `apps/**`/`packages/**`) |
-| Tailwind v4 canonical classes                                      | `bun run check:tailwind`                              | `bun run check` + CI                                   |
-| OpenAPI & generated client types sync (`ADR-0007`)                 | `bun run types:check` (`generate-openapi.ts --check`) | `bun run check` + CI (`shared-package`)                |
-| Test naming standard                                               | `scripts/test-naming.test.ts`                         | `bun run test:scripts`                                 |
+| Rule                                                                   | Enforcer                                              | Scope                                                               |
+| :--------------------------------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------------------ |
+| Type safety & strict contracts                                         | `bun run check-types` (`tsc --noEmit`)                | Pre-commit + CI                                                     |
+| Static & type-aware lint                                               | `bun run lint` (`oxlint --type-aware`)                | Pre-commit (staged) + CI                                            |
+| Formatting                                                             | `bun run format:check` (`oxfmt --check .`)            | Pre-commit + CI                                                     |
+| Deep-module, API `internal/`, & Storefront feature cycles              | `bun run lint:boundaries` (`depcruise`)               | Pre-commit + CI (`bun run check`)                                   |
+| Pure `.interface.ts` / `.type.ts` / `.constant.ts` (`ADR-0035`)        | `apps/api/src/common/interface-purity.spec.ts`        | `bun run test:api`                                                  |
+| API controller routes, error decorators, auth & closed `.select()`     | `apps/api/src/common/controller-contract.spec.ts`     | `bun run test:api`                                                  |
+| DB schema `timestamptz` & integer VND columns                          | `apps/api/src/database/schema-hygiene.spec.ts`        | `bun run test:api`                                                  |
+| Shared `@greenroots/shared` SSOT (no re-exports / aliases)             | `scripts/shared-ssot.test.ts`                         | `bun run test:scripts` (CI on `apps/**`/`packages/**`)              |
+| UI primitives, tokens, assets, trust & security boundaries             | `scripts/ui-primitives-hygiene.test.ts`               | `bun run test:scripts` (CI on `apps/**`/`packages/**`)              |
+| Tailwind v4 canonical classes                                          | `bun run check:tailwind`                              | `bun run check` + CI                                                |
+| OpenAPI & generated client types sync (`ADR-0007`)                     | `bun run types:check` (`generate-openapi.ts --check`) | `bun run check` + CI (`shared-package`)                             |
+| Test naming standard                                                   | `scripts/test-naming.test.ts`                         | `bun run test:scripts`                                              |
+| Comment hygiene (Tier 1–4 taxonomy, no bare suppressions, no INV tags) | `scripts/comment-hygiene.test.ts`                     | `bun run test:scripts` (CI on `apps/**`/`packages/**`/`scripts/**`) |
