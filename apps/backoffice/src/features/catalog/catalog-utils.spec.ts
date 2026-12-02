@@ -26,7 +26,6 @@ function makeCategory(
 describe("CatalogUtils", () => {
   describe("slugifyVietnamese", () => {
     it("normalizes Vietnamese diacritics and đ into kebab-case", () => {
-      // Invariant: INV-CAT-SLUG-1
       expect(slugifyVietnamese("Rau ăn lá Đà Lạt")).toBe("rau-an-la-da-lat");
       expect(slugifyVietnamese("Đậu Hà Lan hữu cơ 100%")).toBe(
         "dau-ha-lan-huu-co-100",
@@ -42,23 +41,19 @@ describe("CatalogUtils", () => {
 
   describe("validateProductPrices", () => {
     it("accepts positive integer base price when sale price is null", () => {
-      // Invariant: INV-PROD-PRICE-1
       expect(validateProductPrices(65000, null)).toBeNull();
     });
 
     it("accepts sale price strictly lower than base price", () => {
-      // Invariant: INV-PROD-PRICE-1
       expect(validateProductPrices(65000, 55000)).toBeNull();
     });
 
     it("rejects sale price equal to or greater than base price", () => {
-      // Invariant: INV-PROD-PRICE-1
       expect(validateProductPrices(65000, 65000)).not.toBeNull();
       expect(validateProductPrices(65000, 70000)).not.toBeNull();
     });
 
     it("rejects non-positive or non-integer prices", () => {
-      // Invariant: INV-PROD-PRICE-1
       expect(validateProductPrices(0, null)).not.toBeNull();
       expect(validateProductPrices(-1000, null)).not.toBeNull();
       expect(validateProductPrices(50000.5, null)).not.toBeNull();
@@ -68,7 +63,6 @@ describe("CatalogUtils", () => {
 
   describe("validateProductImages", () => {
     it("accepts up to five product image URLs", () => {
-      // Invariant: INV-PROD-MEDIA-1
       const fiveImages = Array.from(
         { length: MAX_PRODUCT_IMAGES },
         (_, idx) => `https://res.cloudinary.com/demo/image/upload/p${idx}.jpg`,
@@ -78,7 +72,6 @@ describe("CatalogUtils", () => {
     });
 
     it("rejects more than five product image URLs", () => {
-      // Invariant: INV-PROD-MEDIA-1
       const sixImages = Array.from(
         { length: MAX_PRODUCT_IMAGES + 1 },
         (_, idx) => `https://res.cloudinary.com/demo/image/upload/p${idx}.jpg`,
@@ -106,7 +99,6 @@ describe("CatalogUtils", () => {
     });
 
     it("locks deletion when subcategories exist", () => {
-      // Invariant: INV-CAT-DELETE-1
       const state = getCategoryDeleteLockState(
         "cat-root",
         [root, child],
@@ -119,7 +111,6 @@ describe("CatalogUtils", () => {
     });
 
     it("locks deletion when products reference the category", () => {
-      // Invariant: INV-CAT-DELETE-1
       const state = getCategoryDeleteLockState(
         "cat-child",
         [root, child],
@@ -132,7 +123,6 @@ describe("CatalogUtils", () => {
     });
 
     it("unlocks deletion when no subcategories or products exist", () => {
-      // Invariant: INV-CAT-DELETE-1
       const state = getCategoryDeleteLockState(
         "cat-empty",
         [root, child, emptyRoot],

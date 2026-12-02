@@ -3,10 +3,6 @@ import type { components } from "@/types/api-schema";
 type FarmSettingsDto = components["schemas"]["FarmSettingsDto"];
 type UpdateFarmSettingsDto = components["schemas"]["UpdateFarmSettingsDto"];
 
-/**
- * Controlled form state for editing singleton `FarmSettings` in BO-10.
- * Excludes plot-level `soilTestResult` and `waterTestResult` (owned by BO-01).
- */
 export interface FarmSettingsFormValues {
   name: string;
   legalName: string;
@@ -37,21 +33,10 @@ export interface FarmSettingsFormValues {
   accountHolder: string;
 }
 
-/**
- * Field-keyed Vietnamese validation errors for `FarmSettingsFormValues`.
- */
 export type FarmSettingsValidationErrors = Partial<
   Record<keyof FarmSettingsFormValues | "paymentMethods" | "bankInfo", string>
 >;
 
-/**
- * Validates ADR-0034 shipping radius invariants (`subscriptionFreeRadiusKm <= maxRadiusKm`
- * and `freeKmThreshold <= maxRadiusKm`) and positive radius bounds.
- * Both cross-field checks run independently so simultaneous violations surface both errors.
- *
- * @param config Shipping radius values to validate.
- * @returns Field-keyed error messages (empty object when valid).
- */
 export function validateShippingRadii(config: {
   readonly maxRadiusKm: number;
   readonly subscriptionFreeRadiusKm: number;
@@ -98,12 +83,6 @@ export function validateShippingRadii(config: {
   return errors;
 }
 
-/**
- * Validates the complete BO-10 Farm Settings form before submitting `PATCH /api/v1/farms/settings`.
- *
- * @param values Current form state.
- * @returns Field-keyed error dictionary (empty when valid).
- */
 export function validateFarmSettingsForm(
   values: FarmSettingsFormValues,
 ): FarmSettingsValidationErrors {
@@ -198,12 +177,6 @@ export function validateFarmSettingsForm(
   return errors;
 }
 
-/**
- * Converts a `FarmSettingsDto` API response into controlled form values.
- *
- * @param dto Response payload from `GET /api/v1/farms/settings`.
- * @returns Initialized `FarmSettingsFormValues`.
- */
 export function mapFarmSettingsDtoToFormValues(
   dto: FarmSettingsDto,
 ): FarmSettingsFormValues {
@@ -238,13 +211,6 @@ export function mapFarmSettingsDtoToFormValues(
   };
 }
 
-/**
- * Serializes validated `FarmSettingsFormValues` into `UpdateFarmSettingsDto`
- * for `PATCH /api/v1/farms/settings`.
- *
- * @param values Validated form state.
- * @returns Request payload conforming to `UpdateFarmSettingsDto`.
- */
 export function mapFormValuesToUpdateFarmSettingsDto(
   values: FarmSettingsFormValues,
 ): UpdateFarmSettingsDto {

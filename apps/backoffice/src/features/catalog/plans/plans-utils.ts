@@ -8,21 +8,14 @@ export type CreateSubscriptionPlanDto =
 export type UpdateSubscriptionPlanDto =
   components["schemas"]["UpdateSubscriptionPlanDto"];
 
-/** Maximum length for subscription plan names and slugs. */
 export const MAX_PLAN_NAME_LENGTH = 255;
 
-/** Maximum length for subscription plan descriptions and basket descriptions. */
 export const MAX_PLAN_DESCRIPTION_LENGTH = 5000;
 
-/** Minimum allowed weight per delivery in kilograms. */
 export const MIN_PLAN_WEIGHT_KG = 0.01;
 
-/** Maximum allowed weight per delivery in kilograms. */
 export const MAX_PLAN_WEIGHT_KG = 999.99;
 
-/**
- * Raw form state for creating or editing a seasonal subscription plan.
- */
 export interface PlanFormValues {
   readonly name: string;
   readonly slug: string;
@@ -34,37 +27,19 @@ export interface PlanFormValues {
   readonly isActive: boolean;
 }
 
-/**
- * Result of evaluating whether a staff role can mutate subscription plans.
- */
 export interface PlanMutationGuard {
   readonly allowed: boolean;
   readonly reason: string | null;
 }
 
-/**
- * Status filter options for the subscription plans table.
- */
 export type PlanStatusFilter = "all" | "active" | "inactive";
 
-/**
- * Checks whether the given user role is authorized to create, edit, or retire subscription plans.
- *
- * @param role Authenticated user role from `useAuthStore`.
- * @returns `true` only for `admin` and `super_admin`.
- */
 export function canMutateSubscriptionPlans(
   role: UserRole | null | undefined,
 ): boolean {
   return role === "admin" || role === "super_admin";
 }
 
-/**
- * Evaluates RBAC mutation permissions and returns a localized Vietnamese explanation when denied.
- *
- * @param role Authenticated user role from `useAuthStore`.
- * @returns Guard object with `allowed` flag and optional denial `reason`.
- */
 export function evaluatePlanMutationGuard(
   role: UserRole | null | undefined,
 ): PlanMutationGuard {
@@ -79,12 +54,6 @@ export function evaluatePlanMutationGuard(
   };
 }
 
-/**
- * Formats delivery weight in kilograms using `vi-VN` locale up to 2 decimal places.
- *
- * @param weightKg Weight per delivery in kilograms.
- * @returns Localized weight string without unit suffix.
- */
 export function formatWeightKg(weightKg: number): string {
   return weightKg.toLocaleString("vi-VN", {
     minimumFractionDigits: 0,
@@ -92,12 +61,6 @@ export function formatWeightKg(weightKg: number): string {
   });
 }
 
-/**
- * Validates subscription plan form inputs against API DTO constraints.
- *
- * @param values Raw string and boolean values from the plan form.
- * @returns Localized Vietnamese error message, or `null` when valid.
- */
 export function validatePlanForm(values: PlanFormValues): string | null {
   const name = values.name.trim();
   if (!name) {
@@ -160,12 +123,6 @@ export function validatePlanForm(values: PlanFormValues): string | null {
   return null;
 }
 
-/**
- * Maps validated form values to a `CreateSubscriptionPlanDto` payload.
- *
- * @param values Validated form values.
- * @returns Payload for `POST /api/v1/subscription-plans`.
- */
 export function buildCreatePlanPayload(
   values: PlanFormValues,
 ): CreateSubscriptionPlanDto {
@@ -182,13 +139,6 @@ export function buildCreatePlanPayload(
   };
 }
 
-/**
- * Maps edited form values to a minimal `UpdateSubscriptionPlanDto` diff payload.
- *
- * @param values Validated form values.
- * @param original Existing subscription plan DTO being edited.
- * @returns Partial update payload for `PATCH /api/v1/subscription-plans/{id}`, or `null` if unchanged.
- */
 export function buildUpdatePlanPayload(
   values: PlanFormValues,
   original: SubscriptionPlanDto,
@@ -231,14 +181,6 @@ export function buildUpdatePlanPayload(
   return Object.keys(payload).length > 0 ? payload : null;
 }
 
-/**
- * Filters subscription plans by search query and active status tab.
- *
- * @param plans Full list of subscription plans from the admin endpoint.
- * @param searchQuery Search string matched against plan name or slug.
- * @param statusFilter Status tab filter (`all` | `active` | `inactive`).
- * @returns Filtered list of subscription plans.
- */
 export function filterSubscriptionPlans(
   plans: readonly SubscriptionPlanDto[],
   searchQuery: string,

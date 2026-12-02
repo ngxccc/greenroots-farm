@@ -15,10 +15,6 @@ interface AuthState {
   clearSession: () => void;
 }
 
-/**
- * In-memory Zustand store holding the active staff access token and user profile.
- * Refresh tokens are managed exclusively via HttpOnly cookies by apps/api (ADR-0051).
- */
 export const useAuthStore = create<AuthState>()((set) => ({
   accessToken: null,
   user: null,
@@ -26,9 +22,6 @@ export const useAuthStore = create<AuthState>()((set) => ({
   clearSession: () => set({ accessToken: null, user: null }),
 }));
 
-/**
- * Resolves the default landing route for an authenticated internal staff role.
- */
 export function getDefaultRouteForRole(role: UserRole): string {
   if (role === "farm_staff") return "/farming/logs";
   return "/orders";

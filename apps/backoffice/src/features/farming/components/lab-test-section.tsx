@@ -77,9 +77,6 @@ function parseNullableNumber(raw: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-/**
- * Editable structured soil test telemetry section with deferred signed Cloudinary certificate upload.
- */
 export function SoilTestEditor({
   value,
   onChange,
@@ -358,9 +355,6 @@ export function SoilTestEditor({
   );
 }
 
-/**
- * Editable structured water test telemetry section with deferred signed Cloudinary certificate upload.
- */
 export function WaterTestEditor({
   value,
   onChange,
@@ -592,9 +586,6 @@ export function WaterTestEditor({
   );
 }
 
-/**
- * Compact lab telemetry display for soil and water test results on plot cards and table rows.
- */
 export function LabTelemetrySummary({
   soilTestResult,
   waterTestResult,

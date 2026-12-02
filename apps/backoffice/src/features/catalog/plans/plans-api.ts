@@ -5,14 +5,10 @@ import type {
   UpdateSubscriptionPlanDto,
 } from "./plans-utils";
 
-/** TanStack Query cache keys for subscription plans management. */
 export const SUBSCRIPTION_PLANS_QUERY_KEYS = {
   adminList: ["admin", "subscription-plans"] as const,
 };
 
-/**
- * Fetches all non-deleted subscription plans (including retired plans) for backoffice.
- */
 export async function fetchAdminSubscriptionPlans(): Promise<
   SubscriptionPlanDto[]
 > {
@@ -27,9 +23,6 @@ export async function fetchAdminSubscriptionPlans(): Promise<
   return data.data;
 }
 
-/**
- * Creates a new seasonal subscription plan.
- */
 export async function createSubscriptionPlan(
   payload: CreateSubscriptionPlanDto,
 ): Promise<SubscriptionPlanDto> {
@@ -46,9 +39,6 @@ export async function createSubscriptionPlan(
   return data.data;
 }
 
-/**
- * Partially updates or soft-retires/reactivates a seasonal subscription plan.
- */
 export async function updateSubscriptionPlan(
   id: string,
   payload: UpdateSubscriptionPlanDto,

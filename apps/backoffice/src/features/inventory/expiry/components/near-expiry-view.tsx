@@ -193,9 +193,6 @@ function createNearExpiryColumns(options: {
   ]);
 }
 
-/**
- * Near-expiry batch monitoring and Rescue Flash Sale configuration workspace.
- */
 export function NearExpiryView() {
   const queryClient = useQueryClient();
 

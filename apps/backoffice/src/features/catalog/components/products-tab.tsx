@@ -52,9 +52,6 @@ interface ProductsTabProps {
 const ALL_CATEGORIES_VALUE = "__all__";
 const ALL_STATUS_VALUE = "__all__";
 
-/**
- * Product catalog management tab with search, filters, inline status toggle, and soft delete.
- */
 export function ProductsTab({
   categories,
   onEdit,

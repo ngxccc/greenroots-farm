@@ -197,9 +197,6 @@ const BATCH_FILTER_OPTIONS: readonly {
   { value: BatchStatus.EXPIRED, label: "Hết hạn" },
 ];
 
-/**
- * Main backoffice view for harvest batch intake, HSD alerts, thermal QR printing, and waste proposals.
- */
 export function BatchesView() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<"batches" | "waste">("batches");

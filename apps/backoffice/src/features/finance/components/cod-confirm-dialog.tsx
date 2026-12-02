@@ -22,10 +22,6 @@ export interface CodConfirmDialogProps {
   readonly onConfirmed?: (updated: PaymentLedgerItemDto) => void;
 }
 
-/**
- * Confirmation dialog for settling a pending Cash-on-Delivery (COD) payment
- * via `POST /api/v1/payments/:id/confirm-cod` with an `Idempotency-Key` header.
- */
 export function CodConfirmDialog({
   payment,
   open,

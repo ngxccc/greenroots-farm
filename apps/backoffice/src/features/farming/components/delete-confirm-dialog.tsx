@@ -21,9 +21,6 @@ interface DeleteConfirmDialogProps {
   readonly onConfirm: () => Promise<void>;
 }
 
-/**
- * Confirmation dialog for admin/super_admin plot or planning-season deletion.
- */
 export function DeleteConfirmDialog({
   open,
   onOpenChange,

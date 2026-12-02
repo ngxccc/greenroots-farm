@@ -38,9 +38,6 @@ interface PlotDialogProps {
   readonly onSubmit: (payload: CreatePlotDto | UpdatePlotDto) => Promise<void>;
 }
 
-/**
- * Dialog for creating or updating a cultivation plot and its soil/water lab results.
- */
 export function PlotDialog({
   open,
   onOpenChange,

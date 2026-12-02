@@ -82,10 +82,6 @@ const SEASON_FILTER_OPTIONS: readonly {
   { value: SeasonStatus.COMPLETED, label: "Hoàn tất" },
 ];
 
-/**
- * Responsive Farm Plots & Seasons Lifecycle management view (BO-01).
- * Renders mobile-first cards for farm_staff (max-w-md shell) and desktop tables for admin/super_admin.
- */
 export function PlotsSeasonsView() {
   const user = useAuthStore((state) => state.user);
   const queryClient = useQueryClient();

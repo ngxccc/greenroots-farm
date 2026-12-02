@@ -17,11 +17,6 @@ interface MediaAttachmentPickerProps {
   readonly disabled?: boolean;
 }
 
-/**
- * Deferred Cloudinary media picker for farming logs (max 3 images/videos).
- * Validates MIME type and size on selection and creates local `blob:` previews;
- * actual signed upload to Cloudinary happens only on form submission.
- */
 export function MediaAttachmentPicker({
   attachments,
   onChange,

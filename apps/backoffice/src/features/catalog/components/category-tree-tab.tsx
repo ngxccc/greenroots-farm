@@ -45,9 +45,6 @@ interface CategoryTreeTabProps {
   readonly onDeleted: (message: string) => void;
 }
 
-/**
- * Two-level category tree management tab with delete-lock enforcement.
- */
 export function CategoryTreeTab({
   categories,
   isLoading,

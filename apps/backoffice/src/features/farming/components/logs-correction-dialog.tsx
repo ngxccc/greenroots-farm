@@ -35,10 +35,6 @@ interface CorrectionLogDialogProps {
   readonly onCreated: (created: FarmingLogDto) => void;
 }
 
-/**
- * Modal for appending a linked correction record (`actionType: "correction"`, `correctsLogId`)
- * without mutating or deleting the original immutable farming log.
- */
 export function CorrectionLogDialog({
   open,
   onOpenChange,

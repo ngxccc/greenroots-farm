@@ -27,9 +27,6 @@ interface QrLabelPrintDialogProps {
   readonly onOpenChange: (open: boolean) => void;
 }
 
-/**
- * Thermal QR label print preview modal for a harvested inventory batch.
- */
 export function QrLabelPrintDialog({
   batch,
   open,

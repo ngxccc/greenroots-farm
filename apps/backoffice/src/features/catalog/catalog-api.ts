@@ -8,7 +8,6 @@ import type {
   UpdateProductDto,
 } from "./catalog-utils";
 
-/** TanStack Query cache keys for catalog management. */
 export const CATALOG_QUERY_KEYS = {
   categories: ["admin", "categories"] as const,
   products: (params: AdminProductsQueryParams) =>
@@ -16,9 +15,6 @@ export const CATALOG_QUERY_KEYS = {
   allProductsForCounts: ["admin", "products", "counts"] as const,
 };
 
-/**
- * Query parameters supported by `GET /api/v1/admin/products`.
- */
 export interface AdminProductsQueryParams {
   readonly q?: string;
   readonly categoryId?: string;
@@ -27,9 +23,6 @@ export interface AdminProductsQueryParams {
   readonly limit?: number;
 }
 
-/**
- * Fetches all non-deleted categories (including inactive) for the backoffice tree and selectors.
- */
 export async function fetchAdminCategories(): Promise<CategoryDto[]> {
   const { data, error } = await api.GET("/api/v1/admin/categories", {
     params: {
@@ -49,9 +42,6 @@ export async function fetchAdminCategories(): Promise<CategoryDto[]> {
   return data.data;
 }
 
-/**
- * Creates a new catalog category (root or level-2 subcategory).
- */
 export async function createCategory(
   payload: CreateCategoryDto,
 ): Promise<CategoryDto> {
@@ -68,9 +58,6 @@ export async function createCategory(
   return data.data;
 }
 
-/**
- * Updates an existing catalog category.
- */
 export async function updateCategory(
   id: string,
   payload: UpdateCategoryDto,
@@ -89,9 +76,6 @@ export async function updateCategory(
   return data.data;
 }
 
-/**
- * Soft-deletes a catalog category when no child categories or products depend on it.
- */
 export async function deleteCategory(id: string): Promise<void> {
   const { error } = await api.DELETE("/api/v1/categories/{id}", {
     params: { path: { id } },
@@ -104,9 +88,6 @@ export async function deleteCategory(id: string): Promise<void> {
   }
 }
 
-/**
- * Fetches paginated backoffice products (including inactive items).
- */
 export async function fetchAdminProducts(
   params: AdminProductsQueryParams,
 ): Promise<{
@@ -142,9 +123,6 @@ export async function fetchAdminProducts(
   };
 }
 
-/**
- * Creates a new catalog product.
- */
 export async function createProduct(
   payload: CreateProductDto,
 ): Promise<ProductDto> {
@@ -161,9 +139,6 @@ export async function createProduct(
   return data.data;
 }
 
-/**
- * Updates an existing catalog product.
- */
 export async function updateProduct(
   id: string,
   payload: UpdateProductDto,
@@ -182,9 +157,6 @@ export async function updateProduct(
   return data.data;
 }
 
-/**
- * Soft-deletes a catalog product.
- */
 export async function deleteProduct(id: string): Promise<void> {
   const { error } = await api.DELETE("/api/v1/products/{id}", {
     params: { path: { id } },

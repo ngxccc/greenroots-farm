@@ -8,7 +8,6 @@ import type {
   PaymentTransactionTypeFilter,
 } from "./finance.utils";
 
-/** TanStack Query cache keys for backoffice payment ledger and cashflow analytics. */
 export const FINANCE_QUERY_KEYS = {
   all: ["finance"] as const,
   paymentsList: (params: PaymentLedgerQueryParams) =>
@@ -17,7 +16,6 @@ export const FINANCE_QUERY_KEYS = {
     ["finance", "cashflow", params] as const,
 };
 
-/** Query parameters supported by `GET /api/v1/payments`. */
 export interface PaymentLedgerQueryParams {
   readonly page?: number;
   readonly limit?: number;
@@ -27,14 +25,12 @@ export interface PaymentLedgerQueryParams {
   readonly search?: string;
 }
 
-/** Query parameters supported by `GET /api/v1/analytics/finance`. */
 export interface FinanceAnalyticsQueryParams {
   readonly from?: string;
   readonly to?: string;
   readonly granularity?: CashflowGranularity;
 }
 
-/** Typed API error preserving HTTP status and RFC 9457 error code for inline alerts. */
 export class FinanceApiError extends Error {
   readonly status: number;
   readonly code?: string;
@@ -60,9 +56,6 @@ function toFinanceApiError(
   return new FinanceApiError(message, status, code);
 }
 
-/**
- * Fetches paginated staff payment ledger rows with method, status, type, and search filters.
- */
 export async function fetchPaymentLedger(
   params: PaymentLedgerQueryParams,
 ): Promise<{
@@ -109,9 +102,6 @@ export async function fetchPaymentLedger(
   };
 }
 
-/**
- * Atomically settles a pending COD payment (`POST /api/v1/payments/:id/confirm-cod`).
- */
 export async function confirmCodPayment(
   paymentId: string,
   idempotencyKey: string,
@@ -135,9 +125,6 @@ export async function confirmCodPayment(
   return data.data;
 }
 
-/**
- * Fetches cash-basis financial cashflow analytics (`GET /api/v1/analytics/finance`, SuperAdmin only).
- */
 export async function fetchFinanceAnalytics(
   params: FinanceAnalyticsQueryParams,
 ): Promise<FinanceAnalyticsDto> {

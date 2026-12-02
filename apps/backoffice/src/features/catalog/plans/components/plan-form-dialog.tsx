@@ -41,9 +41,6 @@ interface PlanFormDialogProps {
   readonly onSaved: (message: string) => void;
 }
 
-/**
- * Modal dialog for creating or editing a seasonal subscription plan.
- */
 export function PlanFormDialog({
   open,
   onOpenChange,

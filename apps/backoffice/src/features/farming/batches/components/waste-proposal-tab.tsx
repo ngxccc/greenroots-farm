@@ -62,9 +62,6 @@ interface WasteProposalTabProps {
   ) => Promise<void>;
 }
 
-/**
- * Tab panel for submitting waste write-off proposals with deferred Cloudinary proof uploads.
- */
 export function WasteProposalTab({
   batches,
   wasteLogs,

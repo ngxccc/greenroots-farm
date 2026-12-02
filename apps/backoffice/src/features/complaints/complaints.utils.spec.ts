@@ -20,7 +20,6 @@ import {
 describe("complaints.utils", () => {
   describe("canViewAndTriageComplaints", () => {
     it("allows sales, admin, and super_admin roles to view and triage", () => {
-      // Invariant: 2-tier RBAC grants triage access to sales, admin, and super_admin.
       expect(canViewAndTriageComplaints(UserRole.SALES)).toBe(true);
       expect(canViewAndTriageComplaints(UserRole.ADMIN)).toBe(true);
       expect(canViewAndTriageComplaints(UserRole.SUPER_ADMIN)).toBe(true);
@@ -37,7 +36,6 @@ describe("complaints.utils", () => {
 
   describe("canResolveComplaints", () => {
     it("allows admin and super_admin roles to resolve complaints", () => {
-      // Invariant: 2-tier RBAC restricts refund and 0đ replacement resolution to admin/super_admin.
       expect(canResolveComplaints(UserRole.ADMIN)).toBe(true);
       expect(canResolveComplaints(UserRole.SUPER_ADMIN)).toBe(true);
     });
@@ -275,7 +273,6 @@ describe("complaints.utils", () => {
     });
 
     it("blocks javascript, data, file, and malformed URLs", () => {
-      // Invariant: Unsafe URL schemes must never be rendered in <img>, <video>, or <a>.
       expect(isSafeMediaUrl("javascript:alert(1)")).toBe(false);
       expect(isSafeMediaUrl("data:image/svg+xml;base64,PHN2Zz4=")).toBe(false);
       expect(isSafeMediaUrl("file:///etc/passwd")).toBe(false);

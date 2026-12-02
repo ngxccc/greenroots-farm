@@ -4,13 +4,10 @@ import type { components } from "@/types/api-schema";
 export type WasteLogDto = components["schemas"]["WasteLogDto"];
 export type RejectWasteLogDto = components["schemas"]["RejectWasteLogDto"];
 
-/** Filter values supported by the waste approval status tabs. */
 export type WasteStatusFilter = WasteLogStatus | "all";
 
-/** Maximum length permitted for `RejectWasteLogDto.rejectionReason` (matches API schema). */
 export const REJECTION_REASON_MAX_LENGTH = 500;
 
-/** Status filter tabs displayed above the waste proposal table. */
 export const WASTE_STATUS_TABS: readonly {
   readonly value: WasteStatusFilter;
   readonly label: string;
@@ -26,7 +23,6 @@ export interface WasteStatusMeta {
   readonly badgeClassName: string;
 }
 
-/** Display metadata for each `WasteLogStatus` value. */
 export const WASTE_STATUS_META: Record<WasteLogStatus, WasteStatusMeta> = {
   [WasteLogStatus.PENDING_APPROVAL]: {
     label: "Chờ duyệt",
@@ -48,14 +44,6 @@ export interface WasteReviewGuardResult {
   readonly reason: string | null;
 }
 
-/**
- * Evaluates whether the current staff user can approve or reject a waste log.
- * Enforces the 4-eyes non-self-review rule alongside admin role and pending-status checks.
- *
- * @param wasteLog Target waste write-off proposal.
- * @param currentUser Active authenticated staff user from `useAuthStore`.
- * @returns Guard evaluation with `canReview`, `isSelfProposal`, and localized block reason.
- */
 export function evaluateWasteReviewGuard(
   wasteLog: Pick<WasteLogDto, "status" | "reporter">,
   currentUser:
@@ -111,12 +99,6 @@ export type RejectionReasonValidation =
   | { readonly valid: true; readonly value: string }
   | { readonly valid: false; readonly error: string };
 
-/**
- * Validates and trims a waste log rejection reason before submitting `RejectWasteLogDto`.
- *
- * @param rawReason Raw textarea value entered by the reviewer.
- * @returns Normalized reason when valid, or a localized Vietnamese error message.
- */
 export function validateRejectionReason(
   rawReason: string,
 ): RejectionReasonValidation {
@@ -141,13 +123,6 @@ export function validateRejectionReason(
   };
 }
 
-/**
- * Validates that a proof media URL uses HTTPS so unsafe schemes (`javascript:`, `data:`, `http:`)
- * cannot be rendered as clickable links or image sources.
- *
- * @param rawUrl Candidate proof image URL from `WasteLogDto.mediaUrls`.
- * @returns `true` when the URL parses cleanly with `https:` protocol.
- */
 export function isSafeProofMediaUrl(rawUrl: string): boolean {
   const trimmed = rawUrl.trim();
   if (!trimmed) {
@@ -162,25 +137,12 @@ export function isSafeProofMediaUrl(rawUrl: string): boolean {
   }
 }
 
-/**
- * Filters `WasteLogDto.mediaUrls` down to validated HTTPS URLs while preserving order.
- *
- * @param mediaUrls Raw array of proof media URLs.
- * @returns Validated HTTPS URLs safe for rendering.
- */
 export function filterSafeProofMediaUrls(
   mediaUrls: readonly string[],
 ): string[] {
   return mediaUrls.map((url) => url.trim()).filter(isSafeProofMediaUrl);
 }
 
-/**
- * Computes the projected batch stock after an approved write-off and flags stock deficits.
- *
- * @param availableQuantity Current sellable batch quantity.
- * @param discardedQuantity Proposed write-off quantity.
- * @returns Projected remaining quantity (clamped at 0) and whether proposal exceeds stock.
- */
 export function calculateRemainingAfterWaste(
   availableQuantity: number,
   discardedQuantity: number,
@@ -199,12 +161,6 @@ const WASTE_TIMESTAMP_FORMATTER = new Intl.DateTimeFormat("vi-VN", {
   timeStyle: "short",
 });
 
-/**
- * Formats an ISO timestamp for backoffice waste review tables and detail dialogs.
- *
- * @param iso ISO-8601 date-time string or `null`.
- * @returns Localized `vi-VN` date-time string, or `"—"` when absent/invalid.
- */
 export function formatWasteTimestamp(iso: string | null): string {
   if (!iso) {
     return "—";

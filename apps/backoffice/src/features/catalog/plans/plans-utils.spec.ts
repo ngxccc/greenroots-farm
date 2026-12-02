@@ -49,13 +49,11 @@ function makeFormValues(
 describe("PlansUtils", () => {
   describe("validatePlanForm", () => {
     it("accepts valid plan form values when optional slug is omitted", () => {
-      // Invariant: INV-PLAN-FORM-1
       expect(validatePlanForm(makeFormValues({ slug: "" }))).toBeNull();
       expect(validatePlanForm(makeFormValues())).toBeNull();
     });
 
     it("rejects empty or invalid kebab-case slug", () => {
-      // Invariant: INV-PLAN-SLUG-1
       expect(
         validatePlanForm(makeFormValues({ slug: "Goi Rau Khong Hop Le" })),
       ).not.toBeNull();
@@ -65,7 +63,6 @@ describe("PlansUtils", () => {
     });
 
     it("rejects non-integer or non-positive VND price", () => {
-      // Invariant: INV-PLAN-PRICE-1
       expect(
         validatePlanForm(makeFormValues({ priceVnd: "0" })),
       ).not.toBeNull();
@@ -79,7 +76,6 @@ describe("PlansUtils", () => {
     });
 
     it("rejects non-integer or zero total deliveries", () => {
-      // Invariant: INV-PLAN-DELIVERY-1
       expect(
         validatePlanForm(makeFormValues({ totalDeliveries: "0" })),
       ).not.toBeNull();
@@ -89,7 +85,6 @@ describe("PlansUtils", () => {
     });
 
     it("rejects weight per delivery outside allowed bounds", () => {
-      // Invariant: INV-PLAN-WEIGHT-1
       expect(
         validatePlanForm(makeFormValues({ weightPerDeliveryKg: "0" })),
       ).not.toBeNull();
@@ -175,13 +170,11 @@ describe("PlansUtils", () => {
 
   describe("canMutateSubscriptionPlans", () => {
     it("allows admin and super_admin roles to mutate plans", () => {
-      // Invariant: INV-PLAN-RBAC-1
       expect(canMutateSubscriptionPlans("admin")).toBe(true);
       expect(canMutateSubscriptionPlans("super_admin")).toBe(true);
     });
 
     it("blocks non-admin roles and unauthenticated users from mutating plans", () => {
-      // Invariant: INV-PLAN-RBAC-1
       expect(canMutateSubscriptionPlans("farm_staff")).toBe(false);
       expect(canMutateSubscriptionPlans("customer")).toBe(false);
       expect(canMutateSubscriptionPlans(null)).toBe(false);

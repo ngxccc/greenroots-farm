@@ -9,9 +9,6 @@ export const Route = createFileRoute("/admin/settings")({
   component: AdminFarmSettingsPage,
 });
 
-/**
- * Dedicated SuperAdmin Farm Settings page constrained to a comfortable form measure.
- */
 function AdminFarmSettingsPage() {
   const user = useAuthStore((state) => state.user);
 

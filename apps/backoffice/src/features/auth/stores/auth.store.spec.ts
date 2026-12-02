@@ -7,7 +7,6 @@ describe("useAuthStore", () => {
   });
 
   it("stores in-memory session and clears it on clearSession", () => {
-    // Invariant: INV-5
     useAuthStore.getState().setSession("jwt-access-token", {
       id: "0195a8f0-0001-7000-8000-000000000011",
       fullName: "Kỹ sư Lê Văn Canh Tác",
@@ -24,7 +23,6 @@ describe("useAuthStore", () => {
   });
 
   it("omits demo role bypass methods from store state", () => {
-    // Invariant: INV-5
     const state = useAuthStore.getState() as unknown as Record<string, unknown>;
     expect(state.loginDemoRole).toBeUndefined();
   });

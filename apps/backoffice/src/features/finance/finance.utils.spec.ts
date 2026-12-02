@@ -19,12 +19,10 @@ import {
 describe("finance.utils", () => {
   describe("canViewSuperAdminCashflow", () => {
     it("allows only super_admin to view and query cashflow analytics", () => {
-      // Invariant: SuperAdmin cashflow isolation
       expect(canViewSuperAdminCashflow(UserRole.SUPER_ADMIN)).toBe(true);
     });
 
     it("blocks admin, sales, farm_staff, customer, guest, and missing roles from cashflow analytics", () => {
-      // Invariant: SuperAdmin cashflow isolation
       expect(canViewSuperAdminCashflow(UserRole.ADMIN)).toBe(false);
       expect(canViewSuperAdminCashflow(UserRole.SALES)).toBe(false);
       expect(canViewSuperAdminCashflow(UserRole.FARM_STAFF)).toBe(false);

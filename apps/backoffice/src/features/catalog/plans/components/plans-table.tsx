@@ -141,9 +141,6 @@ function createPlanColumns(options: {
   ]);
 }
 
-/**
- * TanStack Table view for seasonal subscription plans with subscriber counts and lifecycle actions.
- */
 export function PlansTable({
   plans,
   isLoading,

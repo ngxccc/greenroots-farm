@@ -8,11 +8,6 @@ import { SuperAdminCashflowTab } from "./superadmin-cashflow-tab";
 
 type FinanceTabValue = "ledger" | "cashflow";
 
-/**
- * Root view for `/finance/payments`, rendering the staff payment ledger for
- * `sales`, `admin`, and `super_admin`, and exposing the cashflow analytics tab
- * exclusively to `super_admin`.
- */
 export function PaymentsCashflowView() {
   const userRole = useAuthStore((state) => state.user?.role);
   const showSuperAdminCashflow = canViewSuperAdminCashflow(userRole);

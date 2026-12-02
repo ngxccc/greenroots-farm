@@ -49,9 +49,6 @@ function getTodayDateString(): string {
   return formatter.format(now);
 }
 
-/**
- * Modal dialog for recording a new harvested inventory batch.
- */
 export function BatchIntakeDialog({
   open,
   onOpenChange,

@@ -32,16 +32,10 @@ let refreshPromise: Promise<StaffAuthPayload | null> | null = null;
 let initialRefreshAttempted = false;
 let unauthorizedRedirectHandler: (() => void) | null = null;
 
-/**
- * Registers the router navigation callback invoked when a session is invalidated.
- */
 export function setUnauthorizedRedirectHandler(handler: () => void): void {
   unauthorizedRedirectHandler = handler;
 }
 
-/**
- * Resets internal refresh coordination state (intended for unit tests).
- */
 export function resetAuthClientStateForTest(): void {
   refreshPromise = null;
   initialRefreshAttempted = false;
@@ -57,9 +51,6 @@ function invalidateSessionAndRedirect(): void {
   unauthorizedRedirectHandler?.();
 }
 
-/**
- * Performs a single-flight staff session refresh via the HttpOnly refresh cookie.
- */
 export async function refreshStaffSession(): Promise<StaffAuthPayload | null> {
   if (refreshPromise) {
     return refreshPromise;
@@ -106,9 +97,6 @@ export async function refreshStaffSession(): Promise<StaffAuthPayload | null> {
   return refreshPromise;
 }
 
-/**
- * Ensures an in-memory staff session exists, attempting a single silent refresh on cold reload.
- */
 export async function ensureStaffSession(): Promise<boolean> {
   if (useAuthStore.getState().accessToken && useAuthStore.getState().user) {
     return true;
@@ -121,9 +109,6 @@ export async function ensureStaffSession(): Promise<boolean> {
   return refreshed !== null;
 }
 
-/**
- * Revokes the active staff session via the API and clears in-memory state.
- */
 export async function logoutStaffSession(): Promise<void> {
   try {
     await api.POST("/api/v1/auth/logout", { body: {} });
@@ -135,9 +120,6 @@ export async function logoutStaffSession(): Promise<void> {
   }
 }
 
-/**
- * Extracts a localized Vietnamese error message from an RFC 9457 API error payload.
- */
 export function extractApiErrorMessage(
   error: unknown,
   fallback = "Đã có lỗi xảy ra. Vui lòng thử lại.",

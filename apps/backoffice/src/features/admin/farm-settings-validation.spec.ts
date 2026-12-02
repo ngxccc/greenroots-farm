@@ -49,7 +49,6 @@ function createValidFormValues(
 describe("farm-settings-validation", () => {
   describe("validateShippingRadii", () => {
     it("accepts valid radii including exact boundary equality", () => {
-      // Invariant: INV-SHIP-3
       expect(
         validateShippingRadii({
           maxRadiusKm: 25,
@@ -60,7 +59,6 @@ describe("farm-settings-validation", () => {
     });
 
     it("rejects subscriptionFreeRadiusKm exceeding maxRadiusKm", () => {
-      // Invariant: INV-SHIP-3
       const errors = validateShippingRadii({
         maxRadiusKm: 25,
         subscriptionFreeRadiusKm: 26,
@@ -72,7 +70,6 @@ describe("farm-settings-validation", () => {
     });
 
     it("rejects freeKmThreshold exceeding maxRadiusKm", () => {
-      // Invariant: INV-SHIP-3
       const errors = validateShippingRadii({
         maxRadiusKm: 15,
         subscriptionFreeRadiusKm: 10,
@@ -84,7 +81,6 @@ describe("farm-settings-validation", () => {
     });
 
     it("reports both radius errors simultaneously when both exceed maxRadiusKm", () => {
-      // Invariant: INV-SHIP-3
       const errors = validateShippingRadii({
         maxRadiusKm: 10,
         subscriptionFreeRadiusKm: 15,

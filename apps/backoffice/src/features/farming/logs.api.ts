@@ -21,9 +21,6 @@ export interface FetchSeasonLogsParams {
   readonly sort?: "loggedAt:desc" | "loggedAt:asc";
 }
 
-/**
- * Fetches available cultivation seasons for the farming log season selector.
- */
 export async function fetchAvailableSeasons(): Promise<SeasonDto[]> {
   const { data, error } = await api.GET("/api/v1/seasons", {
     params: {
@@ -43,9 +40,6 @@ export async function fetchAvailableSeasons(): Promise<SeasonDto[]> {
   return data.data;
 }
 
-/**
- * Fetches the append-only farming log timeline for a specific season.
- */
 export async function fetchSeasonLogs(
   seasonId: string,
   params: FetchSeasonLogsParams = {},
@@ -74,9 +68,6 @@ export async function fetchSeasonLogs(
   };
 }
 
-/**
- * Appends an immutable farming log or correction record to a season with an `Idempotency-Key`.
- */
 export async function createSeasonLog(
   seasonId: string,
   body: CreateFarmingLogDto,

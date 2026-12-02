@@ -13,13 +13,11 @@ import {
 describe("plots-seasons.utils", () => {
   describe("canDeletePlotOrSeason", () => {
     it("allows delete actions for admin and super_admin roles", () => {
-      // Invariant: INV-BO-RBAC-DELETE
       expect(canDeletePlotOrSeason("admin")).toBe(true);
       expect(canDeletePlotOrSeason("super_admin")).toBe(true);
     });
 
     it("denies delete actions for farm_staff, sales, and undefined roles", () => {
-      // Invariant: INV-BO-RBAC-DELETE
       expect(canDeletePlotOrSeason("farm_staff")).toBe(false);
       expect(canDeletePlotOrSeason("sales")).toBe(false);
       expect(canDeletePlotOrSeason(undefined)).toBe(false);
@@ -28,7 +26,6 @@ describe("plots-seasons.utils", () => {
 
   describe("canDeletePlot", () => {
     it("blocks plot deletion when an active or planning season exists on the plot", () => {
-      // Invariant: INV-PLOT-ACTIVE-SEASON-GUARD
       const activeResult = canDeletePlot("plot-1", [
         {
           plotId: "plot-1",
@@ -51,7 +48,6 @@ describe("plots-seasons.utils", () => {
     });
 
     it("allows plot deletion when seasons on the plot are harvested or completed", () => {
-      // Invariant: INV-PLOT-ACTIVE-SEASON-GUARD
       const result = canDeletePlot("plot-1", [
         { plotId: "plot-1", status: "harvested", seasonName: "Vụ cũ 1" },
         { plotId: "plot-1", status: "completed", seasonName: "Vụ cũ 2" },
@@ -73,7 +69,6 @@ describe("plots-seasons.utils", () => {
 
   describe("getNextSeasonStatus", () => {
     it("advances linearly from planning to active to harvested to completed", () => {
-      // Invariant: INV-SEASON-LINEAR-LIFECYCLE
       expect(getNextSeasonStatus("planning")).toBe("active");
       expect(getNextSeasonStatus("active")).toBe("harvested");
       expect(getNextSeasonStatus("harvested")).toBe("completed");
@@ -83,7 +78,6 @@ describe("plots-seasons.utils", () => {
 
   describe("canTransitionSeasonStatus", () => {
     it("accepts immediate forward transitions and rejects backward or skipped transitions", () => {
-      // Invariant: INV-SEASON-LINEAR-LIFECYCLE
       expect(canTransitionSeasonStatus("planning", "active")).toBe(true);
       expect(canTransitionSeasonStatus("active", "harvested")).toBe(true);
       expect(canTransitionSeasonStatus("harvested", "completed")).toBe(true);
@@ -157,7 +151,6 @@ describe("plots-seasons.utils", () => {
     });
 
     it("rejects enabled soil or water test drafts with unset numeric fields or missing tested_at", () => {
-      // Invariant: INV-PLOT-LAB-NO-FABRICATED-DEFAULTS
       expect(
         validatePlotInput({
           plotCode: "A1",
