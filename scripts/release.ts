@@ -21,6 +21,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { GENERATED_CONTRACT_TARGETS } from "../apps/api/scripts/openapi-contracts";
 import {
   compareVersions,
   currentVersion,
@@ -524,7 +525,7 @@ if (import.meta.main) {
   Plan:
     1. branch ${branch}
     2. generate notes, prepend ${CHANGELOG}
-    3. write ${target} into ${MANIFESTS.length} manifests
+    3. write ${target} into ${MANIFESTS.length} manifests and sync OpenAPI contracts
     4. commit chore(release): v${target} and push
     5. open PR against main for review
     6. return local branch to main
@@ -544,8 +545,11 @@ if (import.meta.main) {
   step(`Write ${target} into ${MANIFESTS.length} manifests`);
   setVersion(target);
 
+  step("Sync OpenAPI contracts");
+  run(["bun", "run", "types:sync"]);
+
   step("Commit and push");
-  run(["git", "add", ...MANIFESTS, CHANGELOG]);
+  run(["git", "add", ...MANIFESTS, CHANGELOG, ...GENERATED_CONTRACT_TARGETS]);
   run(["git", "commit", "-m", `chore(release): v${target}`]);
   run(["git", "push", "-u", "origin", branch]);
 

@@ -16631,7 +16631,7 @@
   "info": {
     "title": "GreenRoots Farm API",
     "description": "GreenRoots Farm - Single-farm D2C commerce and operations API: authentication, users, farm traceability, catalog and FEFO inventory.",
-    "version": "0.1.0",
+    "version": "0.2.1",
     "contact": {}
   },
   "tags": [
@@ -18852,14 +18852,14 @@
             "type": "string"
           },
           "startDate": {
+            "type": "string",
             "format": "date",
-            "example": "2026-09-01",
-            "type": "string"
+            "example": "2026-09-01"
           },
           "expectedHarvestDate": {
+            "type": "string",
             "format": "date",
-            "example": "2026-09-01",
-            "type": "string"
+            "example": "2026-09-01"
           }
         },
         "required": [
@@ -18882,14 +18882,14 @@
             "type": "string"
           },
           "startDate": {
+            "type": "string",
             "format": "date",
-            "example": "2026-09-01",
-            "type": "string"
+            "example": "2026-09-01"
           },
           "expectedHarvestDate": {
+            "type": "string",
             "format": "date",
-            "example": "2026-09-01",
-            "type": "string"
+            "example": "2026-09-01"
           },
           "status": {
             "type": "string",
@@ -19096,8 +19096,8 @@
             "type": "string"
           },
           "mediaUrls": {
-            "maxItems": 3,
             "type": "array",
+            "maxItems": 3,
             "items": {
               "example": "https://res.cloudinary.com/greenroots-dev/image/upload/v1/farming_logs/sample.webp",
               "type": "string"
@@ -19697,14 +19697,14 @@
             ]
           },
           "sortOrder": {
-            "default": 0,
             "type": "integer",
+            "default": 0,
             "minimum": 0,
             "maximum": 9007199254740991
           },
           "isActive": {
-            "default": true,
-            "type": "boolean"
+            "type": "boolean",
+            "default": true
           }
         },
         "required": [
@@ -20173,20 +20173,20 @@
             ]
           },
           "isVietGap": {
-            "default": false,
-            "type": "boolean"
+            "type": "boolean",
+            "default": false
           },
           "isUsda": {
-            "default": false,
-            "type": "boolean"
+            "type": "boolean",
+            "default": false
           },
           "isSubscriptionEligible": {
-            "default": true,
-            "type": "boolean"
+            "type": "boolean",
+            "default": true
           },
           "isActive": {
-            "default": true,
-            "type": "boolean"
+            "type": "boolean",
+            "default": true
           }
         },
         "required": [
@@ -20879,9 +20879,9 @@
             "type": "string"
           },
           "mediaUrls": {
+            "type": "array",
             "minItems": 1,
             "maxItems": 3,
-            "type": "array",
             "items": {
               "example": "https://res.cloudinary.com/greenroots-dev/image/upload/v1/waste_logs/sample.webp",
               "type": "string"
@@ -20955,9 +20955,9 @@
             "example": 5242880
           },
           "publicId": {
+            "type": "string",
             "description": "Owner-scoped Cloudinary public_id (relative to folder) when bound server-side",
-            "example": "019fa8bc-8f4d-7000-b366-e691f45cfb91/a1b2c3d4",
-            "type": "string"
+            "example": "019fa8bc-8f4d-7000-b366-e691f45cfb91/a1b2c3d4"
           }
         },
         "required": [
@@ -20974,9 +20974,9 @@
         "type": "object",
         "properties": {
           "resourceType": {
+            "type": "string",
             "default": "image",
             "description": "Asset media type: image or video",
-            "type": "string",
             "enum": [
               "image",
               "video"
@@ -21677,9 +21677,9 @@
         "type": "object",
         "properties": {
           "items": {
+            "type": "array",
             "minItems": 1,
             "maxItems": 50,
-            "type": "array",
             "items": {
               "type": "object",
               "properties": {
@@ -21712,8 +21712,8 @@
             "maxLength": 255
           },
           "loyaltyPoints": {
-            "default": 0,
             "type": "integer",
+            "default": 0,
             "minimum": 0,
             "maximum": 9007199254740991
           },
@@ -21732,9 +21732,9 @@
         "type": "object",
         "properties": {
           "items": {
+            "type": "array",
             "minItems": 1,
             "maxItems": 50,
-            "type": "array",
             "items": {
               "type": "object",
               "properties": {
@@ -21762,8 +21762,8 @@
             "example": "019315bc-3e9a-7a1b-8f3e-2b1d0a5c4e9f"
           },
           "loyaltyPoints": {
-            "default": 0,
             "type": "integer",
+            "default": 0,
             "minimum": 0,
             "maximum": 9007199254740991
           },
@@ -21773,8 +21773,8 @@
             "maximum": 9007199254740991
           },
           "paymentMethod": {
-            "default": "cod",
             "type": "string",
+            "default": "cod",
             "enum": [
               "cod",
               "payos"
@@ -21833,8 +21833,8 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
           "batches": {
-            "minItems": 1,
             "type": "array",
+            "minItems": 1,
             "items": {
               "type": "object",
               "properties": {
@@ -21963,8 +21963,8 @@
             "maxLength": 255
           },
           "isSubscription": {
-            "default": false,
-            "type": "boolean"
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false
@@ -22152,8 +22152,8 @@
             "additionalProperties": {}
           },
           "signature": {
-            "default": "",
-            "type": "string"
+            "type": "string",
+            "default": ""
           }
         },
         "required": [
@@ -22666,8 +22666,8 @@
             "description": "Standardized complaint category"
           },
           "affectedOrderItemIds": {
-            "minItems": 1,
             "type": "array",
+            "minItems": 1,
             "items": {
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -22676,13 +22676,13 @@
             "description": "Unique UUIDv7 IDs of affected order line items"
           },
           "reason": {
-            "description": "Customer complaint description (10-2000 characters)",
-            "type": "string"
+            "type": "string",
+            "description": "Customer complaint description (10-2000 characters)"
           },
           "proofImageUrls": {
+            "type": "array",
             "minItems": 1,
             "maxItems": 5,
-            "type": "array",
             "items": {
               "example": "https://res.cloudinary.com/greenroots-dev/image/upload/v1/complaints/sample.webp",
               "type": "string"
@@ -22996,16 +22996,16 @@
             "description": "Resolution action (refund or replacement)"
           },
           "refundChannel": {
-            "description": "Required when resolution is refund (bank_transfer or loyalty_points)",
             "type": "string",
+            "description": "Required when resolution is refund (bank_transfer or loyalty_points)",
             "enum": [
               "bank_transfer",
               "loyalty_points"
             ]
           },
           "refundAmountVnd": {
-            "description": "Optional refund amount in integer VND (defaults to original order totalAmount)",
             "type": "integer",
+            "description": "Optional refund amount in integer VND (defaults to original order totalAmount)",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
           },
@@ -23017,10 +23017,10 @@
             ]
           },
           "items": {
+            "type": "array",
             "description": "Optional subset of original order items for replacement (defaults to full copy)",
             "minItems": 1,
             "maxItems": 50,
-            "type": "array",
             "items": {
               "type": "object",
               "properties": {
