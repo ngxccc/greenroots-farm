@@ -4,6 +4,19 @@ import { resolve } from "node:path";
 
 const API_BASE = "https://api.botkeep.cloud/api/v1/developer";
 
+const USAGE = [
+  "Usage: bun scripts/deploy-botkeep.ts --zip <path>",
+  "",
+  "Uploads a packaged API archive to Botkeep, extracts it, and restarts the workload.",
+  "",
+  "Required environment:",
+  "  BOTKEEP_API_KEY, BOTKEEP_WORKLOAD_ID",
+  "",
+  "Options:",
+  "  --zip <path>  Path to the deployment archive",
+  "  -h, --help    Show this help message",
+].join("\n");
+
 interface OperationResponse {
   operation?: {
     id?: string;
@@ -185,4 +198,11 @@ async function main(): Promise<void> {
   console.log("Botkeep deploy completed.");
 }
 
-await main();
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  await main();
+}

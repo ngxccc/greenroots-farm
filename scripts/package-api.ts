@@ -22,6 +22,17 @@ interface PackageManifest {
 
 const STRIP_SUFFIXES = [".d.ts", ".d.mts", ".d.cts", ".map", ".md"];
 
+const USAGE = [
+  "Usage: bun scripts/package-api.ts [--out <dir>] [--archive <path>]",
+  "",
+  "Bundles apps/api with vendored @greenroots/shared and production dependencies.",
+  "",
+  "Options:",
+  "  --out <dir>       Output directory (defaults to a temporary directory)",
+  "  --archive <path>  Write a .tar.gz deployment archive and boot.mjs",
+  "  -h, --help        Show this help message",
+].join("\n");
+
 const BOOT_SCRIPT = `import { existsSync, rmSync, unlinkSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
@@ -230,4 +241,11 @@ function main(): void {
   console.log(`Packaged API deployment artifact at ${outDir}`);
 }
 
-main();
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  main();
+}

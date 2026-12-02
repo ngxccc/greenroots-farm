@@ -2,6 +2,19 @@
 import { spawnSync } from "node:child_process";
 import { GENERATED_CONTRACT_TARGETS } from "../apps/api/scripts/openapi-contracts";
 
+const USAGE = [
+  "Usage: bun scripts/ci-scope.ts --base <sha> [--head <ref>] | --all",
+  "",
+  "Computes GITHUB_OUTPUT job and step execution flags for ci.yml and",
+  "security.yml from changed paths, failing closed on empty diffs or git errors.",
+  "",
+  "Options:",
+  "  --base <sha>   Base commit SHA or branch reference",
+  "  --head <ref>   Head commit reference (defaults to HEAD)",
+  "  --all          Enable every CI and Security Scan gate",
+  "  -h, --help     Show this help message",
+].join("\n");
+
 export interface CiScope {
   readonly run_all: boolean;
   readonly version_consistency: boolean;
@@ -289,7 +302,12 @@ function parseCliArgs(argv: readonly string[]): {
 }
 
 if (import.meta.main) {
-  const args = parseCliArgs(process.argv.slice(2));
+  const rawArgs = process.argv.slice(2);
+  if (rawArgs.includes("--help") || rawArgs.includes("-h")) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  const args = parseCliArgs(rawArgs);
   const scope = args.all
     ? ALL_TRUE_CI_SCOPE
     : detectScopeFromGit(args.base, args.head);
