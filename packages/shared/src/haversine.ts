@@ -152,12 +152,6 @@ export type DeliveryQuote =
       readonly isFreeShipping: false;
     };
 
-/**
- * Resolves a Ho Chi Minh City district entry by its canonical code.
- *
- * @param code Canonical district code from `HCMC_DISTRICTS`.
- * @returns Matching district coordinate entry, or `undefined` when unknown.
- */
 export function findHcmcDistrictByCode(
   code: string,
 ): HcmcDistrictCoordinate | undefined {
@@ -167,16 +161,6 @@ export function findHcmcDistrictByCode(
 const EARTH_RADIUS_KM = 6371;
 const DEG_TO_RAD = Math.PI / 180;
 
-/**
- * Calculates great-circle distance in kilometers between two WGS84 coordinates,
- * rounded to two decimal places.
- *
- * @param originLat Origin latitude in decimal degrees.
- * @param originLng Origin longitude in decimal degrees.
- * @param destLat Destination latitude in decimal degrees.
- * @param destLng Destination longitude in decimal degrees.
- * @returns Great-circle distance in kilometers rounded to 2 decimal places.
- */
 export function calculateHaversineDistanceKm(
   originLat: number,
   originLng: number,
@@ -198,13 +182,6 @@ export function calculateHaversineDistanceKm(
 
 /**
  * Estimates road distance in kilometers using the configured detour factor (defaults to 1.30).
- *
- * @param originLat Origin latitude in decimal degrees.
- * @param originLng Origin longitude in decimal degrees.
- * @param destLat Destination latitude in decimal degrees.
- * @param destLng Destination longitude in decimal degrees.
- * @param detourFactor Multiplicative urban road detour factor.
- * @returns Estimated road distance in kilometers rounded to 2 decimal places.
  */
 export function calculateRoadDistanceKm(
   originLat: number,
@@ -225,12 +202,6 @@ export function calculateRoadDistanceKm(
 /**
  * Calculates a delivery quote in integer VND from precomputed straight-line and
  * road distances using the active farm shipping configuration.
- *
- * @param straightLineKm Straight-line Haversine distance in kilometers.
- * @param roadDistanceKm Road distance in kilometers (detour-estimated or routing API).
- * @param config Active shipping pricing and radius thresholds.
- * @param options Delivery quote options such as `isSubscription`.
- * @returns Delivery quote with integer VND fee when deliverable or `feeVnd: null` otherwise.
  */
 export function calculateDeliveryQuoteFromRoadDistance(
   straightLineKm: number,
@@ -280,12 +251,6 @@ export function calculateDeliveryQuoteFromRoadDistance(
 /**
  * Calculates a delivery quote in integer VND and checks radius eligibility
  * using explicit origin coordinates and shipping configuration.
- *
- * @param origin Farm origin coordinates.
- * @param destination Customer or district centroid coordinates.
- * @param config Active shipping pricing and radius thresholds.
- * @param options Delivery quote options such as `isSubscription`.
- * @returns Delivery quote with integer VND fee when deliverable or `feeVnd: null` otherwise.
  */
 export function calculateDeliveryQuote(
   origin: GeoCoordinate,

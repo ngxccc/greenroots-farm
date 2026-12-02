@@ -1,7 +1,3 @@
-/**
- * GreenRoots Farm - 100% SSOT Enums matching Database_Schema.dbml
- */
-
 export const UserRole = {
   GUEST: "guest",
   CUSTOMER: "customer",

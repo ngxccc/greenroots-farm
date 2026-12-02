@@ -1,10 +1,5 @@
 import type { UserRole, UserStatus } from "./domain.enums";
 
-/**
- * GreenRoots Farm - 100% SSOT TypeScript Types for JSONB Columns
- * Matching Database_Schema.dbml and Database_ERD_and_Data_Dictionary.md
- */
-
 export interface FarmHotlines {
   primary: string;
   support?: string;

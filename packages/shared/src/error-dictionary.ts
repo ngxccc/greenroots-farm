@@ -5,7 +5,6 @@ import { BUSINESS_RULES } from "./business.constants";
  * and Clients (Next.js Storefront, React Backoffice).
  */
 export const API_ERROR_CODES = {
-  // Common HTTP & Request Errors
   BAD_REQUEST: "BAD_REQUEST",
   UNAUTHORIZED: "UNAUTHORIZED",
   FORBIDDEN: "FORBIDDEN",
@@ -18,7 +17,6 @@ export const API_ERROR_CODES = {
   GATEWAY_TIMEOUT: "GATEWAY_TIMEOUT",
   NETWORK_ERROR: "NETWORK_ERROR",
 
-  // Validation Error Codes (RFC 9457 invalidParams)
   VALIDATION_FAILED: "VALIDATION_FAILED",
   REQUIRED: "REQUIRED",
   INVALID_TYPE: "INVALID_TYPE",
@@ -34,7 +32,6 @@ export const API_ERROR_CODES = {
   UNRECOGNIZED_KEYS: "UNRECOGNIZED_KEYS",
   CUSTOM_VALIDATION_ERROR: "CUSTOM_VALIDATION_ERROR",
 
-  // Authentication & Access Control
   AUTH_INVALID_CREDENTIALS: "AUTH_INVALID_CREDENTIALS",
   AUTH_TOKEN_INVALID_OR_EXPIRED: "AUTH_TOKEN_INVALID_OR_EXPIRED",
   AUTH_ACCOUNT_SUSPENDED: "AUTH_ACCOUNT_SUSPENDED",
@@ -44,7 +41,6 @@ export const API_ERROR_CODES = {
   AUTH_RESET_TOKEN_INVALID: "AUTH_RESET_TOKEN_INVALID",
   AUTH_SURFACE_FORBIDDEN: "AUTH_SURFACE_FORBIDDEN",
 
-  // Business & Domain Errors
   INSUFFICIENT_STOCK: "INSUFFICIENT_STOCK",
   OUT_OF_DELIVERY_RADIUS: "OUT_OF_DELIVERY_RADIUS",
   ORDER_BELOW_MINIMUM_VALUE: "ORDER_BELOW_MINIMUM_VALUE",
@@ -127,7 +123,6 @@ export const API_ERROR_CODES = {
   SUBSCRIPTION_PAYOS_DISABLED: "SUBSCRIPTION_PAYOS_DISABLED",
   SUBSCRIPTION_PENDING_LIMIT_REACHED: "SUBSCRIPTION_PENDING_LIMIT_REACHED",
 
-  // Persistence, Concurrency & Database Violations
   CONFLICT_RECORD: "CONFLICT_RECORD",
   CONCURRENCY_CONFLICT: "CONCURRENCY_CONFLICT",
   FOREIGN_KEY_VIOLATION: "FOREIGN_KEY_VIOLATION",
@@ -143,7 +138,6 @@ export type ApiErrorCode =
  * Used across both Storefront and Backoffice clients for presentation rendering.
  */
 export const API_ERROR_DICTIONARY: Record<ApiErrorCode, string> = {
-  // Common HTTP & Request
   [API_ERROR_CODES.BAD_REQUEST]:
     "Yêu cầu không hợp lệ hoặc dữ liệu gửi lên sai quy cách.",
   [API_ERROR_CODES.UNAUTHORIZED]: "Vui lòng đăng nhập để tiếp tục thao tác.",
@@ -164,7 +158,6 @@ export const API_ERROR_DICTIONARY: Record<ApiErrorCode, string> = {
   [API_ERROR_CODES.NETWORK_ERROR]:
     "Không thể kết nối tới máy chủ GreenRoots Farm.",
 
-  // Validation
   [API_ERROR_CODES.VALIDATION_FAILED]:
     "Vui lòng kiểm tra lại thông tin đã nhập.",
   [API_ERROR_CODES.REQUIRED]: "Trường này là bắt buộc.",
@@ -185,7 +178,6 @@ export const API_ERROR_DICTIONARY: Record<ApiErrorCode, string> = {
   [API_ERROR_CODES.CUSTOM_VALIDATION_ERROR]:
     "Dữ liệu không thỏa mãn điều kiện kiểm tra.",
 
-  // Authentication & Access Control
   [API_ERROR_CODES.AUTH_INVALID_CREDENTIALS]:
     "Email hoặc mật khẩu không chính xác.",
   [API_ERROR_CODES.AUTH_TOKEN_INVALID_OR_EXPIRED]:
@@ -203,7 +195,6 @@ export const API_ERROR_DICTIONARY: Record<ApiErrorCode, string> = {
   [API_ERROR_CODES.AUTH_SURFACE_FORBIDDEN]:
     "Tài khoản này không được phép đăng nhập trên cổng hiện tại.",
 
-  // Business & Domain
   [API_ERROR_CODES.INSUFFICIENT_STOCK]:
     "Số lượng nông sản còn lại trong kho không đủ cho yêu cầu này.",
   [API_ERROR_CODES.OUT_OF_DELIVERY_RADIUS]:
@@ -353,7 +344,6 @@ export const API_ERROR_DICTIONARY: Record<ApiErrorCode, string> = {
   [API_ERROR_CODES.SUBSCRIPTION_PENDING_LIMIT_REACHED]:
     "Bạn đã đạt giới hạn tối đa gói đăng ký đang chờ thanh toán. Vui lòng hoàn tất hoặc chờ hết hạn trước khi tạo mới.",
 
-  // Persistence & Database
   [API_ERROR_CODES.CONFLICT_RECORD]: "Dữ liệu này đã tồn tại trong hệ thống.",
   [API_ERROR_CODES.CONCURRENCY_CONFLICT]:
     "Đã xảy ra xung đột khi nhiều người cùng thao tác đồng thời. Vui lòng thử lại.",
