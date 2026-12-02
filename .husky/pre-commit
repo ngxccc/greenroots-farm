@@ -1,5 +1,6 @@
 #!/bin/sh
 bun run check-types
+bun run lint:boundaries
 bunx lint-staged
 bun run format:check
 bun run version:check

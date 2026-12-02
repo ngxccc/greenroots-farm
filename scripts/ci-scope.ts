@@ -9,6 +9,7 @@
  *   bun scripts/ci-scope.ts --all
  */
 import { spawnSync } from "node:child_process";
+import { GENERATED_CONTRACT_TARGETS } from "../apps/api/scripts/openapi-contracts";
 
 /** Boolean execution gates emitted to `GITHUB_OUTPUT` for `ci.yml` and `security.yml`. */
 export interface CiScope {
@@ -17,6 +18,8 @@ export interface CiScope {
   readonly shared_package: boolean;
   readonly format_check: boolean;
   readonly syncpack: boolean;
+  readonly boundaries: boolean;
+  readonly types_check: boolean;
   readonly shared_checks: boolean;
   readonly ui_checks: boolean;
   readonly scripts_checks: boolean;
@@ -38,6 +41,8 @@ export const ALL_TRUE_CI_SCOPE: CiScope = {
   shared_package: true,
   format_check: true,
   syncpack: true,
+  boundaries: true,
+  types_check: true,
   shared_checks: true,
   ui_checks: true,
   scripts_checks: true,
@@ -58,6 +63,7 @@ const FULL_CI_EXACT_FILES = new Set([
   ".oxlintrc.json",
   ".oxfmtrc.json",
   ".syncpackrc",
+  ".dependency-cruiser.cjs",
   "docker-compose.yml",
   ".github/workflows/ci.yml",
 ]);
@@ -66,6 +72,9 @@ const FULL_CI_PREFIXES = [".github/actions/", ".husky/", "packages/shared/"];
 const ROOT_TSCONFIG_PATTERN = /^tsconfig[^/]*\.json$/;
 const CI_SCOPE_SCRIPT_PATTERN = /^scripts\/ci-scope\.(?:ts|test\.ts)$/;
 const TEST_FILE_PATTERN = /\.(?:spec|e2e-spec|test)\.tsx?$/;
+const GENERATED_CLIENT_CONTRACT_PATHS = new Set<string>(
+  GENERATED_CONTRACT_TARGETS.filter((p) => !p.startsWith("apps/api/")),
+);
 const IGNORED_OXFMT_PATTERNS = [
   /^CHANGELOG\.md$/,
   /(?:^|\/)(?:api-schema\.d\.ts|api-enums\.ts|openapi\.json|routeTree\.gen\.ts)$/,
@@ -131,6 +140,8 @@ export function classifyChangedPaths(paths: readonly string[]): CiScope {
   let versionConsistency = false;
   let formatCheck = false;
   let syncpack = false;
+  let boundaries = false;
+  let typesCheck = false;
   let uiChecks = false;
   let scriptsChecks = false;
   let tailwind = false;
@@ -168,11 +179,23 @@ export function classifyChangedPaths(paths: readonly string[]): CiScope {
       scriptsChecks = true;
     }
 
+    if (filePath.startsWith("packages/") || filePath.startsWith("apps/")) {
+      boundaries = true;
+      scriptsChecks = true;
+    }
+
     if (filePath.startsWith("packages/ui/")) {
       uiChecks = true;
       tailwind = true;
       storefront = true;
       backoffice = true;
+    }
+
+    if (
+      filePath.startsWith("apps/api/") ||
+      GENERATED_CLIENT_CONTRACT_PATHS.has(filePath)
+    ) {
+      typesCheck = true;
     }
 
     if (filePath.startsWith("apps/api/")) {
@@ -196,7 +219,13 @@ export function classifyChangedPaths(paths: readonly string[]): CiScope {
   }
 
   const sharedPackage =
-    formatCheck || syncpack || uiChecks || scriptsChecks || tailwind;
+    formatCheck ||
+    syncpack ||
+    boundaries ||
+    typesCheck ||
+    uiChecks ||
+    scriptsChecks ||
+    tailwind;
 
   return {
     run_all: false,
@@ -204,6 +233,8 @@ export function classifyChangedPaths(paths: readonly string[]): CiScope {
     shared_package: sharedPackage,
     format_check: formatCheck,
     syncpack,
+    boundaries,
+    types_check: typesCheck,
     // packages/shared/** already returns ALL_TRUE_CI_SCOPE early above.
     shared_checks: false,
     ui_checks: uiChecks,

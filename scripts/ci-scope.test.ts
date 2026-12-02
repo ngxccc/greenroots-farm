@@ -36,6 +36,8 @@ describe("ci-scope", () => {
       expect(lines).toContain("codeql_js=true");
       expect(lines).toContain("codeql_actions=true");
       expect(lines).toContain("database=true");
+      expect(lines).toContain("boundaries=true");
+      expect(lines).toContain("types_check=true");
     });
   });
 
@@ -55,6 +57,8 @@ describe("ci-scope", () => {
       expect(scope.shared_package).toBe(true);
       expect(scope.format_check).toBe(true);
       expect(scope.syncpack).toBe(false);
+      expect(scope.boundaries).toBe(false);
+      expect(scope.types_check).toBe(false);
       expect(scope.shared_checks).toBe(false);
       expect(scope.ui_checks).toBe(false);
       expect(scope.scripts_checks).toBe(false);
@@ -68,6 +72,18 @@ describe("ci-scope", () => {
       expect(scope.bun_audit).toBe(false);
       expect(scope.codeql_js).toBe(true);
       expect(scope.codeql_actions).toBe(true);
+    });
+
+    it("enables scripts hygiene checks when storefront production components change without test edits", () => {
+      const scope = classifyChangedPaths([
+        "apps/storefront/src/components/common/header.tsx",
+      ]);
+
+      expect(scope.run_all).toBe(false);
+      expect(scope.shared_package).toBe(true);
+      expect(scope.scripts_checks).toBe(true);
+      expect(scope.storefront).toBe(true);
+      expect(scope.api).toBe(false);
     });
 
     it("enables scripts test-naming checks when any workspace test file changes", () => {
@@ -92,6 +108,7 @@ describe("ci-scope", () => {
       expect(scope.run_all).toBe(false);
       expect(scope.shared_package).toBe(true);
       expect(scope.ui_checks).toBe(true);
+      expect(scope.boundaries).toBe(true);
       expect(scope.tailwind).toBe(true);
       expect(scope.storefront).toBe(true);
       expect(scope.backoffice).toBe(true);
@@ -107,12 +124,27 @@ describe("ci-scope", () => {
 
       expect(scope.run_all).toBe(false);
       expect(scope.api).toBe(true);
+      expect(scope.boundaries).toBe(true);
+      expect(scope.types_check).toBe(true);
       expect(scope.database).toBe(true);
       expect(scope.storefront).toBe(false);
       expect(scope.backoffice).toBe(false);
       expect(scope.tailwind).toBe(false);
       expect(scope.codeql_js).toBe(true);
       expect(scope.bun_audit).toBe(false);
+    });
+
+    it("triggers types_check without enabling API E2E or database when client api-schema.d.ts changes", () => {
+      const scope = classifyChangedPaths([
+        "apps/storefront/src/types/api-schema.d.ts",
+      ]);
+
+      expect(scope.run_all).toBe(false);
+      expect(scope.shared_package).toBe(true);
+      expect(scope.types_check).toBe(true);
+      expect(scope.storefront).toBe(true);
+      expect(scope.api).toBe(false);
+      expect(scope.database).toBe(false);
     });
 
     it("skips format check when only .oxfmtrc.json ignored changelog files change", () => {
@@ -156,6 +188,7 @@ describe("ci-scope", () => {
         ".github/actions/setup-environment/action.yml",
         "scripts/ci-scope.ts",
         ".oxlintrc.json",
+        ".dependency-cruiser.cjs",
       ]) {
         expect(classifyChangedPaths([criticalPath])).toEqual(ALL_TRUE_CI_SCOPE);
       }
