@@ -3,6 +3,19 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
+const USAGE = [
+  "Usage: bun scripts/detect-and-tag-release.ts [refType] [refName] [eventName] [manualTag]",
+  "",
+  "Detects merged chore(release): vX.Y.Z commits on main, creates and pushes an",
+  "annotated git tag, and writes should_release and tag_name to GITHUB_OUTPUT.",
+  "",
+  "Environment fallbacks:",
+  "  GITHUB_REF_TYPE, GITHUB_REF_NAME, GITHUB_EVENT_NAME, GITHUB_OUTPUT",
+  "",
+  "Options:",
+  "  -h, --help  Show this help message",
+].join("\n");
+
 export function parseReleaseTag(subject: string): string | null {
   const match = subject
     .trim()
@@ -11,6 +24,12 @@ export function parseReleaseTag(subject: string): string | null {
 }
 
 if (import.meta.main) {
+  const rawArgs = process.argv.slice(2);
+  if (rawArgs.includes("--help") || rawArgs.includes("-h")) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+
   const refType = process.argv[2] ?? process.env["GITHUB_REF_TYPE"] ?? "";
   const refName = process.argv[3] ?? process.env["GITHUB_REF_NAME"] ?? "";
   const eventName = process.argv[4] ?? process.env["GITHUB_EVENT_NAME"] ?? "";

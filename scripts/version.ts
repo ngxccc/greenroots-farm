@@ -12,6 +12,23 @@ const CANDIDATES = [
 
 export const MANIFESTS = CANDIDATES.filter((path) => existsSync(path));
 
+const USAGE = [
+  "Usage: bun scripts/version.ts <check|current|bump> [target]",
+  "",
+  "Subcommands:",
+  "  check                               Verify all workspace manifests match root version",
+  "  current                             Print current root version",
+  "  bump <x.y.z|patch|minor|major>      Synchronize version across workspace manifests",
+  "",
+  "Manifests synchronized:",
+  ...CANDIDATES.map((path) => `  - ${path} (when present)`),
+  "",
+  "Note: apps/api/package.json drives the OpenAPI document version at runtime.",
+  "",
+  "Options:",
+  "  -h, --help                          Show this help message",
+].join("\n");
+
 export const SEMVER =
   /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -79,7 +96,13 @@ export function resolveTarget(
 }
 
 if (import.meta.main) {
-  const [, , mode, target] = process.argv;
+  const rawArgs = process.argv.slice(2);
+  if (rawArgs.includes("--help") || rawArgs.includes("-h")) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+
+  const [mode, target] = rawArgs;
 
   if (mode === "check") {
     const root = currentVersion();

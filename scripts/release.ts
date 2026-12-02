@@ -17,6 +17,18 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OXFMT_BIN = resolve(REPO_ROOT, "node_modules/.bin/oxfmt");
 const OXFMT_CONFIG = resolve(REPO_ROOT, ".oxfmtrc.json");
 
+const USAGE = [
+  "Usage: bun scripts/release.ts [x.y.z|patch|minor|major] [--dry-run]",
+  "",
+  "Infers the next semver from merged PR labels since the latest tag (capped at",
+  "minor under 0.y.z), prompts for confirmation, bumps manifests, updates",
+  "CHANGELOG.md, and opens a release pull request.",
+  "",
+  "Options:",
+  "  --dry-run   Preview computed version bump and changelog entry without writing",
+  "  -h, --help  Show this help message",
+].join("\n");
+
 function fail(message: string): never {
   console.error(`\n✖ ${message}`);
   process.exit(1);
@@ -423,6 +435,10 @@ export function prependChangelog(
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(USAGE);
+    process.exit(0);
+  }
   const dryRun = args.includes("--dry-run");
   const input = args.find((arg) => !arg.startsWith("--"));
 

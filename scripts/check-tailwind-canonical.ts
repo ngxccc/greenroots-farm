@@ -12,6 +12,17 @@ const TEST_FILE_PATTERN = /\.(?:spec|test)\.[^.]+$/i;
 const DECLARATION_FILE_PATTERN = /\.d\.[^.]+$/i;
 const IGNORED_PATH_SEGMENTS = new Set(["node_modules", ".next", "dist"]);
 
+const USAGE = [
+  "Usage: bun scripts/check-tailwind-canonical.ts [--workspace <name>] [--json]",
+  "",
+  "Validates Tailwind CSS v4 classes against canonical utility forms.",
+  "",
+  "Options:",
+  "  --workspace <name>  Check a single workspace (packages/ui, apps/storefront, apps/backoffice)",
+  "  --json              Emit JSON violation array to stdout",
+  "  -h, --help          Show this help message",
+].join("\n");
+
 export interface WorkspaceTarget {
   readonly name: string;
   readonly cssEntrypoint: string;
@@ -934,14 +945,20 @@ export interface CheckTailwindCliOptions {
 interface ParsedCliArgs {
   readonly workspaceName: string | null;
   readonly json: boolean;
+  readonly help: boolean;
 }
 
 function parseCliArgs(args: readonly string[]): ParsedCliArgs {
   let workspaceName: string | null = null;
   let json = false;
+  let help = false;
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    if (arg === "--help" || arg === "-h") {
+      help = true;
+      continue;
+    }
     if (arg === "--json") {
       json = true;
       continue;
@@ -958,7 +975,7 @@ function parseCliArgs(args: readonly string[]): ParsedCliArgs {
     throw new Error(`Unknown CLI flag: ${arg}`);
   }
 
-  return { workspaceName, json };
+  return { workspaceName, json, help };
 }
 
 function isCanonicalViolation(value: unknown): value is CanonicalViolation {
@@ -1048,6 +1065,10 @@ export async function runCheckTailwindCli(
 
   try {
     const parsed = parseCliArgs(args);
+    if (parsed.help) {
+      writeStdout(USAGE);
+      return 0;
+    }
 
     let violations: CanonicalViolation[];
     if (parsed.workspaceName !== null) {

@@ -8,6 +8,17 @@ const DRY_RUN = process.argv.includes("--dry-run");
 const ROOT_DIR = resolve(import.meta.dir, "..");
 const GITHUB_DIR = join(ROOT_DIR, ".github");
 
+const USAGE = [
+  "Usage: bun scripts/pin-actions.ts [--dry-run]",
+  "",
+  "Scans GitHub workflow and action YAML files under .github/ and pins action",
+  "references to immutable commit SHAs via git ls-remote.",
+  "",
+  "Options:",
+  "  --dry-run   Preview resolved commit SHAs without overwriting YAML files",
+  "  -h, --help  Show this help message",
+].join("\n");
+
 interface ResolvedAction {
   sha: string;
   tag: string;
@@ -187,7 +198,14 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error("Fatal error:", err);
-  process.exit(1);
-});
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  main().catch((err) => {
+    console.error("Fatal error:", err);
+    process.exit(1);
+  });
+}
