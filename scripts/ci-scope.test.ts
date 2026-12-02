@@ -43,7 +43,6 @@ describe("ci-scope", () => {
 
   describe("classifyChangedPaths", () => {
     it("falls back to full scope when changed path list is empty", () => {
-      // Invariant: Missing or empty diff input must fail safe to running the full pipeline.
       expect(classifyChangedPaths([])).toEqual(ALL_TRUE_CI_SCOPE);
     });
 
@@ -208,7 +207,6 @@ describe("ci-scope", () => {
 
   describe("detectScopeFromGit", () => {
     it("returns full scope when base revision is blank or unknown to git", () => {
-      // Invariant: Missing or failing git diffs must fail safe to running all checks.
       expect(detectScopeFromGit("")).toEqual(ALL_TRUE_CI_SCOPE);
       expect(
         detectScopeFromGit("0000000000000000000000000000000000000000"),

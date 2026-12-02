@@ -1,11 +1,4 @@
 #!/usr/bin/env bun
-/**
- * Detects non-canonical Tailwind CSS v4 utility classes across UI workspaces while
- * suppressing false positives caused by runtime `:root` CSS variable overrides.
- *
- * Usage:
- *   bun scripts/check-tailwind-canonical.ts
- */
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -19,14 +12,12 @@ const TEST_FILE_PATTERN = /\.(?:spec|test)\.[^.]+$/i;
 const DECLARATION_FILE_PATTERN = /\.d\.[^.]+$/i;
 const IGNORED_PATH_SEGMENTS = new Set(["node_modules", ".next", "dist"]);
 
-/** Workspace CSS entrypoint and source directory roots scanned for Tailwind classes. */
 export interface WorkspaceTarget {
   readonly name: string;
   readonly cssEntrypoint: string;
   readonly scanRoots: readonly string[];
 }
 
-/** Single verified non-canonical utility class occurrence in a source file. */
 export interface CanonicalViolation {
   readonly workspace: string;
   readonly filePath: string;
@@ -62,7 +53,6 @@ interface TailwindDesignSystem {
   };
 }
 
-/** Runtime loaders resolved from `@tailwindcss/node` and `@tailwindcss/oxide`. */
 export interface TailwindTooling {
   loadDesignSystem(
     css: string,
@@ -73,7 +63,6 @@ export interface TailwindTooling {
   }): TailwindScanner;
 }
 
-/** Configured UI workspaces checked by default. */
 export const UI_WORKSPACES: readonly WorkspaceTarget[] = [
   {
     name: "packages/ui",
@@ -92,11 +81,6 @@ export const UI_WORKSPACES: readonly WorkspaceTarget[] = [
   },
 ];
 
-/**
- * Dynamically loads the Tailwind v4 Node design-system compiler and Oxide scanner.
- *
- * @returns Loaded runtime tooling wrappers for design-system loading and scanning.
- */
 export async function loadTailwindTooling(): Promise<TailwindTooling> {
   const twNode = (await import("@tailwindcss/node")) as unknown as {
     __unstable__loadDesignSystem?: TailwindTooling["loadDesignSystem"];
@@ -282,14 +266,6 @@ function extractRootVarsFromBlock(
   }
 }
 
-/**
- * Recursively parses `@import` stylesheets and extracts `:root` CSS custom properties
- * in cascade order so app entrypoints inherit shared tokens such as `--radius`.
- *
- * @param cssEntrypoint Path to the root stylesheet entrypoint to parse.
- * @param visited Internal set of resolved stylesheet paths to guard against `@import` cycles.
- * @returns Ordered map of CSS custom property names (`--*`) to their raw `:root` values.
- */
 export function collectRootCssVariables(
   cssEntrypoint: string,
   visited: Set<string> = new Set(),
@@ -517,15 +493,6 @@ function parseArithmeticExpression(input: string): CalcValue | null {
   return parsed;
 }
 
-/**
- * Evaluates a CSS length/arithmetic expression (supporting `px`, `rem`, `calc(...)`,
- * `0`, and recursive `var(--*)` substitution) into pixels, or returns `null` when
- * the expression relies on unresolved runtime variables or non-length values.
- *
- * @param expr Raw CSS value expression to evaluate.
- * @param vars Effective map of CSS custom properties used to resolve `var(--*)`.
- * @returns Computed length in pixels, or `null` if unresolvable or non-length.
- */
 export function evaluateCssLength(
   expr: string,
   vars: ReadonlyMap<string, string>,
@@ -575,15 +542,6 @@ function splitCssSpaceTokens(value: string): string[] {
   return tokens;
 }
 
-/**
- * Checks whether two compiled CSS declaration values produce identical computed
- * output once `:root` / `@theme` variables and `rem`/`calc` math are resolved.
- *
- * @param origValue Compiled CSS declaration value from the original candidate.
- * @param canonValue Compiled CSS declaration value from the canonical candidate.
- * @param vars Effective CSS custom properties map for variable substitution.
- * @returns `true` if values are textually identical or evaluate to equal pixel tokens.
- */
 export function areCssValuesEquivalent(
   origValue: string,
   canonValue: string,
@@ -787,16 +745,6 @@ function parseCompiledCss(css: string): ParsedCompiledCss {
   return { properties, nodes };
 }
 
-/**
- * Verifies whether replacing `origCandidate` with `canonCandidate` emits equivalent
- * compiled CSS rules, selectors, `@property` blocks, and computed `:root` token values.
- *
- * @param ds Loaded Tailwind v4 design system instance.
- * @param origCandidate Candidate class found in source code.
- * @param canonCandidate Proposed canonical class returned by Tailwind.
- * @param cssVars Effective CSS custom properties map for the workspace.
- * @returns `true` if compiled CSS output and selectors match safely.
- */
 export function areCandidatesCssEquivalent(
   ds: TailwindDesignSystem,
   origCandidate: string,
@@ -824,14 +772,6 @@ export function areCandidatesCssEquivalent(
   );
 }
 
-/**
- * Converts a UTF-16 string index (returned by `@tailwindcss/oxide` Scanner) into
- * 1-based line and column coordinates for accurate diagnostics on multi-byte files.
- *
- * @param content Full source text of the scanned file.
- * @param offset Zero-based UTF-16 string index of the candidate start.
- * @returns One-based line and column coordinates.
- */
 export function offsetToLineColumn(
   content: string,
   offset: number,
@@ -889,14 +829,6 @@ function sortViolations(
   });
 }
 
-/**
- * Scans configured UI workspaces and returns verified non-canonical Tailwind v4
- * utility occurrences sorted deterministically by file path and position.
- *
- * @param workspaces Target UI workspace descriptors to scan.
- * @param providedTooling Optional preloaded Tailwind tooling for tests or callers.
- * @returns Deterministically sorted list of verified canonical violations.
- */
 export async function checkTailwindCanonical(
   workspaces: readonly WorkspaceTarget[] = UI_WORKSPACES,
   providedTooling?: TailwindTooling,
@@ -989,7 +921,6 @@ export async function checkTailwindCanonical(
   return sortViolations(violations);
 }
 
-/** Dependencies injectable into `runCheckTailwindCli` for subprocess worker testing. */
 export interface CheckTailwindCliOptions {
   readonly workspaces?: readonly WorkspaceTarget[];
   readonly runWorker?: (workspaceName: string) => Promise<CanonicalViolation[]>;
@@ -1045,13 +976,6 @@ function isCanonicalViolation(value: unknown): value is CanonicalViolation {
   );
 }
 
-/**
- * Parses and validates JSON output emitted by a workspace subprocess worker.
- *
- * @param rawStdout Raw stdout text captured from the worker subprocess.
- * @param workspaceName Workspace identifier used for error attribution.
- * @returns Validated list of `CanonicalViolation` records.
- */
 export function parseWorkerViolations(
   rawStdout: string,
   workspaceName: string,
@@ -1110,14 +1034,6 @@ async function spawnWorkspaceWorker(
   return parseWorkerViolations(stdout, workspaceName);
 }
 
-/**
- * Executes the CLI checker, fanning out multi-workspace runs across isolated subprocesses
- * and failing closed if any workspace worker crashes or emits invalid output.
- *
- * @param args CLI arguments (typically `process.argv.slice(2)`).
- * @param options Optional overrides for workspaces, worker runner, and output streams.
- * @returns Exit code (`0` when clean or `--json` worker succeeds, `1` on violations or failure).
- */
 export async function runCheckTailwindCli(
   args: readonly string[] = [],
   options: CheckTailwindCliOptions = {},

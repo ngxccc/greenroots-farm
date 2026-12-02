@@ -1,15 +1,4 @@
 #!/usr/bin/env bun
-/**
- * scripts/pin-actions.ts
- *
- * Scans all GitHub Actions workflow and action YAML files,
- * resolves exact commit SHAs via git ls-remote,
- * and updates them to immutable commit hashes with version comments.
- *
- * Usage:
- *   bun scripts/pin-actions.ts           # In-place update
- *   bun scripts/pin-actions.ts --dry-run # Preview only
- */
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";

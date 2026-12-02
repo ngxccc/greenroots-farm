@@ -76,12 +76,6 @@ function collectTestFiles(dir: string): string[] {
   return results.sort();
 }
 
-/**
- * Extracts all `API_ERROR_CODES` property keys from the shared error dictionary module via AST.
- *
- * @param sourceText Raw TypeScript source of `packages/shared/src/error-dictionary.ts`.
- * @returns Set of exported error code member names defined in `API_ERROR_CODES`.
- */
 export function extractApiErrorCodeKeys(sourceText: string): Set<string> {
   const sf = ts.createSourceFile(
     "error-dictionary.ts",
@@ -160,14 +154,6 @@ function getSuiteCallKind(expr: ts.Expression): SuiteKind | null {
   return null;
 }
 
-/**
- * Evaluates a TypeScript test file AST against `INV-TEST-1`, `INV-TEST-2`, and `INV-TEST-3`.
- *
- * @param relativePath Repository-relative POSIX or platform path of the test file.
- * @param sourceText TypeScript source contents of the test file.
- * @param apiErrorCodes Set of `API_ERROR_CODES` keys extracted from `@greenroots/shared`.
- * @returns List of human-readable naming violation messages (`file:line ...`).
- */
 export function evaluateTestFileNaming(
   relativePath: string,
   sourceText: string,
@@ -317,7 +303,6 @@ const API_ERROR_CODE_KEYS = extractApiErrorCodeKeys(
 describe("Test Naming Compliance", () => {
   describe("evaluateTestFileNaming", () => {
     it("rejects should prefixes, leading adverbs, and non-verb openers", () => {
-      // Invariant: INV-TEST-1
       const sample = `
         describe("SampleService", () => {
           describe("run", () => {
@@ -338,7 +323,6 @@ describe("Test Naming Compliance", () => {
     });
 
     it("rejects HTTP statuses, status phrases, INV tags, and un-allowlisted API error codes", () => {
-      // Invariant: INV-TEST-2
       const sample = `
         describe("Sample Integration", () => {
           describe("POST /api/v1/sample", () => {
@@ -371,7 +355,6 @@ describe("Test Naming Compliance", () => {
     });
 
     it("ignores non-test method calls, supports curried .each calls, and fails closed on dynamic titles", () => {
-      // Invariant: INV-TEST-1, INV-TEST-3
       const sample = `
         describe("version scripts", () => {
           it("accepts valid semver", () => {
@@ -392,7 +375,6 @@ describe("Test Naming Compliance", () => {
     });
 
     it("enforces 3-level describe grammar and clean Level 2 titles for integration suites", () => {
-      // Invariant: INV-TEST-3
       const integrationBad = `
         describe("Media module Integration", () => {
           describe("POST /media (admin)", () => {
@@ -419,7 +401,6 @@ describe("Test Naming Compliance", () => {
 
   describe("monorepo test suites", () => {
     it("enforces test naming rules across every workspace test file", () => {
-      // Invariant: INV-TEST-1, INV-TEST-2, INV-TEST-3, INV-TEST-5
       expect(API_ERROR_CODE_KEYS.size).toBeGreaterThan(0);
       const files = SCAN_ROOTS.flatMap((root) =>
         collectTestFiles(path.join(REPO_ROOT, root)),

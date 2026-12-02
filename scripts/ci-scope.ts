@@ -1,17 +1,7 @@
 #!/usr/bin/env bun
-/**
- * Computes job- and step-level CI execution flags from changed repository paths
- * so pull requests touching unrelated files skip redundant builds while keeping
- * formatting, secret scanning, and transitive workspace checks fail-closed.
- *
- * Usage:
- *   bun scripts/ci-scope.ts --base <sha> --head <ref>
- *   bun scripts/ci-scope.ts --all
- */
 import { spawnSync } from "node:child_process";
 import { GENERATED_CONTRACT_TARGETS } from "../apps/api/scripts/openapi-contracts";
 
-/** Boolean execution gates emitted to `GITHUB_OUTPUT` for `ci.yml` and `security.yml`. */
 export interface CiScope {
   readonly run_all: boolean;
   readonly version_consistency: boolean;
@@ -34,7 +24,6 @@ export interface CiScope {
   readonly codeql_actions: boolean;
 }
 
-/** Fail-safe scope enabling every CI and Security Scan gate. */
 export const ALL_TRUE_CI_SCOPE: CiScope = {
   run_all: true,
   version_consistency: true,
@@ -106,12 +95,6 @@ function isGithubWorkflowOrAction(filePath: string): boolean {
   );
 }
 
-/**
- * Splits raw `git diff --name-only -z` output into normalized POSIX file paths.
- *
- * @param rawDiff Raw NUL-delimited stdout captured from `git diff --name-only -z`.
- * @returns Normalized non-empty relative paths.
- */
 export function parseNullDelimitedDiffPaths(rawDiff: string): string[] {
   return rawDiff
     .split("\0")
@@ -119,13 +102,6 @@ export function parseNullDelimitedDiffPaths(rawDiff: string): string[] {
     .filter((entry) => entry.length > 0);
 }
 
-/**
- * Maps changed repository paths to CI and Security Scan execution flags using
- * workspace dependency edges and fail-closed defaults on empty diffs.
- *
- * @param paths Normalized repository-relative changed paths from `git diff`.
- * @returns Computed boolean gate flags for `ci.yml` and `security.yml`.
- */
 export function classifyChangedPaths(paths: readonly string[]): CiScope {
   if (paths.length === 0) {
     return ALL_TRUE_CI_SCOPE;
@@ -252,26 +228,11 @@ export function classifyChangedPaths(paths: readonly string[]): CiScope {
   };
 }
 
-/**
- * Serializes a `CiScope` object into `key=value` lines formatted for `$GITHUB_OUTPUT`.
- *
- * @param scope Computed CI scope flags.
- * @returns Newline-terminated `key=value` block.
- */
 export function formatGithubOutput(scope: CiScope): string {
   const entries = Object.entries(scope) as Array<[keyof CiScope, boolean]>;
   return `${entries.map(([key, enabled]) => `${key}=${enabled}`).join("\n")}\n`;
 }
 
-/**
- * Runs `git diff --name-only --no-renames -z` between `baseRef` and `headRef` and
- * computes CI flags, failing safe to `ALL_TRUE_CI_SCOPE` if git returns a non-zero exit code.
- *
- * @param baseRef Base commit SHA or branch reference.
- * @param headRef Head commit reference (defaults to `"HEAD"`).
- * @param cwd Optional working directory for git execution.
- * @returns Computed `CiScope` for the revision range.
- */
 export function detectScopeFromGit(
   baseRef: string,
   headRef: string = "HEAD",
