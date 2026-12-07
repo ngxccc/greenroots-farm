@@ -19,7 +19,7 @@
     "@greenroots/ui": "workspace:*",
     "@t3-oss/env-nextjs": "^0.13.11",
     "lucide-react": "catalog:",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "openapi-fetch": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
