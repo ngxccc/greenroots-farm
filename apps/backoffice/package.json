@@ -16,8 +16,8 @@
   "dependencies": {
     "@greenroots/shared": "workspace:*",
     "@greenroots/ui": "workspace:*",
-    "@tanstack/react-query": "^5.108.4",
-    "@tanstack/react-router": "^1.132.0",
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-table": "^9.3.1",
     "lucide-react": "catalog:",
     "openapi-fetch": "catalog:",
@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.14",
-    "@tanstack/router-plugin": "^1.170.0",
+    "@tanstack/router-plugin": "^1.170.1",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -38,6 +38,6 @@
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   }
 }
